@@ -1,0 +1,6 @@
+{
+  "name": "DayMate",
+  "description": "Your Personal Life Management Companion — organize daily routines, smart reminders, goals, habits, wellness, photo proofs, and focus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

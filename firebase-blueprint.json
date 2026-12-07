@@ -1,0 +1,390 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user preferences, onboarding answers, and settings stored at users/{userId}",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "preferredName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "primaryPurpose": { "type": "string", "maxLength": 120 },
+        "wakeUpTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "bedtime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "workSchedule": { "type": "string", "maxLength": 120 },
+        "mealTimes": { "type": "string", "maxLength": 160 },
+        "interests": { "type": "array", "description": "Up to 12 wellness and productivity interests" },
+        "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+        "language": { "type": "string", "maxLength": 32 },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "dateFormat": { "type": "string", "enum": ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"] },
+        "browserNotifications": { "type": "boolean" },
+        "reminderSound": { "type": "string", "enum": ["chime", "bell", "soft", "none"] },
+        "quietHoursStart": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "quietHoursEnd": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "womensWellnessEnabled": { "type": "boolean" },
+        "privateProfile": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "email", "theme", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "RoutinePlan": {
+      "title": "RoutinePlan",
+      "description": "Named routine schedule grouping activities (e.g. Weekday Rhythm, Weekend Reset)",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "scheduleType": { "type": "string", "enum": ["daily", "weekdays", "weekends", "custom"] },
+        "active": { "type": "boolean" },
+        "colorTag": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "scheduleType", "active", "createdAt", "updatedAt"]
+    },
+    "RoutineActivity": {
+      "title": "RoutineActivity",
+      "description": "A customizable scheduled daily routine block",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "routineId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "repeatFrequency": { "type": "string", "enum": ["once", "daily", "weekdays", "weekends", "weekly", "custom"] },
+        "weekdays": { "type": "array", "description": "Day indices 0-6" },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderMinutesBefore": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "requirePhotoProof": { "type": "boolean" },
+        "paused": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "startTime", "endTime", "repeatFrequency", "priority", "paused", "createdAt", "updatedAt"]
+    },
+    "ActivityCompletion": {
+      "title": "ActivityCompletion",
+      "description": "Daily completion record for a routine activity",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activityTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["completed_with_photo", "completed_without_photo", "pending", "missed", "skipped", "rescheduled"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "photoProofId": { "type": "string", "maxLength": 128 },
+        "rescheduledTo": { "type": "string", "maxLength": 20 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "activityId", "activityTitle", "category", "date", "status", "createdAt", "updatedAt"]
+    },
+    "TodoTask": {
+      "title": "TodoTask",
+      "description": "One-time responsibility or task with subtasks and deadline",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "deadline": { "type": "string", "maxLength": 30 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "overdue", "skipped", "archived"] },
+        "subtasks": { "type": "array", "description": "Up to 20 subtasks" },
+        "reminderAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "priority", "category", "status", "createdAt", "updatedAt"]
+    },
+    "GoalItem": {
+      "title": "GoalItem",
+      "description": "Personal short-term or long-term goal",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["Health", "Fitness", "Education", "Career", "Personal development", "Finance", "Lifestyle", "Other"] },
+        "timeframe": { "type": "string", "enum": ["daily", "weekly", "monthly", "long_term", "custom"] },
+        "targetValue": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "deadline": { "type": "string", "maxLength": 30 },
+        "reminderEnabled": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "timeframe", "targetValue", "currentValue", "unit", "completed", "createdAt", "updatedAt"]
+    },
+    "HabitItem": {
+      "title": "HabitItem",
+      "description": "Recurring habit tracked for consistency",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "frequency": { "type": "string", "enum": ["daily", "weekly"] },
+        "targetDaysPerWeek": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "completedDates": { "type": "array", "description": "Recent YYYY-MM-DD strings up to 366 entries" },
+        "lastCompletedDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "frequency", "streak", "bestStreak", "createdAt", "updatedAt"]
+    },
+    "SmartReminder": {
+      "title": "SmartReminder",
+      "description": "User reminder and alarm entry",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "repeat": { "type": "string", "enum": ["once", "daily", "weekdays", "weekends", "weekly", "custom"] },
+        "weekdays": { "type": "array", "description": "Day indices 0-6 for custom recurring reminders" },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "sound": { "type": "string", "enum": ["chime", "bell", "soft", "none"] },
+        "enabled": { "type": "boolean" },
+        "snoozedUntil": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["scheduled", "snoozed", "completed", "dismissed"] },
+        "sourceType": { "type": "string", "enum": ["manual", "activity", "task", "water", "sleep", "medicine", "cycle"] },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "lastDeliveredKey": { "type": "string", "maxLength": 64 },
+        "lastDeliveredAt": { "type": "string", "maxLength": 40 },
+        "lastDeliveryStatus": { "type": "string", "enum": ["pending", "sent", "missed", "failed", "quiet_deferred"] },
+        "lastFailureReason": { "type": "string", "maxLength": 240 },
+        "missedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "time", "repeat", "sound", "enabled", "status", "createdAt", "updatedAt"]
+    },
+    "PhotoProof": {
+      "title": "PhotoProof",
+      "description": "Private personal evidence photo linked to an activity completion",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "activityTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "mimeType": { "type": "string", "maxLength": 60 },
+        "sizeBytes": { "type": "integer" },
+        "sharedPublicly": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "activityTitle", "category", "date", "sharedPublicly", "createdAt", "updatedAt"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Earned personal milestone badge stored per user",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["routine", "streak", "wellness", "focus", "photo"] },
+        "earnedDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "metricValue": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "title", "category", "earnedDate", "createdAt"]
+    },
+    "WellnessLog": {
+      "title": "WellnessLog",
+      "description": "Daily wellness metrics including water, sleep, exercise, self-care, and medicine logs",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "waterMl": { "type": "integer" },
+        "waterTargetMl": { "type": "integer" },
+        "glassSizeMl": { "type": "integer" },
+        "plannedBedtime": { "type": "string", "maxLength": 5 },
+        "wakeUpTime": { "type": "string", "maxLength": 5 },
+        "recordedSleepHours": { "type": "number" },
+        "sleepQuality": { "type": "string", "enum": ["rested", "okay", "tired", "unset"] },
+        "exercises": { "type": "array", "description": "Up to 20 daily exercise entries" },
+        "selfCare": { "type": "array", "description": "Up to 20 daily self-care activities" },
+        "medicines": { "type": "array", "description": "Up to 20 user-entered medicine records" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "waterMl", "waterTargetMl", "glassSizeMl", "createdAt", "updatedAt"]
+    },
+    "MenstrualCycle": {
+      "title": "MenstrualCycle",
+      "description": "Strictly private opt-in menstrual cycle entry",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "cycleLength": { "type": "integer" },
+        "periodLength": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "reminderDaysBefore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "startDate", "cycleLength", "periodLength", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Completed Pomodoro or deep work focus session",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["study", "work", "reading", "creative"] },
+        "durationMinutes": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["focus", "short_break", "long_break"] },
+        "label": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "durationMinutes", "mode", "date", "createdAt"]
+    },
+    "DailyReflection": {
+      "title": "DailyReflection",
+      "description": "Daily reflection and optional mood journal",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "mood": { "type": "string", "enum": ["peaceful", "energized", "focused", "tired", "stressed", "grateful"] },
+        "gratitude": { "type": "string", "maxLength": 600 },
+        "highlight": { "type": "string", "maxLength": 600 },
+        "tomorrowFocus": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "mood", "createdAt", "updatedAt"]
+    },
+    "NotificationEntry": {
+      "title": "NotificationEntry",
+      "description": "In-app notification history entry",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["reminder", "goal", "wellness", "system"] },
+        "read": { "type": "boolean" },
+        "actionTaken": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "body", "type", "read", "createdAt"]
+    },
+    "PushToken": {
+      "title": "PushToken",
+      "description": "FCM Web Push device registration token for background reminder alerts",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 20, "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["web", "pwa", "android", "ios"] },
+        "userAgent": { "type": "string", "maxLength": 200 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "token", "platform", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's private profile, onboarding data, and preferences"
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/RoutinePlan" },
+      "description": "User's named routine plans and schedule profiles"
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/RoutineActivity" },
+      "description": "User's customizable daily routine activities"
+    },
+    "/users/{userId}/completions/{completionId}": {
+      "schema": { "$ref": "#/entities/ActivityCompletion" },
+      "description": "User's activity completion logs"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TodoTask" },
+      "description": "User's one-time tasks and subtasks"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/GoalItem" },
+      "description": "User's personal goals"
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/HabitItem" },
+      "description": "User's recurring habits"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/SmartReminder" },
+      "description": "User's smart reminders and alarms"
+    },
+    "/users/{userId}/proofs/{proofId}": {
+      "schema": { "$ref": "#/entities/PhotoProof" },
+      "description": "User's private completion photo proofs"
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementItem" },
+      "description": "User's earned consistency and milestone achievements"
+    },
+    "/users/{userId}/wellness/{dateKey}": {
+      "schema": { "$ref": "#/entities/WellnessLog" },
+      "description": "User's daily wellness tracking logs"
+    },
+    "/users/{userId}/menstrual_cycles/{cycleId}": {
+      "schema": { "$ref": "#/entities/MenstrualCycle" },
+      "description": "User's private opt-in menstrual cycle records"
+    },
+    "/users/{userId}/focus_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "User's focus and study timer sessions"
+    },
+    "/users/{userId}/reflections/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyReflection" },
+      "description": "User's daily reflection and mood entries"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationEntry" },
+      "description": "User's in-app notification center history"
+    },
+    "/users/{userId}/push_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/PushToken" },
+      "description": "User's registered FCM Web Push tokens"
+    }
+  }
+}

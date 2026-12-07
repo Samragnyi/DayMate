@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    // Strictly private completion proof photos
+    match /users/{userId}/proofs/{proofFile} {
+      allow read: if isVerifiedOwner(userId);
+      allow create, update: if isVerifiedOwner(userId)
+        && request.resource != null
+        && proofFile.matches('^[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp|heic|heif)$')
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|heic|heif)');
+      allow delete: if isVerifiedOwner(userId);
+    }
+
+    // Private profile avatar
+    match /users/{userId}/avatar/{avatarFile} {
+      allow read: if isVerifiedOwner(userId);
+      allow create, update: if isVerifiedOwner(userId)
+        && request.resource != null
+        && avatarFile.matches('^[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$')
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isVerifiedOwner(userId);
+    }
+  }
+}

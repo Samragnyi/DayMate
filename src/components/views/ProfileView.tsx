@@ -1,0 +1,209 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Camera, LogOut, Save } from 'lucide-react';
+import { useDayMate } from '../../context/DayMateContext';
+import { ThemeSwitcher } from '../ThemeSwitcher';
+import { Button, Card, Input, Select } from '../ui/Primitives';
+
+export const ProfileView: React.FC = () => {
+  const { profile, user, isDemoMode, theme, setTheme, saveProfile, uploadProfileAvatar, logout } = useDayMate();
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [name, setName] = useState(profile?.name || '');
+  const [preferredName, setPreferredName] = useState(profile?.preferredName || '');
+  const [photoUrl, setPhotoUrl] = useState(profile?.photoUrl || '');
+  const [language, setLanguage] = useState(profile?.language || 'English');
+  const [timezone, setTimezone] = useState(profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [wakeUpTime, setWakeUpTime] = useState(profile?.wakeUpTime || '06:30');
+  const [bedtime, setBedtime] = useState(profile?.bedtime || '22:30');
+  const [workSchedule, setWorkSchedule] = useState(profile?.workSchedule || '');
+  const [mealTimes, setMealTimes] = useState(profile?.mealTimes || '');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setName(profile.name || '');
+    setPreferredName(profile.preferredName || '');
+    setPhotoUrl(profile.photoUrl || '');
+    setLanguage(profile.language || 'English');
+    setTimezone(profile.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setWakeUpTime(profile.wakeUpTime || '06:30');
+    setBedtime(profile.bedtime || '22:30');
+    setWorkSchedule(profile.workSchedule || '');
+    setMealTimes(profile.mealTimes || '');
+  }, [profile]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveProfile({
+      name,
+      preferredName,
+      photoUrl,
+      language,
+      timezone,
+      wakeUpTime,
+      bedtime,
+      workSchedule,
+      mealTimes,
+      theme,
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAvatarError(null);
+    setAvatarNotice(null);
+    setUploadingAvatar(true);
+    try {
+      const res = await uploadProfileAvatar(file);
+      if (res.photoUrl) setPhotoUrl(res.photoUrl);
+      if (res.storageWarning) {
+        setAvatarError(res.storageWarning);
+      } else {
+        setAvatarNotice('Profile photo uploaded.');
+      }
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : 'Could not upload profile photo.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold">My Profile</h1>
+          <p className="text-sm text-[var(--dm-text-muted)]">
+            Manage your personal preferences, routine anchors, and account session.
+          </p>
+        </div>
+        <Button variant="outline" onClick={logout}>
+          <LogOut className="w-4 h-4" />
+          {isDemoMode && !user ? 'Exit Demo' : 'Log Out'}
+        </Button>
+      </div>
+
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--dm-border)]">
+            <div className="flex items-center gap-4">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={name}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 rounded-2xl object-cover border border-[var(--dm-border)]"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center font-display text-2xl font-bold">
+                  {(preferredName || name || 'U').slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <div>
+                <p className="font-display font-semibold text-base">{preferredName || name}</p>
+                <p className="text-xs text-[var(--dm-text-muted)]">
+                  {user?.email || (isDemoMode ? `${profile?.email || 'demo@daymate.app'} · Demo Preview` : '')}
+                </p>
+                {avatarNotice && <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">{avatarNotice}</p>}
+                {avatarError && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{avatarError}</p>}
+              </div>
+            </div>
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleAvatarSelected}
+                className="hidden"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={uploadingAvatar}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Camera className="w-4 h-4" />
+                {uploadingAvatar ? 'Uploading...' : 'Upload Avatar'}
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium mb-1">Full name</label>
+              <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} required />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Preferred greeting name</label>
+              <Input value={preferredName} maxLength={80} onChange={(e) => setPreferredName(e.target.value)} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Profile image URL (optional)</label>
+              <Input value={photoUrl} maxLength={1000} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Preferred language</label>
+              <Select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                <option value="English">English</option>
+                <option value="Spanish">Spanish</option>
+                <option value="French">French</option>
+                <option value="Hindi">Hindi</option>
+                <option value="German">German</option>
+              </Select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Time zone</label>
+              <Input value={timezone} maxLength={80} onChange={(e) => setTimezone(e.target.value)} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Theme preference</label>
+              <ThemeSwitcher theme={theme} onChange={setTheme} />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[var(--dm-border)] space-y-4">
+            <h2 className="font-display font-semibold text-sm">Routine Preferences</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium mb-1">Wake-up time</label>
+                <Input type="time" value={wakeUpTime} onChange={(e) => setWakeUpTime(e.target.value)} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Bedtime</label>
+                <Input type="time" value={bedtime} onChange={(e) => setBedtime(e.target.value)} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Work / Study hours</label>
+                <Input value={workSchedule} maxLength={120} onChange={(e) => setWorkSchedule(e.target.value)} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Preferred meal times</label>
+                <Input value={mealTimes} maxLength={160} onChange={(e) => setMealTimes(e.target.value)} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2">
+            {saved ? (
+              <span className="text-xs text-emerald-600 dark:text-emerald-400">Profile saved</span>
+            ) : (
+              <span />
+            )}
+            <Button type="submit">
+              <Save className="w-4 h-4" />
+              Save Profile
+            </Button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+};

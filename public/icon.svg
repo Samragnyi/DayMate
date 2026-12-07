@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="dmGrad" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="55%" stop-color="#7C5DFA" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="dmLeaf" x1="256" y1="120" x2="360" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F9A8D4" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#dmGrad)" />
+  <circle cx="256" cy="256" r="144" stroke="white" stroke-opacity="0.92" stroke-width="26" />
+  <path d="M256 164V256L318 292" stroke="white" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M312 118C346 118 378 142 384 176C350 182 318 158 312 118Z" fill="url(#dmLeaf)" />
+  <circle cx="256" cy="256" r="18" fill="white" />
+</svg>
