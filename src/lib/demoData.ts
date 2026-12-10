@@ -63,6 +63,10 @@ export function createInitialDemoDataset(): DemoDataset {
     quietHoursStart: '22:30',
     quietHoursEnd: '06:30',
     womensWellnessEnabled: false,
+    cycleAvgLength: 28,
+    cycleAvgPeriodLength: 5,
+    cycleReminderDaysBefore: 2,
+    cycleAllowNotificationDetails: false,
     privateProfile: true,
     onboardingCompleted: true,
   };

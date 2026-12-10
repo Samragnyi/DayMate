@@ -233,7 +233,15 @@ export const WellnessView: React.FC = () => {
               <label className="block text-xs text-[var(--dm-text-muted)] mb-1">Daily target (ml)</label>
               <div className="flex gap-2">
                 <Input type="number" min={250} max={10000} value={targetInput} onChange={(e) => setTargetInput(Number(e.target.value))} />
-                <Button size="sm" variant="secondary" onClick={() => saveWellnessLog(todayKey, { waterTargetMl: targetInput })}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    const clamped = Math.max(250, Math.min(10000, Math.round(targetInput || 2200)));
+                    setTargetInput(clamped);
+                    saveWellnessLog(todayKey, { waterTargetMl: clamped });
+                  }}
+                >
                   Set
                 </Button>
               </div>
@@ -242,7 +250,15 @@ export const WellnessView: React.FC = () => {
               <label className="block text-xs text-[var(--dm-text-muted)] mb-1">Glass size (ml)</label>
               <div className="flex gap-2">
                 <Input type="number" min={50} max={2000} value={glassInput} onChange={(e) => setGlassInput(Number(e.target.value))} />
-                <Button size="sm" variant="secondary" onClick={() => saveWellnessLog(todayKey, { glassSizeMl: glassInput })}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    const clamped = Math.max(50, Math.min(2000, Math.round(glassInput || 250)));
+                    setGlassInput(clamped);
+                    saveWellnessLog(todayKey, { glassSizeMl: clamped });
+                  }}
+                >
                   Set
                 </Button>
               </div>
@@ -452,6 +468,7 @@ export const WellnessView: React.FC = () => {
                 value={scTitle}
                 onChange={(e) => setScTitle(e.target.value)}
                 placeholder="e.g., Evening skincare routine"
+                required
               />
               <Button type="submit" size="sm">Add</Button>
             </div>
@@ -511,6 +528,7 @@ export const WellnessView: React.FC = () => {
               value={medName}
               onChange={(e) => setMedName(e.target.value)}
               placeholder="Medicine or vitamin name"
+              required
             />
             <div className="grid grid-cols-2 gap-2">
               <Input

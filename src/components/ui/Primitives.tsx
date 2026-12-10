@@ -97,6 +97,7 @@ export const CircularProgress: React.FC<{
   strokeWidth?: number;
   label?: string;
 }> = ({ percent, size = 128, strokeWidth = 10, label }) => {
+  const gradId = `dmRingGrad_${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -106,7 +107,7 @@ export const CircularProgress: React.FC<{
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <defs>
-          <linearGradient id="dmRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--dm-accent)" />
             <stop offset="100%" stopColor="var(--dm-sky)" />
           </linearGradient>
@@ -124,7 +125,7 @@ export const CircularProgress: React.FC<{
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#dmRingGrad)"
+          stroke={`url(#${gradId})`}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}

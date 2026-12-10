@@ -78,6 +78,10 @@ export interface UserProfile {
   quietHoursStart?: string;
   quietHoursEnd?: string;
   womensWellnessEnabled?: boolean;
+  cycleAvgLength?: number;
+  cycleAvgPeriodLength?: number;
+  cycleReminderDaysBefore?: number;
+  cycleAllowNotificationDetails?: boolean;
   privateProfile?: boolean;
   onboardingCompleted: boolean;
   createdAt?: unknown;

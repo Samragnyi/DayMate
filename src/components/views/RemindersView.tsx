@@ -74,7 +74,7 @@ function getSourceLabel(sourceType?: SmartReminder['sourceType']): string {
     case 'medicine':
       return 'Medicine';
     case 'cycle':
-      return "Women's Wellness";
+      return 'Private Wellness';
     default:
       return 'Manual';
   }
@@ -221,10 +221,11 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
     } else {
       setLinkedSelection('');
     }
+    const maskCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
     setSourceType(rem.sourceType || 'manual');
     setSourceId(rem.sourceId || '');
-    setTitle(rem.title);
-    setMessage(rem.message || '');
+    setTitle(maskCycle ? 'DayMate Personal Check-in' : rem.title);
+    setMessage(maskCycle ? 'Open DayMate to view your private reminder.' : rem.message || '');
     setTime(rem.time);
     setDate(rem.date || getTodayKey());
     setRepeat(rem.repeat);
@@ -308,13 +309,20 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
     }
   };
 
+  const isMaskedCycleEdit =
+    editing?.sourceType === 'cycle' && profile?.cycleAllowNotificationDetails !== true;
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    const resolvedTitle = isMaskedCycleEdit ? editing!.title : title.trim();
+    const resolvedMessage = isMaskedCycleEdit
+      ? editing!.message || ''
+      : message.trim() || `Reminder for ${resolvedTitle}`;
+    if (!resolvedTitle) return;
     await upsertReminder(
       {
-        title: title.trim(),
-        message: message.trim() || `Reminder for ${title.trim()}`,
+        title: resolvedTitle,
+        message: resolvedMessage,
         time,
         date: repeat === 'once' || repeat === 'weekly' ? date : '',
         repeat,
@@ -402,6 +410,11 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
           <div className="space-y-2.5">
             {missedReminders.map((rem) => {
               const isFailed = rem.lastDeliveryStatus === 'failed';
+              const maskCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
+              const safeTitle = maskCycle ? 'DayMate Personal Check-in' : rem.title;
+              const safeMessage = maskCycle
+                ? 'Private reminder details hidden (manage in Women’s Wellness).'
+                : rem.message;
               return (
                 <div
                   key={rem.id}
@@ -412,7 +425,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                       <span className="font-mono text-sm font-bold tabular-nums text-[var(--dm-accent)]">
                         {formatTime12(rem.time)}
                       </span>
-                      <span className="font-display font-semibold text-sm">{rem.title}</span>
+                      <span className="font-display font-semibold text-sm">{safeTitle}</span>
                       <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]">
                         {getSourceLabel(rem.sourceType)}
                       </span>
@@ -427,7 +440,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                         {isFailed ? 'Delivery Failed' : 'Missed Schedule'}
                       </span>
                     </div>
-                    {rem.message && <p className="text-xs text-[var(--dm-text-muted)]">{rem.message}</p>}
+                    {safeMessage && <p className="text-xs text-[var(--dm-text-muted)]">{safeMessage}</p>}
                     {rem.lastFailureReason && (
                       <p className="text-xs text-red-600 dark:text-red-400">Reason: {rem.lastFailureReason}</p>
                     )}
@@ -615,6 +628,11 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
           {sortedReminders.map((rem) => {
             const deliveryBadge = getDeliveryBadge(rem.lastDeliveryStatus);
             const isMissed = missedIds.has(rem.id);
+            const maskCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
+            const safeTitle = maskCycle ? 'DayMate Personal Check-in' : rem.title;
+            const safeMessage = maskCycle
+              ? 'Private reminder details hidden (manage in Women’s Wellness).'
+              : rem.message;
             return (
               <Card
                 key={rem.id}
@@ -629,7 +647,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                       {formatTime12(rem.time)}
                     </span>
                     <h3 className={`font-display font-semibold text-base ${!rem.enabled ? 'opacity-50' : ''}`}>
-                      {rem.title}
+                      {safeTitle}
                     </h3>
                     <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]">
                       {getSourceLabel(rem.sourceType)}
@@ -640,7 +658,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                       </span>
                     )}
                   </div>
-                  {rem.message && <p className="text-xs text-[var(--dm-text-muted)]">{rem.message}</p>}
+                  {safeMessage && <p className="text-xs text-[var(--dm-text-muted)]">{safeMessage}</p>}
                   <p className="text-xs text-[var(--dm-text-soft)]">
                     Repeat: {formatRepeatSummary(rem)} · Tone: {rem.sound} · Status: {rem.status}
                     {rem.timezone ? ` · ${rem.timezone}` : ''}
@@ -705,7 +723,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                     size="sm"
                     variant="ghost"
                     onClick={() => {
-                      if (window.confirm(`Delete reminder "${rem.title}"?`)) {
+                      if (window.confirm(`Delete reminder "${safeTitle}"?`)) {
                         deleteReminder(rem.id);
                       }
                     }}
@@ -830,6 +848,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               maxLength={140}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Breakfast Time"
+              disabled={isMaskedCycleEdit}
               required
             />
           </div>
@@ -840,8 +859,14 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               maxLength={400}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              disabled={isMaskedCycleEdit}
               placeholder="Good morning! It's breakfast time. Take a break and enjoy your meal."
             />
+            {isMaskedCycleEdit && (
+              <p className="text-[11px] text-[var(--dm-text-soft)] mt-1">
+                Private cycle wording is managed inside Women&apos;s Wellness. You can still update time, sound, or timezone here.
+              </p>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -936,7 +961,15 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
       <Modal
         open={!!rescheduleTarget}
         onClose={() => setRescheduleTarget(null)}
-        title={rescheduleTarget ? `Reschedule "${rescheduleTarget.title}"` : 'Reschedule Reminder'}
+        title={
+          rescheduleTarget
+            ? `Reschedule "${
+                rescheduleTarget.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+                  ? 'DayMate Personal Check-in'
+                  : rescheduleTarget.title
+              }"`
+            : 'Reschedule Reminder'
+        }
         maxWidthClass="max-w-sm"
       >
         {rescheduleTarget && (

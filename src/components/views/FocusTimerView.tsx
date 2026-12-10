@@ -30,6 +30,15 @@ export const FocusTimerView: React.FC = () => {
     (mode === 'focus' ? focusMinutes : mode === 'short_break' ? shortBreakMinutes : longBreakMinutes) * 60;
 
   useEffect(() => {
+    if (!zenMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZenMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zenMode]);
+
+  useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => {
@@ -231,7 +240,11 @@ export const FocusTimerView: React.FC = () => {
                       min={1}
                       max={90}
                       value={longBreakMinutes}
-                      onChange={(e) => setLongBreakMinutes(Math.max(1, Number(e.target.value)))}
+                      onChange={(e) => {
+                        const v = Math.max(1, Number(e.target.value));
+                        setLongBreakMinutes(v);
+                        if (mode === 'long_break' && !running) setSecondsLeft(v * 60);
+                      }}
                     />
                   </div>
                   <div>

@@ -1,8 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, LogOut, Save } from 'lucide-react';
 import { useDayMate } from '../../context/DayMateContext';
+import { resolveUserTimeZone } from '../../lib/reminderEngine';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { Button, Card, Input, Select } from '../ui/Primitives';
+
+const COMMON_TIMEZONES = [
+  'UTC',
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+  'Europe/London',
+  'Europe/Berlin',
+  'Asia/Dubai',
+  'Asia/Kolkata',
+  'Asia/Singapore',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+];
 
 export const ProfileView: React.FC = () => {
   const { profile, user, isDemoMode, theme, setTheme, saveProfile, uploadProfileAvatar, logout } = useDayMate();
@@ -35,14 +51,31 @@ export const ProfileView: React.FC = () => {
     setMealTimes(profile.mealTimes || '');
   }, [profile]);
 
+  const resolvedTz = resolveUserTimeZone(timezone);
+  const timezoneChoices = useMemo(() => Array.from(new Set([resolvedTz, ...COMMON_TIMEZONES])), [resolvedTz]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedPhoto = photoUrl.trim();
+    const validPhotoUrl =
+      !trimmedPhoto ||
+      trimmedPhoto.startsWith('https://') ||
+      trimmedPhoto.startsWith('http://') ||
+      trimmedPhoto.startsWith('local://') ||
+      trimmedPhoto.startsWith('/')
+        ? trimmedPhoto
+        : '';
+    if (trimmedPhoto && !validPhotoUrl) {
+      setAvatarError('Profile image URL must start with https:// or http://.');
+      return;
+    }
+    setAvatarError(null);
     await saveProfile({
       name,
       preferredName,
-      photoUrl,
+      photoUrl: validPhotoUrl,
       language,
-      timezone,
+      timezone: resolveUserTimeZone(timezone),
       wakeUpTime,
       bedtime,
       workSchedule,
@@ -161,7 +194,13 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Time zone</label>
-              <Input value={timezone} maxLength={80} onChange={(e) => setTimezone(e.target.value)} />
+              <Select value={resolvedTz} onChange={(e) => setTimezone(e.target.value)}>
+                {timezoneChoices.map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz}
+                  </option>
+                ))}
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Theme preference</label>

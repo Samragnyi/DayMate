@@ -325,6 +325,10 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
             quietHoursStart: '22:30',
             quietHoursEnd: '06:30',
             womensWellnessEnabled: false,
+            cycleAvgLength: 28,
+            cycleAvgPeriodLength: 5,
+            cycleReminderDaysBefore: 2,
+            cycleAllowNotificationDetails: false,
             privateProfile: true,
             onboardingCompleted: false,
           };
@@ -526,10 +530,10 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
         firedKeysRef.current.add(localTriggerId);
         savePersistedFiredKeys(firedStorageKey, firedKeysRef.current);
 
-        const isSensitiveCycle = rem.sourceType === 'cycle';
-        const displayTitle = isSensitiveCycle ? 'Personal Wellness Check-in' : rem.title;
+        const isSensitiveCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
+        const displayTitle = isSensitiveCycle ? 'DayMate Personal Check-in' : rem.title;
         const displayBody = isSensitiveCycle
-          ? 'Open Women\'s Wellness inside DayMate to review your private reminder.'
+          ? 'Open DayMate to view your private reminder.'
           : rem.message || `Scheduled for ${rem.time}`;
 
         if (isMissed) {
@@ -691,6 +695,18 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (patch.quietHoursStart !== undefined) cleanPatch.quietHoursStart = patch.quietHoursStart;
       if (patch.quietHoursEnd !== undefined) cleanPatch.quietHoursEnd = patch.quietHoursEnd;
       if (patch.womensWellnessEnabled !== undefined) cleanPatch.womensWellnessEnabled = patch.womensWellnessEnabled;
+      if (patch.cycleAvgLength !== undefined) {
+        cleanPatch.cycleAvgLength = Math.max(15, Math.min(60, Math.round(patch.cycleAvgLength)));
+      }
+      if (patch.cycleAvgPeriodLength !== undefined) {
+        cleanPatch.cycleAvgPeriodLength = Math.max(1, Math.min(15, Math.round(patch.cycleAvgPeriodLength)));
+      }
+      if (patch.cycleReminderDaysBefore !== undefined) {
+        cleanPatch.cycleReminderDaysBefore = Math.max(0, Math.min(14, Math.round(patch.cycleReminderDaysBefore)));
+      }
+      if (patch.cycleAllowNotificationDetails !== undefined) {
+        cleanPatch.cycleAllowNotificationDetails = patch.cycleAllowNotificationDetails;
+      }
       if (patch.privateProfile !== undefined) cleanPatch.privateProfile = patch.privateProfile;
       if (patch.onboardingCompleted !== undefined) cleanPatch.onboardingCompleted = patch.onboardingCompleted;
 
@@ -1584,6 +1600,10 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
     async (reminder: SmartReminder, minutes: number) => {
       const snoozeDate = new Date(Date.now() + minutes * 60000);
       const clock = getZonedClock(snoozeDate, reminder.timezone || profile?.timezone);
+      const safeTitle =
+        reminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+          ? 'DayMate Personal Check-in'
+          : reminder.title;
       if (isDemoMode && !user) {
         setReminders((prev) =>
           prev.map((r) =>
@@ -1599,7 +1619,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
               : r
           )
         );
-        await addNotificationEntry(reminder.title, `Snoozed for ${minutes} min (next at ${clock.hhmm})`, 'reminder', 'snoozed');
+        await addNotificationEntry(safeTitle, `Snoozed for ${minutes} min (next at ${clock.hhmm})`, 'reminder', 'snoozed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
         return;
       }
@@ -1613,13 +1633,13 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
           lastFailureReason: '',
           updatedAt: serverTimestamp(),
         });
-        await addNotificationEntry(reminder.title, `Snoozed for ${minutes} min (next at ${clock.hhmm})`, 'reminder', 'snoozed');
+        await addNotificationEntry(safeTitle, `Snoozed for ${minutes} min (next at ${clock.hhmm})`, 'reminder', 'snoozed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/reminders/${reminder.id}`);
       }
     },
-    [user, isDemoMode, addNotificationEntry, profile?.timezone]
+    [user, isDemoMode, addNotificationEntry, profile?.timezone, profile?.cycleAllowNotificationDetails]
   );
 
   const completeReminder = useCallback(
@@ -1627,6 +1647,9 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const now = new Date();
       const clock = getZonedClock(now, reminder.timezone || profile?.timezone);
       const occurrenceKey = getOccurrenceKey(reminder, clock.dateKey);
+      const maskCycle = reminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
+      const safeTitle = maskCycle ? 'DayMate Personal Check-in' : reminder.title;
+      const safeBody = maskCycle ? 'Marked done' : reminder.message || 'Marked done';
 
       firedKeysRef.current.add(`${reminder.id}_${occurrenceKey}`);
       savePersistedFiredKeys(firedStorageKey, firedKeysRef.current);
@@ -1654,7 +1677,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
           const act = activities.find((a) => a.id === reminder.sourceId);
           if (act) await setActivityCompletion(act, clock.dateKey, 'completed_without_photo');
         }
-        await addNotificationEntry(reminder.title, reminder.message || 'Marked done', 'reminder', 'completed');
+        await addNotificationEntry(safeTitle, safeBody, 'reminder', 'completed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
         return;
       }
@@ -1684,19 +1707,23 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
             await setActivityCompletion(linkedAct, clock.dateKey, 'completed_without_photo').catch(() => undefined);
           }
         }
-        await addNotificationEntry(reminder.title, reminder.message || 'Marked done', 'reminder', 'completed');
+        await addNotificationEntry(safeTitle, safeBody, 'reminder', 'completed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/reminders/${reminder.id}`);
       }
     },
-    [user, isDemoMode, addNotificationEntry, profile?.timezone, firedStorageKey, tasks, activities, setActivityCompletion]
+    [user, isDemoMode, addNotificationEntry, profile?.timezone, profile?.cycleAllowNotificationDetails, firedStorageKey, tasks, activities, setActivityCompletion]
   );
 
   const rescheduleReminder = useCallback(
     async (reminder: SmartReminder, newTime: string, newDate?: string) => {
       const nextDate = newDate !== undefined ? newDate : reminder.date || '';
       const tz = resolveUserTimeZone(reminder.timezone || profile?.timezone);
+      const safeTitle =
+        reminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+          ? 'DayMate Personal Check-in'
+          : reminder.title;
       if (isDemoMode && !user) {
         setReminders((prev) =>
           prev.map((r) =>
@@ -1717,7 +1744,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
           )
         );
         await addNotificationEntry(
-          reminder.title,
+          safeTitle,
           `Rescheduled to ${newTime}${nextDate ? ` on ${nextDate}` : ''}`,
           'reminder',
           'rescheduled'
@@ -1740,7 +1767,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
           updatedAt: serverTimestamp(),
         });
         await addNotificationEntry(
-          reminder.title,
+          safeTitle,
           `Rescheduled to ${newTime}${nextDate ? ` on ${nextDate}` : ''}`,
           'reminder',
           'rescheduled'
@@ -1750,7 +1777,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/reminders/${reminder.id}`);
       }
     },
-    [user, isDemoMode, addNotificationEntry, profile?.timezone]
+    [user, isDemoMode, addNotificationEntry, profile?.timezone, profile?.cycleAllowNotificationDetails]
   );
 
   const dismissReminder = useCallback(
@@ -1758,6 +1785,10 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const now = new Date();
       const clock = getZonedClock(now, reminder.timezone || profile?.timezone);
       const occurrenceKey = getOccurrenceKey(reminder, clock.dateKey);
+      const safeTitle =
+        reminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+          ? 'DayMate Personal Check-in'
+          : reminder.title;
       firedKeysRef.current.add(`${reminder.id}_${occurrenceKey}`);
       savePersistedFiredKeys(firedStorageKey, firedKeysRef.current);
 
@@ -1778,7 +1809,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
               : r
           )
         );
-        await addNotificationEntry(reminder.title, 'Dismissed from Reminder Center', 'reminder', 'dismissed');
+        await addNotificationEntry(safeTitle, 'Dismissed from Reminder Center', 'reminder', 'dismissed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
         return;
       }
@@ -1794,13 +1825,13 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
           lastFailureReason: '',
           updatedAt: serverTimestamp(),
         });
-        await addNotificationEntry(reminder.title, 'Dismissed from Reminder Center', 'reminder', 'dismissed');
+        await addNotificationEntry(safeTitle, 'Dismissed from Reminder Center', 'reminder', 'dismissed');
         setActiveDueReminder((curr) => (curr?.id === reminder.id ? null : curr));
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/reminders/${reminder.id}`);
       }
     },
-    [user, isDemoMode, addNotificationEntry, profile?.timezone, firedStorageKey]
+    [user, isDemoMode, addNotificationEntry, profile?.timezone, profile?.cycleAllowNotificationDetails, firedStorageKey]
   );
 
   const deleteReminder = useCallback(
@@ -2131,6 +2162,9 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const upsertMenstrualCycle = useCallback(
     async (data: Omit<MenstrualCycle, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>, existingId?: string) => {
+      if (data.endDate && data.endDate < data.startDate) {
+        throw new Error('Period end date cannot be earlier than start date.');
+      }
       if (isDemoMode && !user) {
         const id = existingId ? sanitizeId(existingId) : `cyc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const item: MenstrualCycle = { ...data, id, ownerId: 'demo_user' };

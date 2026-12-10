@@ -243,13 +243,14 @@ export const dispatchDueReminders = onSchedule(
 
       if (!isDue && !isMissed) continue;
 
-      const isSensitiveCycle = rem.sourceType === 'cycle';
+      const allowCycleDetails = profile.cycleAllowNotificationDetails === true;
+      const isSensitiveCycle = rem.sourceType === 'cycle' && !allowCycleDetails;
       const baseTitle = isSensitiveCycle
-        ? 'DayMate Personal Wellness Check-in'
+        ? 'DayMate Personal Check-in'
         : String(rem.title || 'DayMate Reminder');
       const title = isCatchUp ? `Catch-up: ${baseTitle}`.slice(0, 140) : baseTitle.slice(0, 140);
       const body = isSensitiveCycle
-        ? 'Open DayMate to view your private wellness reminder.'
+        ? 'Open DayMate to view your private reminder.'
         : String(rem.message || `Scheduled for ${rem.time}`).slice(0, 400);
 
       const notifDocId = sanitizeKey(`ntf_${remDoc.id}_${occurrenceKey}`);

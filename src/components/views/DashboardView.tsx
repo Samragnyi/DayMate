@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Award,
@@ -109,6 +109,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const [now, setNow] = useState(() => new Date());
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement | null>(null);
   const [proofTarget, setProofTarget] = useState<RoutineActivity | null>(null);
   const [replaceProofTarget, setReplaceProofTarget] = useState<PhotoProof | null>(null);
   const [proofModalOpen, setProofModalOpen] = useState(false);
@@ -134,7 +135,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       setReflectionMood(todayReflection.mood);
       setReflectionNote(todayReflection.highlight || '');
     }
-  }, [todayReflection?.id]);
+  }, [todayReflection?.id, todayReflection?.mood, todayReflection?.highlight]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notifOpen]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30000);
@@ -276,7 +295,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="flex items-center gap-2.5 shrink-0">
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
-            <div className="relative">
+            <div ref={notifRef} className="relative">
               <Button
                 variant="outline"
                 size="sm"

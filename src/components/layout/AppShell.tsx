@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -164,9 +164,28 @@ export const AppShell: React.FC<AppShellProps> = ({
   const isOnline = useOnlineStatus();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement | null>(null);
   const [rescheduleTarget, setRescheduleTarget] = useState<SmartReminder | null>(null);
   const [rescheduleTime, setRescheduleTime] = useState('09:00');
   const [rescheduleDate, setRescheduleDate] = useState('');
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notifOpen]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const fallbackAlerts = [
@@ -269,7 +288,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               Quick Task
             </Button>
 
-            <div className="relative">
+            <div ref={notifRef} className="relative">
               <Button
                 variant="outline"
                 size="sm"
@@ -314,6 +333,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                         {fallbackAlerts.slice(0, 4).map((rem) => {
                           const isFailed = rem.lastDeliveryStatus === 'failed';
                           const isDue = activeDueReminder?.id === rem.id;
+                          const maskCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
+                          const displayTitle = maskCycle ? 'DayMate Personal Check-in' : rem.title;
                           return (
                             <div
                               key={rem.id}
@@ -321,7 +342,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-[var(--dm-text)] truncate">{rem.title}</p>
+                                  <p className="font-semibold text-[var(--dm-text)] truncate">{displayTitle}</p>
                                   <p className="text-[var(--dm-text-muted)]">
                                     {formatTime12(rem.time)} · {getSourceBadge(rem.sourceType)}
                                   </p>
@@ -489,9 +510,17 @@ export const AppShell: React.FC<AppShellProps> = ({
                       <span className="text-[var(--dm-text-muted)] font-medium">· Quiet Hours</span>
                     )}
                   </div>
-                  <p className="font-display font-semibold text-sm text-[var(--dm-text)]">{activeDueReminder.title}</p>
-                  {activeDueReminder.message && (
-                    <p className="text-xs text-[var(--dm-text-muted)] mt-0.5">{activeDueReminder.message}</p>
+                  <p className="font-display font-semibold text-sm text-[var(--dm-text)]">
+                    {activeDueReminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+                      ? 'DayMate Personal Check-in'
+                      : activeDueReminder.title}
+                  </p>
+                  {(activeDueReminder.message || activeDueReminder.sourceType === 'cycle') && (
+                    <p className="text-xs text-[var(--dm-text-muted)] mt-0.5">
+                      {activeDueReminder.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+                        ? 'Open DayMate to view your private reminder.'
+                        : activeDueReminder.message}
+                    </p>
                   )}
                 </div>
               </div>
@@ -627,7 +656,15 @@ export const AppShell: React.FC<AppShellProps> = ({
       <Modal
         open={!!rescheduleTarget}
         onClose={() => setRescheduleTarget(null)}
-        title={rescheduleTarget ? `Reschedule "${rescheduleTarget.title}"` : 'Reschedule Reminder'}
+        title={
+          rescheduleTarget
+            ? `Reschedule "${
+                rescheduleTarget.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails
+                  ? 'DayMate Personal Check-in'
+                  : rescheduleTarget.title
+              }"`
+            : 'Reschedule Reminder'
+        }
         maxWidthClass="max-w-sm"
       >
         {rescheduleTarget && (
