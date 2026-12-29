@@ -315,6 +315,7 @@ export const AuthFlow: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher theme={theme} onChange={setTheme} compact />
             <Button
               size="sm"
               onClick={() => (screen === 'welcome' ? enterDemoMode(false) : setScreen('signup'))}
@@ -331,12 +332,9 @@ export const AuthFlow: React.FC = () => {
           <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-14 lg:pb-20">
             <div className="max-w-3xl flex flex-col justify-center gap-6">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
-                    DayMate · Your Personal Life Management Companion
-                  </p>
-                  <ThemeSwitcher theme={theme} onChange={setTheme} compact />
-                </div>
+                <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
+                  DayMate · Your Personal Life Management Companion
+                </p>
 
                 <h1
                   className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
