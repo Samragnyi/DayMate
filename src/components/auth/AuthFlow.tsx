@@ -319,7 +319,7 @@ export const AuthFlow: React.FC = () => {
           {/* Hero Section */}
           <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-14 lg:pb-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+              <div className="lg:col-span-6 flex flex-col justify-center gap-6">
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
@@ -378,21 +378,6 @@ export const AuthFlow: React.FC = () => {
                   </div>
 
                   {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--dm-border)]">
-                  <div>
-                    <p className="font-mono text-xl font-bold tabular-nums text-[var(--dm-text)]">14 Views</p>
-                    <p className="text-xs text-[var(--dm-text-muted)] mt-0.5">Complete daily flow</p>
-                  </div>
-                  <div>
-                    <p className="font-mono text-xl font-bold tabular-nums text-[var(--dm-text)]">Light &amp; Dark</p>
-                    <p className="text-xs text-[var(--dm-text-muted)] mt-0.5">Synced theme system</p>
-                  </div>
-                  <div>
-                    <p className="font-mono text-xl font-bold tabular-nums text-[var(--dm-text)]">Private</p>
-                    <p className="text-xs text-[var(--dm-text-muted)] mt-0.5">User-isolated records</p>
-                  </div>
                 </div>
               </div>
 
