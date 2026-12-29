@@ -51,7 +51,8 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         devOptions: {
-          enabled: true,
+          // Dev server runs with HMR disabled (server.ts hmr: false); enabling devOptions triggers import.meta.hot.send before connect.
+          enabled: false,
           type: 'module',
         },
       }),
