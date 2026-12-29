@@ -329,107 +329,65 @@ export const AuthFlow: React.FC = () => {
         <main className="flex-1">
           {/* Hero Section */}
           <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-14 lg:pb-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-center gap-6">
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
-                      DayMate · Your Personal Life Management Companion
-                    </p>
-                    <ThemeSwitcher theme={theme} onChange={setTheme} compact />
-                  </div>
-
-                  <h1
-                    className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
-                    style={{ fontSize: 'clamp(2.2rem, 4vw, 3.35rem)', textWrap: 'balance' }}
-                  >
-                    Organize your daily rhythm without overwhelm.
-                  </h1>
-
-                  <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
-                    Built for students, professionals, homemakers, and anyone rebuilding consistency.
-                    Bring routines, smart reminders, wellness, focus timers, and personal photo milestones into one calm workspace.
+            <div className="max-w-3xl flex flex-col justify-center gap-6">
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
+                    DayMate · Your Personal Life Management Companion
                   </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Button size="lg" onClick={() => enterDemoMode(false)}>
-                      <Compass className="w-4 h-4" />
-                      Explore Live Workspace
-                    </Button>
-                    <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy}>
-                      <ShieldCheck className="w-4 h-4" />
-                      Continue with Google
-                    </Button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--dm-text-muted)] pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setScreen('signup')}
-                      className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                    >
-                      Sign up with email
-                    </button>
-                    <span aria-hidden="true">·</span>
-                    <button
-                      type="button"
-                      onClick={() => setScreen('login')}
-                      className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
-                    >
-                      Already have an account? Log in
-                    </button>
-                    <span aria-hidden="true">·</span>
-                    <button
-                      type="button"
-                      onClick={() => enterDemoMode(true)}
-                      className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
-                    >
-                      Preview Onboarding Flow
-                    </button>
-                  </div>
-
-                  {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                  <ThemeSwitcher theme={theme} onChange={setTheme} compact />
                 </div>
-              </div>
 
-              {/* Right Focal Hero Card */}
-              <div className="lg:col-span-6 flex flex-col">
-                <div className="relative flex-1 min-h-[360px] rounded-3xl overflow-hidden border border-[var(--dm-border)] bg-[var(--dm-surface)] shadow-sm">
-                  <img
-                    src={heroImage}
-                    alt="DayMate peaceful workspace"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white space-y-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-xs text-purple-200 font-medium">Today&apos;s Rhythm Snapshot</p>
-                        <p className="font-display text-xl sm:text-2xl font-bold mt-0.5">
-                          Morning Walk · Deep Focus · Hydration
-                        </p>
-                      </div>
-                      <div className="bg-white/15 backdrop-blur-md rounded-2xl px-3.5 py-2 text-right shrink-0">
-                        <p className="font-mono text-lg font-bold tabular-nums">71%</p>
-                        <p className="text-[11px] text-purple-100">Daily pace</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2.5 text-xs">
-                      <div className="rounded-xl bg-white/12 backdrop-blur-md p-3">
-                        <p className="text-purple-200">07:00 AM</p>
-                        <p className="font-medium mt-0.5 truncate">Morning Park Walk</p>
-                      </div>
-                      <div className="rounded-xl bg-white/12 backdrop-blur-md p-3">
-                        <p className="text-purple-200">09:30 AM</p>
-                        <p className="font-medium mt-0.5 truncate">Deep Work Block</p>
-                      </div>
-                      <div className="rounded-xl bg-white/12 backdrop-blur-md p-3">
-                        <p className="text-purple-200">06:15 PM</p>
-                        <p className="font-medium mt-0.5 truncate">Evening Yoga</p>
-                      </div>
-                    </div>
-                  </div>
+                <h1
+                  className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
+                  style={{ fontSize: 'clamp(2.2rem, 4vw, 3.35rem)', textWrap: 'balance' }}
+                >
+                  Organize your daily rhythm without overwhelm.
+                </h1>
+
+                <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
+                  Built for students, professionals, homemakers, and anyone rebuilding consistency.
+                  Bring routines, smart reminders, wellness, focus timers, and personal photo milestones into one calm workspace.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Button size="lg" onClick={() => enterDemoMode(false)}>
+                    <Compass className="w-4 h-4" />
+                    Explore Live Workspace
+                  </Button>
+                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy}>
+                    <ShieldCheck className="w-4 h-4" />
+                    Continue with Google
+                  </Button>
                 </div>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--dm-text-muted)] pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setScreen('signup')}
+                    className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                  >
+                    Sign up with email
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('login')}
+                    className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
+                  >
+                    Already have an account? Log in
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => enterDemoMode(true)}
+                    className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
+                  >
+                    Preview Onboarding Flow
+                  </button>
+                </div>
+
+                {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
               </div>
             </div>
           </section>
