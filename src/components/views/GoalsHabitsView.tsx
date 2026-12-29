@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Apple,
   BookOpen,
@@ -390,7 +391,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                     return (
                       <div
                         key={h.id}
-                        className="dm-card rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
+                        className="dm-card dm-card-lift rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span
@@ -440,18 +441,21 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
 
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.88 }}
+                            animate={doneOnSelected ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+                            transition={{ duration: 0.22 }}
                             onClick={() => toggleHabitDate(h, selectedDateKey)}
                             aria-label={`Toggle ${h.title} for ${selectedDateKey}`}
-                            className={`w-10 h-10 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all shrink-0 ${
+                            className={`w-10 h-10 rounded-full border-2 flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
                               doneOnSelected
                                 ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
                                 : 'border-[var(--dm-border-strong)] hover:border-emerald-500'
                             }`}
                           >
                             {doneOnSelected && <Check className="w-5 h-5 stroke-[2.5]" />}
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     );

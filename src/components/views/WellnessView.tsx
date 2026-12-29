@@ -151,20 +151,21 @@ export const WellnessView: React.FC = () => {
         {/* Left/Main Sleep Night-Sky Card (matches Screen 3 top + sub-cards) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
           <div className="rounded-3xl dm-hero-gradient text-white p-6 relative overflow-hidden">
-            {/* Crescent Moon & Botanical Silhouette */}
+            {/* Crescent Moon & Twinkling Stars */}
             <svg
               viewBox="0 0 220 140"
               fill="none"
               aria-hidden="true"
-              className="absolute right-2 top-2 w-48 h-32 opacity-20 pointer-events-none"
+              className="absolute right-2 top-2 w-48 h-32 opacity-25 pointer-events-none"
             >
               <path
                 d="M170 22C155 24 144 37 144 52C144 69 158 83 175 83C181 83 186 81 190 79C182 91 168 97 154 94C135 90 123 71 127 52C131 33 150 20 170 22Z"
                 fill="white"
+                className="dm-float-slow"
               />
-              <circle cx="96" cy="28" r="2.5" fill="white" />
-              <circle cx="122" cy="18" r="1.8" fill="white" />
-              <circle cx="54" cy="40" r="2" fill="white" />
+              <circle cx="96" cy="28" r="2.5" fill="white" className="dm-twinkle" />
+              <circle cx="122" cy="18" r="2" fill="white" className="dm-twinkle" />
+              <circle cx="54" cy="40" r="2.2" fill="white" className="dm-twinkle" />
             </svg>
 
             <div className="relative z-10 flex items-center justify-between gap-4">
@@ -212,21 +213,21 @@ export const WellnessView: React.FC = () => {
 
           {/* 3 Crisp Sleep Stats Sub-Row */}
           <div className="grid grid-cols-3 gap-3">
-            <Card className="p-4 space-y-1">
+            <Card className="p-4 space-y-1 dm-card-lift">
               <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Bedtime</p>
               <p className="font-display text-base sm:text-lg font-bold tabular-nums">
                 {formatTime12(bedtime)}
               </p>
               <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Planned</p>
             </Card>
-            <Card className="p-4 space-y-1">
+            <Card className="p-4 space-y-1 dm-card-lift">
               <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Wake-up</p>
               <p className="font-display text-base sm:text-lg font-bold tabular-nums">
                 {formatTime12(wakeTime)}
               </p>
               <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Target</p>
             </Card>
-            <Card className="p-4 space-y-1">
+            <Card className="p-4 space-y-1 dm-card-lift">
               <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Consistency</p>
               <p className="font-display text-base sm:text-lg font-bold tabular-nums">
                 {sleepConsistencyPct}%
@@ -250,7 +251,7 @@ export const WellnessView: React.FC = () => {
                 Self-logged personal sleep summary (not a medical diagnostic).
               </p>
             </div>
-            <div className="w-28 h-24 sm:w-36 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]">
+            <div className="w-28 h-24 sm:w-36 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd] dm-float-slow">
               <img
                 src="/src/assets/images/sleep_rest_lavender_1798534658742.jpg"
                 alt="Restful sleep illustration"

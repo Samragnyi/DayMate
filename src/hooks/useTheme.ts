@@ -23,14 +23,8 @@ export function useTheme(initialMode?: ThemeMode) {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
       if (saved === 'light' || saved === 'dark') return saved;
-      if (saved === 'system') {
-        return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
     }
-    if (initialMode === 'light' || initialMode === 'dark') return initialMode;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
+    if (initialMode === 'dark') return 'dark';
     return 'light';
   });
 

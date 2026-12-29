@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Activity,
   Award,
@@ -338,7 +339,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* A. Editorial Greeting Row (matching clean calm top of Screen 1) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] shadow-xs shrink-0">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] shadow-xs shrink-0 dm-float-slow">
             <img
               src={profile?.photoUrl || '/src/assets/images/daymate_overview_avatar_1798534659580.jpg'}
               alt={displayName}
@@ -450,9 +451,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               strokeWidth={10}
               variant="hero"
               centerNode={
-                <div className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+                <motion.div
+                  animate={{ scale: [1, 1.12, 1] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center"
+                >
                   <Heart className="w-6 h-6 text-white fill-white" />
-                </div>
+                </motion.div>
               }
             />
           </div>
@@ -584,7 +589,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('routine')}
-              className="dm-card rounded-2xl p-4 text-left space-y-3 hover:border-[var(--dm-accent)]/50 transition-colors cursor-pointer"
+              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-[var(--dm-accent)]/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-500/20 text-[#7462EE] flex items-center justify-center shrink-0">
@@ -612,7 +617,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('focus')}
-              className="dm-card rounded-2xl p-4 text-left space-y-3 hover:border-rose-400/50 transition-colors cursor-pointer"
+              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-rose-400/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0">
@@ -635,7 +640,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
 
             {/* Tile 3: Hydration (with quick +glass tap) */}
-            <div className="dm-card rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div className="dm-card dm-card-lift rounded-2xl p-4 space-y-3 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -675,7 +680,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('wellness')}
-              className="dm-card rounded-2xl p-4 text-left space-y-3 hover:border-amber-400/50 transition-colors cursor-pointer"
+              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-amber-400/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
@@ -718,13 +723,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'Pause notifications for two quiet minutes and reset your focus.'}
               </p>
             </div>
-            <div className="w-28 h-24 sm:w-32 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]">
+            <motion.div
+              animate={breathingActive ? { scale: [1, 1.09, 1] } : { y: [0, -4, 0] }}
+              transition={{ duration: breathingActive ? 4.2 : 5, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-28 h-24 sm:w-32 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]"
+            >
               <img
                 src="/src/assets/images/mindful_moment_lavender_1798534659663.jpg"
                 alt="Mindful breathing illustration"
                 className="w-full h-full object-cover"
               />
-            </div>
+            </motion.div>
           </div>
 
           {breathingOpen ? (

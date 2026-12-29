@@ -120,6 +120,59 @@
     radial-gradient(at 50% 90%, rgba(109, 92, 231, 0.12) 0px, transparent 50%);
 }
 
+@keyframes dmFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes dmTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes dmPulseSoft {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.dm-float {
+  animation: dmFloat 4.6s ease-in-out infinite;
+}
+
+.dm-float-slow {
+  animation: dmFloat 6.2s ease-in-out infinite;
+}
+
+.dm-twinkle {
+  animation: dmTwinkle 3.2s ease-in-out infinite;
+}
+
+.dm-pulse-soft {
+  animation: dmPulseSoft 2.8s ease-in-out infinite;
+}
+
+.dm-card-lift {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease;
+}
+
+.dm-card-lift:hover {
+  transform: translateY(-3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

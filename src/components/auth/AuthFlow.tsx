@@ -8,26 +8,35 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
+import { motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
   Bell,
   Calendar as CalendarIcon,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
+  Droplets,
   Eye,
   EyeOff,
+  Flame,
+  Flower2,
+  Footprints,
+  Heart,
   Lock,
   Mail,
   Moon,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Sun,
   Target,
   Timer,
   User as UserIcon,
+  Wind,
 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
 import { isValidEmail, validatePassword } from '../../lib/validation';
@@ -63,6 +72,12 @@ export const AuthFlow: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [providerHelp, setProviderHelp] = useState(false);
+  const [previewHabits, setPreviewHabits] = useState([
+    { id: 'h1', title: 'Move your body', subtitle: '30+ active minutes', streak: 12, done: true, kind: 'move' as const },
+    { id: 'h2', title: 'Drink water', subtitle: '8 glasses today', streak: 5, done: true, kind: 'water' as const },
+    { id: 'h3', title: 'Mindful breathing', subtitle: '5 calm minutes', streak: 3, done: false, kind: 'mindful' as const },
+  ]);
+  const [previewBreathing, setPreviewBreathing] = useState(false);
 
   useEffect(() => {
     setError(null);
@@ -329,31 +344,37 @@ export const AuthFlow: React.FC = () => {
       {screen === 'welcome' ? (
         <main className="flex-1">
           {/* Hero Section */}
-          <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-14 lg:pb-20">
-            <div className="max-w-3xl flex flex-col justify-center gap-6">
-              <div className="space-y-5">
-                <p className="text-xs font-medium tracking-wide text-[var(--dm-accent)]">
-                  DayMate · Your Personal Life Management Companion
-                </p>
+          <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-12 lg:pb-18">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+              {/* Left Copy & CTAs */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-5 flex flex-col justify-center gap-5"
+              >
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--dm-accent)]">
+                  <Sparkles className="w-4 h-4 dm-pulse-soft" />
+                  <span>DayMate · Calm Daily Rhythm &amp; Wellness</span>
+                </div>
 
                 <h1
                   className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
-                  style={{ fontSize: 'clamp(2.2rem, 4vw, 3.35rem)', textWrap: 'balance' }}
+                  style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.25rem)', textWrap: 'balance' }}
                 >
                   Organize your daily rhythm without overwhelm.
                 </h1>
 
                 <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
-                  Built for students, professionals, homemakers, and anyone rebuilding consistency.
-                  Bring routines, smart reminders, wellness, focus timers, and personal photo milestones into one calm workspace.
+                  Plan gentle routines, build supportive habits, track hydration &amp; sleep, and celebrate personal milestones inside one soft, calming workspace.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button size="lg" onClick={() => enterDemoMode(false)}>
+                  <Button size="lg" onClick={() => enterDemoMode(false)} className="rounded-2xl shadow-md">
                     <Compass className="w-4 h-4" />
                     Explore Live Workspace
                   </Button>
-                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy}>
+                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy} className="rounded-2xl">
                     <ShieldCheck className="w-4 h-4" />
                     Continue with Google
                   </Button>
@@ -381,12 +402,214 @@ export const AuthFlow: React.FC = () => {
                     onClick={() => enterDemoMode(true)}
                     className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
                   >
-                    Preview Onboarding Flow
+                    Preview Onboarding
                   </button>
                 </div>
 
                 {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-              </div>
+              </motion.div>
+
+              {/* Right Cute Animated Pastel Showcase (interactive preview matching the 3 reference panels) */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-7 relative space-y-4"
+              >
+                {/* Top Greeting + Daily Rhythm Score Hero Card */}
+                <div className="dm-card rounded-3xl p-4 sm:p-5 space-y-4 relative overflow-hidden">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-[var(--dm-text-muted)]">Good morning ✨</p>
+                      <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--dm-text)]">
+                        Here&apos;s your daily overview
+                      </h2>
+                    </div>
+                    <motion.div
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] shadow-sm shrink-0"
+                    >
+                      <img
+                        src="/src/assets/images/daymate_overview_avatar_1798534659580.jpg"
+                        alt="DayMate wellness companion"
+                        className="w-full h-full object-cover"
+                      />
+                    </motion.div>
+                  </div>
+
+                  {/* Periwinkle Score Card */}
+                  {(() => {
+                    const doneCount = previewHabits.filter((h) => h.done).length;
+                    const liveScore = 65 + Math.round((doneCount / previewHabits.length) * 35);
+                    return (
+                      <div className="rounded-2xl dm-hero-gradient text-white p-4 sm:p-5 flex items-center justify-between gap-4 relative overflow-hidden">
+                        <div className="space-y-1 relative z-10">
+                          <p className="text-xs text-white/80">Daily Rhythm Score</p>
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="font-display text-3xl sm:text-4xl font-bold tabular-nums">{liveScore}</span>
+                            <span className="text-xs text-white/75">/ 100</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-white/95">
+                            <span className="w-2 h-2 rounded-full bg-[#7CE555]" />
+                            <span>{liveScore >= 85 ? 'Excellent' : 'On track'} · Tap habits below!</span>
+                          </div>
+                        </div>
+                        <div className="relative z-10 shrink-0">
+                          <CircularProgress
+                            percent={liveScore}
+                            size={92}
+                            strokeWidth={9}
+                            variant="hero"
+                            centerNode={
+                              <motion.div
+                                animate={{ scale: [1, 1.12, 1] }}
+                                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                                className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"
+                              >
+                                <Heart className="w-5 h-5 text-white fill-white" />
+                              </motion.div>
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Bottom 2-Column Cute Interactive Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Left: Interactive Cute Habits List */}
+                  <div className="dm-card rounded-3xl p-4 space-y-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="font-display text-sm font-bold text-[var(--dm-text)]">Today&apos;s habits</span>
+                      <span className="text-[11px] font-mono tabular-nums text-[var(--dm-text-muted)]">
+                        {previewHabits.filter((h) => h.done).length}/{previewHabits.length} done
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {previewHabits.map((h) => {
+                        const iconBg =
+                          h.kind === 'move'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-500'
+                            : h.kind === 'water'
+                            ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-500'
+                            : 'bg-pink-50 dark:bg-pink-500/15 text-pink-500';
+                        const IconEl =
+                          h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
+                        return (
+                          <motion.button
+                            key={h.id}
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() =>
+                              setPreviewHabits((prev) =>
+                                prev.map((item) => (item.id === h.id ? { ...item, done: !item.done } : item))
+                              )
+                            }
+                            className="w-full rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface-elevated)] px-3 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer hover:border-[var(--dm-accent)]/40 transition-colors"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
+                                <IconEl className="w-4 h-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="font-display text-xs font-semibold text-[var(--dm-text)] truncate">
+                                  {h.title}
+                                </p>
+                                <p className="text-[11px] text-[var(--dm-text-muted)] truncate">{h.subtitle}</p>
+                              </div>
+                            </div>
+
+                            <motion.span
+                              animate={h.done ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+                              transition={{ duration: 0.25 }}
+                              className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                h.done
+                                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                                  : 'border-[var(--dm-border-strong)]'
+                              }`}
+                            >
+                              {h.done && <Check className="w-4 h-4 stroke-[2.5]" />}
+                            </motion.span>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Mini Emerald Streak Strip */}
+                    <div className="pt-1.5 flex items-center justify-between border-t border-[var(--dm-border)]">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold">
+                        <Flame className="w-4 h-4 text-amber-500 fill-amber-400" />
+                        <span className="tabular-nums">12 days</span>
+                      </div>
+                      <div className="flex items-end gap-1 h-5">
+                        {[45, 70, 55, 80, 65, 95, 85].map((pct, idx) => (
+                          <span
+                            key={idx}
+                            className="w-1.5 rounded-full bg-emerald-400"
+                            style={{ height: `${pct}%` }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Animated Mindful Moment + Sleep Rest Stack */}
+                  <div className="flex flex-col gap-4">
+                    <div className="rounded-3xl dm-lavender-tint p-4 flex items-center justify-between gap-3 flex-1">
+                      <div className="space-y-2 min-w-0">
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--dm-accent)]">
+                          <Wind className="w-3.5 h-3.5" />
+                          <span>Mindful Moment</span>
+                        </div>
+                        <p className="font-display text-sm font-bold text-[var(--dm-text)] leading-snug">
+                          {previewBreathing ? 'Breathe in... softly out' : 'Take a 2-min breathing break'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewBreathing((b) => !b)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--dm-accent)] text-white text-xs font-medium cursor-pointer hover:bg-[var(--dm-accent-hover)] transition-colors"
+                        >
+                          {previewBreathing ? 'Calm Breathing Active' : 'Start'}
+                        </button>
+                      </div>
+                      <motion.div
+                        animate={previewBreathing ? { scale: [1, 1.09, 1] } : { y: [0, -4, 0] }}
+                        transition={{ duration: previewBreathing ? 4 : 5.2, repeat: Infinity, ease: 'easeInOut' }}
+                        className="w-24 h-24 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]"
+                      >
+                        <img
+                          src="/src/assets/images/mindful_moment_lavender_1798534659663.jpg"
+                          alt="Mindful breathing illustration"
+                          className="w-full h-full object-cover"
+                        />
+                      </motion.div>
+                    </div>
+
+                    <div className="dm-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--dm-accent)]">
+                          <Moon className="w-3.5 h-3.5 dm-twinkle" />
+                          <span>Sleep &amp; Rest</span>
+                        </div>
+                        <p className="font-display text-lg font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
+                        <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                          85% sleep consistency
+                        </p>
+                      </div>
+                      <div className="w-20 h-16 rounded-2xl overflow-hidden border border-[var(--dm-border)] shrink-0 bg-[#f2eefd]">
+                        <img
+                          src="/src/assets/images/sleep_rest_lavender_1798534658742.jpg"
+                          alt="Peaceful sleep illustration"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
             </div>
           </section>
 
@@ -475,9 +698,11 @@ export const AuthFlow: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-              <Card className="md:col-span-7 space-y-3 relative overflow-hidden">
+              <Card className="md:col-span-7 space-y-3 relative overflow-hidden dm-card-lift">
                 <BotanicalCornerAccent className="absolute -top-4 -right-4 w-40 h-32" />
-                <Clock className="w-5 h-5 text-[var(--dm-accent)]" />
+                <span className="w-11 h-11 rounded-full bg-violet-100 dark:bg-violet-500/20 text-[var(--dm-accent)] flex items-center justify-center">
+                  <Clock className="w-5 h-5" />
+                </span>
                 <h3 className="font-display text-lg font-semibold">Adaptive Daily Routines &amp; Calendar</h3>
                 <p className="text-sm text-[var(--dm-text-muted)] max-w-xl">
                   Build weekday, weekend, or custom schedules with automatic time-overlap detection, pause controls, and one-tap recovery to move missed blocks to tomorrow.
@@ -487,8 +712,10 @@ export const AuthFlow: React.FC = () => {
                 </p>
               </Card>
 
-              <Card className="md:col-span-5 space-y-3">
-                <Bell className="w-5 h-5 text-amber-500" />
+              <Card className="md:col-span-5 space-y-3 dm-card-lift">
+                <span className="w-11 h-11 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center">
+                  <Bell className="w-5 h-5" />
+                </span>
                 <h3 className="font-display text-lg font-semibold">Smart Reminders &amp; Quiet Hours</h3>
                 <p className="text-sm text-[var(--dm-text-muted)]">
                   Custom messages, synthesized Web Audio tones, 5m/10m/15m/custom snooze, and quiet hours that respect your sleep window.
@@ -498,27 +725,30 @@ export const AuthFlow: React.FC = () => {
                 </p>
               </Card>
 
-              <Card className="md:col-span-4 space-y-3">
-                <Activity className="w-5 h-5 text-[var(--dm-sky)]" />
+              <Card className="md:col-span-4 space-y-3 dm-card-lift">
+                <span className="w-11 h-11 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-500 flex items-center justify-center">
+                  <Activity className="w-5 h-5" />
+                </span>
                 <h3 className="font-display text-lg font-semibold">Wellness &amp; Opt-In Cycle Log</h3>
                 <p className="text-sm text-[var(--dm-text-muted)]">
                   Track water glasses, self-logged sleep consistency, workouts, skincare, personal medication reminders, and strictly private optional Women&apos;s Wellness.
                 </p>
               </Card>
 
-              <Card className="md:col-span-4 space-y-3">
-                <Camera className="w-5 h-5 text-[var(--dm-blush)]" />
+              <Card className="md:col-span-4 space-y-3 dm-card-lift">
+                <span className="w-11 h-11 rounded-full bg-pink-100 dark:bg-pink-500/20 text-pink-500 flex items-center justify-center">
+                  <Camera className="w-5 h-5" />
+                </span>
                 <h3 className="font-display text-lg font-semibold">Photo Proof &amp; Achievements</h3>
                 <p className="text-sm text-[var(--dm-text-muted)]">
                   Capture private personal completion photos of walks, study sessions, or meals with captions, monthly recaps, and voluntary sharing.
                 </p>
               </Card>
 
-              <Card className="md:col-span-4 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Target className="w-5 h-5 text-[var(--dm-accent)]" />
-                  <Timer className="w-5 h-5 text-emerald-500" />
-                </div>
+              <Card className="md:col-span-4 space-y-3 dm-card-lift">
+                <span className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                  <Target className="w-5 h-5" />
+                </span>
                 <h3 className="font-display text-lg font-semibold">Goals, Focus Timer &amp; Analytics</h3>
                 <p className="text-sm text-[var(--dm-text-muted)]">
                   Pair supportive non-guilting habit streaks and distraction-free Pomodoro sprints with 7-day &amp; 30-day charts and CSV export.
