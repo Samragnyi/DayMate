@@ -274,6 +274,17 @@ export const AuthFlow: React.FC = () => {
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--dm-text-muted)]" aria-label="Landing navigation">
             <a
+              href="#welcome"
+              onClick={(e) => {
+                e.preventDefault();
+                setScreen('welcome');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
+            >
+              Home
+            </a>
+            <a
               href="#pillars"
               onClick={() => setScreen('welcome')}
               className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
