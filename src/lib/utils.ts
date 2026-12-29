@@ -13,9 +13,14 @@ export function getTodayKey(date: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export function addDaysToKey(dateKey: string, delta: number): string {
+export function parseDateKey(dateKey: string): Date {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const dt = new Date(y, (m || 1) - 1, (d || 1) + delta);
+  return new Date(y || 1970, (m || 1) - 1, d || 1);
+}
+
+export function addDaysToKey(dateKey: string, delta: number): string {
+  const dt = parseDateKey(dateKey);
+  dt.setDate(dt.getDate() + delta);
   return getTodayKey(dt);
 }
 

@@ -2,49 +2,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --dm-bg: #faf9fc;
-  --dm-bg-subtle: #f3f0fa;
+  --dm-bg: #faf9fe;
+  --dm-bg-subtle: #f2eefd;
   --dm-surface: #ffffff;
-  --dm-surface-elevated: #fdfcff;
-  --dm-border: #eae5f5;
+  --dm-surface-elevated: #fcfbff;
+  --dm-border: #ebe6f7;
   --dm-border-strong: #d8cef0;
-  --dm-text: #1c192b;
-  --dm-text-muted: #655f7b;
-  --dm-text-soft: #8e88a6;
-  --dm-accent: #7c5dfa;
-  --dm-accent-hover: #6948eb;
-  --dm-accent-soft: #efeafd;
+  --dm-text: #1b182e;
+  --dm-text-muted: #666080;
+  --dm-text-soft: #918ba8;
+  --dm-accent: #7462ee;
+  --dm-accent-hover: #604de0;
+  --dm-accent-soft: #efebfd;
   --dm-sky: #3b82f6;
   --dm-sky-soft: #eff6ff;
   --dm-blush: #ec4899;
   --dm-blush-soft: #fdf2f8;
-  --dm-success: #16a34a;
+  --dm-lime: #7ce555;
+  --dm-success: #22c55e;
   --dm-warning: #d97706;
   --dm-danger: #dc2626;
-  --dm-shadow: 0 4px 20px -4px rgba(105, 80, 175, 0.08);
+  --dm-shadow: 0 6px 24px -6px rgba(101, 83, 194, 0.08);
 }
 
 .dark {
-  --dm-bg: #070a14;
-  --dm-bg-subtle: #0d1224;
-  --dm-surface: #11172b;
-  --dm-surface-elevated: #161e36;
-  --dm-border: #232d4d;
-  --dm-border-strong: #32406b;
+  --dm-bg: #080b16;
+  --dm-bg-subtle: #11162a;
+  --dm-surface: #13192f;
+  --dm-surface-elevated: #18203b;
+  --dm-border: #222b4b;
+  --dm-border-strong: #32406c;
   --dm-text: #f3f5fc;
-  --dm-text-muted: #9ea9cc;
-  --dm-text-soft: #6f7ca3;
-  --dm-accent: #8b5cf6;
-  --dm-accent-hover: #9f75ff;
-  --dm-accent-soft: rgba(139, 92, 246, 0.16);
+  --dm-text-muted: #a3add0;
+  --dm-text-soft: #717da6;
+  --dm-accent: #8d7df8;
+  --dm-accent-hover: #a092ff;
+  --dm-accent-soft: rgba(141, 125, 248, 0.17);
   --dm-sky: #38bdf8;
   --dm-sky-soft: rgba(56, 189, 248, 0.14);
   --dm-blush: #f472b6;
   --dm-blush-soft: rgba(244, 114, 182, 0.14);
+  --dm-lime: #7ce555;
   --dm-success: #22c55e;
   --dm-warning: #f59e0b;
   --dm-danger: #ef4444;
-  --dm-shadow: 0 8px 32px -8px rgba(4, 7, 20, 0.65);
+  --dm-shadow: 0 10px 32px -8px rgba(4, 7, 20, 0.68);
 }
 
 @layer base {
@@ -79,6 +81,26 @@
   transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dm-hero-gradient {
+  background: linear-gradient(135deg, #8b7ff7 0%, #7260ea 52%, #5d4bd3 100%);
+  box-shadow: 0 16px 34px -10px rgba(93, 75, 211, 0.38);
+}
+
+.dark .dm-hero-gradient {
+  background: linear-gradient(135deg, #6253cf 0%, #4d3eb8 55%, #3a2d93 100%);
+  box-shadow: 0 16px 36px -10px rgba(10, 8, 32, 0.72);
+}
+
+.dm-lavender-tint {
+  background: linear-gradient(135deg, #f5f2fe 0%, #ece6fc 100%);
+  border: 1px solid #e4dcf8;
+}
+
+.dark .dm-lavender-tint {
+  background: linear-gradient(135deg, rgba(116, 98, 238, 0.16) 0%, rgba(88, 70, 210, 0.12) 100%);
+  border: 1px solid rgba(141, 125, 248, 0.25);
+}
+
 .dark .dm-glass {
   background: linear-gradient(145deg, rgba(22, 30, 54, 0.92), rgba(14, 19, 36, 0.94));
   backdrop-filter: blur(12px);
@@ -86,16 +108,16 @@
 
 .dm-ambient-light {
   background-image:
-    radial-gradient(at 10% 8%, rgba(167, 139, 250, 0.14) 0px, transparent 42%),
-    radial-gradient(at 88% 12%, rgba(96, 165, 250, 0.12) 0px, transparent 38%),
-    radial-gradient(at 80% 88%, rgba(244, 114, 182, 0.08) 0px, transparent 40%);
+    radial-gradient(at 12% 6%, rgba(139, 127, 247, 0.11) 0px, transparent 42%),
+    radial-gradient(at 88% 12%, rgba(96, 165, 250, 0.08) 0px, transparent 38%),
+    radial-gradient(at 82% 88%, rgba(216, 180, 254, 0.09) 0px, transparent 40%);
 }
 
 .dark .dm-ambient-dark {
   background-image:
-    radial-gradient(at 12% 10%, rgba(139, 92, 246, 0.18) 0px, transparent 45%),
-    radial-gradient(at 88% 14%, rgba(56, 189, 248, 0.14) 0px, transparent 42%),
-    radial-gradient(at 50% 90%, rgba(124, 58, 237, 0.12) 0px, transparent 50%);
+    radial-gradient(at 12% 10%, rgba(141, 125, 248, 0.16) 0px, transparent 45%),
+    radial-gradient(at 88% 14%, rgba(56, 189, 248, 0.12) 0px, transparent 42%),
+    radial-gradient(at 50% 90%, rgba(109, 92, 231, 0.12) 0px, transparent 50%);
 }
 
 @media (prefers-reduced-motion: reduce) {

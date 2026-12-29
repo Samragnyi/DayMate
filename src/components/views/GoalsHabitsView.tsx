@@ -1,7 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Edit2, Flame, Plus, Target, Trash2 } from 'lucide-react';
+import {
+  Apple,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
+  Edit2,
+  Flame,
+  Flower2,
+  Footprints,
+  Moon,
+  Plus,
+  Sparkles,
+  Sun,
+  Target,
+  Trash2,
+} from 'lucide-react';
 import { useDayMate } from '../../context/DayMateContext';
-import { addDaysToKey, getTodayKey } from '../../lib/utils';
+import { addDaysToKey, getTodayKey, parseDateKey } from '../../lib/utils';
 import {
   GOAL_CATEGORIES,
   type GoalCategory,
@@ -16,13 +33,70 @@ interface GoalsHabitsViewProps {
   onExternalCreateHandled?: () => void;
 }
 
+function getHabitBadgeStyle(title: string, category: string): {
+  icon: React.ReactNode;
+  bgClass: string;
+} {
+  const text = `${title} ${category}`.toLowerCase();
+  if (text.includes('water') || text.includes('hydrat')) {
+    return {
+      icon: <Droplets className="w-5 h-5 text-sky-500" />,
+      bgClass: 'bg-sky-50 dark:bg-sky-500/15',
+    };
+  }
+  if (text.includes('sleep') || text.includes('bed') || text.includes('night') || text.includes('rest')) {
+    return {
+      icon: <Moon className="w-5 h-5 text-[#7462EE]" />,
+      bgClass: 'bg-violet-50 dark:bg-violet-500/15',
+    };
+  }
+  if (text.includes('walk') || text.includes('run') || text.includes('move') || text.includes('exercise') || text.includes('fitness')) {
+    return {
+      icon: <Footprints className="w-5 h-5 text-emerald-500" />,
+      bgClass: 'bg-emerald-50 dark:bg-emerald-500/15',
+    };
+  }
+  if (text.includes('eat') || text.includes('meal') || text.includes('fruit') || text.includes('nutrition')) {
+    return {
+      icon: <Apple className="w-5 h-5 text-amber-500" />,
+      bgClass: 'bg-amber-50 dark:bg-amber-500/15',
+    };
+  }
+  if (text.includes('mindful') || text.includes('meditat') || text.includes('breath') || text.includes('journal')) {
+    return {
+      icon: <Flower2 className="w-5 h-5 text-pink-500" />,
+      bgClass: 'bg-pink-50 dark:bg-pink-500/15',
+    };
+  }
+  if (text.includes('sun') || text.includes('morning') || text.includes('wake')) {
+    return {
+      icon: <Sun className="w-5 h-5 text-amber-500" />,
+      bgClass: 'bg-amber-50 dark:bg-amber-500/15',
+    };
+  }
+  if (text.includes('read') || text.includes('study') || text.includes('learn')) {
+    return {
+      icon: <BookOpen className="w-5 h-5 text-indigo-500" />,
+      bgClass: 'bg-indigo-50 dark:bg-indigo-500/15',
+    };
+  }
+  return {
+    icon: <Sparkles className="w-5 h-5 text-[#7462EE]" />,
+    bgClass: 'bg-violet-50 dark:bg-violet-500/15',
+  };
+}
+
 export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
   externalCreateGoalOpen,
   onExternalCreateHandled,
 }) => {
   const { goals, habits, upsertGoal, deleteGoal, upsertHabit, toggleHabitDate, deleteHabit } = useDayMate();
-  const [activeTab, setActiveTab] = useState<'goals' | 'habits'>('goals');
-  const [habitCalendarView, setHabitCalendarView] = useState<'weekly' | 'monthly'>('weekly');
+  const [activeTab, setActiveTab] = useState<'habits' | 'goals'>('habits');
+  const [showMonthlyGrid, setShowMonthlyGrid] = useState(false);
+
+  const todayKey = getTodayKey();
+  const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
+  const [weekAnchorOffset, setWeekAnchorOffset] = useState(0);
 
   const [goalCategoryFilter, setGoalCategoryFilter] = useState<string>('all');
   const [goalTimeframeFilter, setGoalTimeframeFilter] = useState<string>('all');
@@ -152,24 +226,45 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
     });
   }, [goals, goalCategoryFilter, goalTimeframeFilter]);
 
-  const todayKey = getTodayKey();
-  const last7Days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysToKey(todayKey, i - 6)), [todayKey]);
+  // Compute Monday–Sunday week strip around today + offset
+  const weekDays = useMemo(() => {
+    const anchor = parseDateKey(addDaysToKey(todayKey, weekAnchorOffset * 7));
+    const dayOfWeek = anchor.getDay(); // 0=Sun..6=Sat
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const mondayDate = new Date(anchor);
+    mondayDate.setDate(anchor.getDate() + mondayOffset);
+    const mondayKey = `${mondayDate.getFullYear()}-${String(mondayDate.getMonth() + 1).padStart(2, '0')}-${String(
+      mondayDate.getDate()
+    ).padStart(2, '0')}`;
+    return Array.from({ length: 7 }, (_, i) => {
+      const key = addDaysToKey(mondayKey, i);
+      const d = parseDateKey(key);
+      return {
+        key,
+        shortDay: d.toLocaleDateString(undefined, { weekday: 'short' }),
+        letter: d.toLocaleDateString(undefined, { weekday: 'narrow' }),
+        dayNum: d.getDate(),
+      };
+    });
+  }, [todayKey, weekAnchorOffset]);
+
   const last30Days = useMemo(() => Array.from({ length: 30 }, (_, i) => addDaysToKey(todayKey, i - 29)), [todayKey]);
 
-  const getEncouragementForHabit = (h: HabitItem) => {
-    const doneToday = (h.completedDates || []).includes(todayKey);
-    if (doneToday) return 'Checked in today — wonderful consistency!';
-    if ((h.streak || 0) > 0) return `Keep your ${h.streak}-day rhythm going whenever you're ready.`;
-    return 'Every fresh day is a welcoming place to restart gently.';
-  };
+  const completedSelectedCount = habits.filter((h) => (h.completedDates || []).includes(selectedDateKey)).length;
+  const topStreak = habits.reduce((max, h) => Math.max(max, h.streak || 0), 0);
+  const topBestStreak = habits.reduce((max, h) => Math.max(max, h.bestStreak || 0), 0);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Goals & Habit Tracker</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold">
+            {activeTab === 'habits' ? 'Habits' : 'Goals & Milestones'}
+          </h1>
           <p className="text-sm text-[var(--dm-text-muted)]">
-            Set meaningful milestones and nurture supportive daily habits without pressure.
+            {activeTab === 'habits'
+              ? 'Check off your daily rituals cleanly—missed days never erase your best progress.'
+              : 'Set meaningful targets across daily, weekly, and long-term milestones.'}
           </p>
         </div>
 
@@ -177,21 +272,21 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
           <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
             <button
               type="button"
-              onClick={() => setActiveTab('goals')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
-                activeTab === 'goals' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
-              }`}
-            >
-              Goals ({goals.length})
-            </button>
-            <button
-              type="button"
               onClick={() => setActiveTab('habits')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                 activeTab === 'habits' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
               }`}
             >
               Habits ({habits.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('goals')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                activeTab === 'goals' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
+              }`}
+            >
+              Goals ({goals.length})
             </button>
           </div>
           {activeTab === 'goals' ? (
@@ -207,6 +302,269 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
           )}
         </div>
       </div>
+
+      {activeTab === 'habits' && (
+        <div className="space-y-5">
+          {/* Interactive 7-Day Horizontal Date Strip (matching Screen 2) */}
+          <Card className="p-3 sm:p-4">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWeekAnchorOffset((o) => o - 1)}
+                aria-label="Previous week"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              <div className="flex-1 grid grid-cols-7 gap-1 sm:gap-2">
+                {weekDays.map((day) => {
+                  const isSelected = day.key === selectedDateKey;
+                  const isToday = day.key === todayKey;
+                  return (
+                    <button
+                      key={day.key}
+                      type="button"
+                      onClick={() => setSelectedDateKey(day.key)}
+                      className={`py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)]'
+                          : 'hover:bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]'
+                      }`}
+                    >
+                      <span className="text-[11px] font-medium">{day.shortDay}</span>
+                      <span
+                        className={`text-sm font-display font-bold tabular-nums ${
+                          isSelected ? 'text-[var(--dm-accent)]' : 'text-[var(--dm-text)]'
+                        }`}
+                      >
+                        {day.dayNum}
+                      </span>
+                      {isToday && (
+                        <span className="w-1 h-1 rounded-full bg-[var(--dm-accent)]" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setWeekAnchorOffset((o) => o + 1)}
+                aria-label="Next week"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </Card>
+
+          <div className="flex items-center justify-between px-1">
+            <h2 className="font-display text-base font-bold text-[var(--dm-text)]">
+              {selectedDateKey === todayKey ? "Today's habits" : `Habits for ${selectedDateKey}`}
+            </h2>
+            <span className="text-xs font-mono tabular-nums text-[var(--dm-text-muted)]">
+              {completedSelectedCount}/{habits.length} completed
+            </span>
+          </div>
+
+          {habits.length === 0 ? (
+            <Card className="py-12 text-center space-y-3">
+              <Flame className="w-8 h-8 mx-auto text-[var(--dm-text-soft)]" />
+              <p className="font-display text-lg font-semibold">No habits tracked yet</p>
+              <p className="text-sm text-[var(--dm-text-muted)]">
+                Add habits like &ldquo;Move your body&rdquo;, &ldquo;Drink water&rdquo;, or &ldquo;Sleep before 11 PM&rdquo;.
+              </p>
+              <Button onClick={openCreateHabit}>Add First Habit</Button>
+            </Card>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {/* Habit Checklist Rows (left/main column) */}
+                <div className="lg:col-span-8 space-y-3">
+                  {habits.map((h) => {
+                    const completedSet = new Set(h.completedDates || []);
+                    const doneOnSelected = completedSet.has(selectedDateKey);
+                    const badge = getHabitBadgeStyle(h.title, h.category);
+
+                    return (
+                      <div
+                        key={h.id}
+                        className="dm-card rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span
+                            className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${badge.bgClass}`}
+                          >
+                            {badge.icon}
+                          </span>
+                          <div className="min-w-0">
+                            <h3 className="font-display font-semibold text-sm sm:text-base text-[var(--dm-text)] truncate">
+                              {h.title}
+                            </h3>
+                            <p className="text-xs text-[var(--dm-text-muted)] truncate">
+                              {h.category} · {h.frequency === 'daily' ? 'Daily habit' : `${h.targetDaysPerWeek} days/week`}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                          {(h.streak || 0) > 0 && (
+                            <div className="text-right pr-1 hidden xs:block sm:block">
+                              <p className="font-display text-sm font-bold tabular-nums text-[var(--dm-text)]">
+                                {h.streak}
+                              </p>
+                              <p className="text-[10px] text-[var(--dm-text-soft)]">day streak</p>
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => openEditHabit(h)}
+                            title="Edit habit"
+                            aria-label={`Edit ${h.title}`}
+                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--dm-text-soft)] hover:text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Delete habit "${h.title}"?`)) deleteHabit(h.id);
+                            }}
+                            title="Delete habit"
+                            aria-label={`Delete ${h.title}`}
+                            className="h-8 w-8 rounded-lg flex items-center justify-center text-red-400 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleHabitDate(h, selectedDateKey)}
+                            aria-label={`Toggle ${h.title} for ${selectedDateKey}`}
+                            className={`w-10 h-10 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all shrink-0 ${
+                              doneOnSelected
+                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                : 'border-[var(--dm-border-strong)] hover:border-emerald-500'
+                            }`}
+                          >
+                            {doneOnSelected && <Check className="w-5 h-5 stroke-[2.5]" />}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Current Streak Summary Card (right column on desktop, bottom on mobile — matching Screen 2) */}
+                <div className="lg:col-span-4 space-y-4">
+                  <Card className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-medium text-[var(--dm-text-muted)]">Current streak</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Flame className="w-5 h-5 text-amber-500 fill-amber-400" />
+                          <span className="font-display text-2xl font-bold tabular-nums text-[var(--dm-text)]">
+                            {topStreak} days
+                          </span>
+                        </div>
+                        <p className="text-xs text-[var(--dm-text-muted)] mt-1">
+                          Keep it going! Best record: {topBestStreak}d
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Vibrant rounded green bars across the 7-day window */}
+                    <div className="pt-2">
+                      <div className="grid grid-cols-7 gap-2 items-end h-24">
+                        {weekDays.map((day) => {
+                          const doneCount = habits.filter((h) => (h.completedDates || []).includes(day.key)).length;
+                          const ratio = habits.length > 0 ? Math.round((doneCount / habits.length) * 100) : 0;
+                          const isSelected = day.key === selectedDateKey;
+                          return (
+                            <button
+                              key={day.key}
+                              type="button"
+                              onClick={() => setSelectedDateKey(day.key)}
+                              title={`${day.key}: ${doneCount}/${habits.length} completed`}
+                              className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer group"
+                            >
+                              <div className="w-3 sm:w-3.5 bg-[var(--dm-bg-subtle)] rounded-full h-16 flex items-end overflow-hidden">
+                                <div
+                                  className={`w-full rounded-full transition-all duration-300 ${
+                                    isSelected ? 'bg-emerald-500' : 'bg-emerald-400/85 group-hover:bg-emerald-500'
+                                  }`}
+                                  style={{ height: `${Math.max(ratio > 0 ? 18 : 6, ratio)}%` }}
+                                />
+                              </div>
+                              <span
+                                className={`text-[11px] font-medium ${
+                                  isSelected ? 'text-[var(--dm-text)] font-bold' : 'text-[var(--dm-text-muted)]'
+                                }`}
+                              >
+                                {day.letter}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-[var(--dm-border)] flex items-center justify-between">
+                      <span className="text-xs text-[var(--dm-text-muted)]">30-day check-in grid</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowMonthlyGrid((s) => !s)}
+                        className="text-xs font-medium text-[var(--dm-accent)] hover:underline cursor-pointer"
+                      >
+                        {showMonthlyGrid ? 'Hide Grid' : 'Show 30 Days'}
+                      </button>
+                    </div>
+                  </Card>
+                </div>
+              </div>
+
+              {showMonthlyGrid && (
+                <Card className="space-y-4">
+                  <h3 className="font-display text-base font-semibold">30-Day Consistency Grid</h3>
+                  <div className="space-y-3">
+                    {habits.map((h) => {
+                      const completedSet = new Set(h.completedDates || []);
+                      return (
+                        <div key={`grid_${h.id}`} className="space-y-1.5">
+                          <p className="text-xs font-medium text-[var(--dm-text)]">{h.title}</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {last30Days.map((dayKey) => {
+                              const checked = completedSet.has(dayKey);
+                              return (
+                                <button
+                                  key={dayKey}
+                                  type="button"
+                                  onClick={() => toggleHabitDate(h, dayKey)}
+                                  title={`${dayKey} — click to toggle`}
+                                  className={`h-7 min-w-[28px] px-1 rounded-lg text-[11px] font-mono tabular-nums border cursor-pointer transition-colors ${
+                                    checked
+                                      ? 'bg-emerald-500 text-white border-emerald-500'
+                                      : 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)] border-[var(--dm-border)] hover:border-emerald-500'
+                                  }`}
+                                >
+                                  {dayKey.slice(-2)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {activeTab === 'goals' && (
         <>
@@ -294,7 +652,9 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                       </div>
                       <div className="h-2.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                         <div
-                          className="h-full bg-[var(--dm-accent)] transition-all duration-300"
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            g.completed ? 'bg-emerald-500' : 'bg-[var(--dm-accent)]'
+                          }`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -341,119 +701,6 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
             </div>
           )}
         </>
-      )}
-
-      {activeTab === 'habits' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[var(--dm-text-muted)]">
-              Missed a day? That&apos;s normal—your best consistency stays recorded and you can pick right back up today.
-            </p>
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
-              <button
-                type="button"
-                onClick={() => setHabitCalendarView('weekly')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
-                  habitCalendarView === 'weekly' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)]' : 'text-[var(--dm-text-muted)]'
-                }`}
-              >
-                7-Day
-              </button>
-              <button
-                type="button"
-                onClick={() => setHabitCalendarView('monthly')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
-                  habitCalendarView === 'monthly' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)]' : 'text-[var(--dm-text-muted)]'
-                }`}
-              >
-                30-Day
-              </button>
-            </div>
-          </div>
-
-          {habits.length === 0 ? (
-            <Card className="py-12 text-center space-y-3">
-              <Flame className="w-8 h-8 mx-auto text-[var(--dm-text-soft)]" />
-              <p className="font-display text-lg font-semibold">No habits tracked yet</p>
-              <p className="text-sm text-[var(--dm-text-muted)]">
-                Add habits like &ldquo;Wake up at 5:30 AM&rdquo;, &ldquo;Read 10 pages&rdquo;, or &ldquo;Sleep before 10 PM&rdquo;.
-              </p>
-              <Button onClick={openCreateHabit}>Add First Habit</Button>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {habits.map((h) => {
-                const completedSet = new Set(h.completedDates || []);
-                const doneToday = completedSet.has(todayKey);
-                const daysWindow = habitCalendarView === 'weekly' ? last7Days : last30Days;
-                const windowCount = daysWindow.filter((d) => completedSet.has(d)).length;
-                const pct = Math.round((windowCount / daysWindow.length) * 100);
-
-                return (
-                  <Card key={h.id} className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2.5">
-                          <h3 className="font-display font-semibold text-base">{h.title}</h3>
-                          <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
-                            {h.streak}d streak · Best {h.bestStreak}d
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--dm-text-muted)]">
-                          {h.category} · {pct}% over last {daysWindow.length} days · {getEncouragementForHabit(h)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Button
-                          size="sm"
-                          variant={doneToday ? 'secondary' : 'primary'}
-                          onClick={() => toggleHabitDate(h, todayKey)}
-                        >
-                          <Check className="w-4 h-4" />
-                          {doneToday ? 'Completed Today' : 'Check In Today'}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => openEditHabit(h)} title="Edit habit">
-                          <Edit2 className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => {
-                            if (window.confirm(`Delete habit "${h.title}"?`)) deleteHabit(h.id);
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4 text-red-500" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {daysWindow.map((dayKey) => {
-                        const checked = completedSet.has(dayKey);
-                        return (
-                          <button
-                            key={dayKey}
-                            type="button"
-                            onClick={() => toggleHabitDate(h, dayKey)}
-                            title={`${dayKey} — click to toggle`}
-                            className={`h-8 min-w-[32px] px-1.5 rounded-lg text-[11px] font-mono tabular-nums border cursor-pointer transition-colors ${
-                              checked
-                                ? 'bg-[var(--dm-accent)] text-white border-[var(--dm-accent)]'
-                                : 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)] border-[var(--dm-border)] hover:border-[var(--dm-accent)]'
-                            }`}
-                          >
-                            {dayKey.slice(-2)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
       )}
 
       {/* Goal Modal */}
@@ -536,7 +783,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
               value={hTitle}
               maxLength={120}
               onChange={(e) => setHTitle(e.target.value)}
-              placeholder="e.g., Wake up at 5:30 AM"
+              placeholder="e.g., Move your body 30 min"
               required
             />
           </div>

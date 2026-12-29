@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, children, ...props }) => (
   <div
     className={cn(
-      'dm-card rounded-2xl p-5 sm:p-6 text-[var(--dm-text)]',
+      'dm-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-[var(--dm-text)]',
       className
     )}
     {...props}
@@ -96,20 +96,24 @@ export const CircularProgress: React.FC<{
   size?: number;
   strokeWidth?: number;
   label?: string;
-}> = ({ percent, size = 128, strokeWidth = 10, label }) => {
+  variant?: 'default' | 'hero';
+  centerNode?: React.ReactNode;
+}> = ({ percent, size = 128, strokeWidth = 10, label, variant = 'default', centerNode }) => {
   const gradId = `dmRingGrad_${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
+  const isHero = variant === 'hero';
+
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--dm-accent)" />
-            <stop offset="100%" stopColor="var(--dm-sky)" />
+            <stop offset="0%" stopColor={isHero ? '#8BE95B' : 'var(--dm-accent)'} />
+            <stop offset="100%" stopColor={isHero ? '#66D74C' : 'var(--dm-sky)'} />
           </linearGradient>
         </defs>
         <circle
@@ -117,7 +121,7 @@ export const CircularProgress: React.FC<{
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--dm-border)"
+          stroke={isHero ? 'rgba(255, 255, 255, 0.22)' : 'var(--dm-border)'}
           strokeWidth={strokeWidth}
         />
         <circle
@@ -134,10 +138,26 @@ export const CircularProgress: React.FC<{
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-display text-2xl font-bold tabular-nums text-[var(--dm-text)]">
-          {clamped}%
-        </span>
-        {label && <span className="text-[11px] text-[var(--dm-text-muted)]">{label}</span>}
+        {centerNode ? (
+          centerNode
+        ) : (
+          <>
+            <span
+              className={cn(
+                'font-display font-bold tabular-nums',
+                size <= 96 ? 'text-xl' : 'text-2xl',
+                isHero ? 'text-white' : 'text-[var(--dm-text)]'
+              )}
+            >
+              {clamped}%
+            </span>
+            {label && (
+              <span className={cn('text-[11px]', isHero ? 'text-white/80' : 'text-[var(--dm-text-muted)]')}>
+                {label}
+              </span>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
@@ -158,7 +178,7 @@ export const Modal: React.FC<{
       aria-modal="true"
       aria-label={title}
     >
-      <div className={cn('dm-card w-full rounded-2xl max-h-[90vh] flex flex-col overflow-hidden', maxWidthClass)}>
+      <div className={cn('dm-card w-full rounded-3xl max-h-[90vh] flex flex-col overflow-hidden', maxWidthClass)}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--dm-border)]">
           <h3 className="font-display text-lg font-semibold text-[var(--dm-text)]">{title}</h3>
           <button

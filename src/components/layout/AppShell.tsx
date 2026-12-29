@@ -555,17 +555,15 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (Home, Routine, Floating +, Goals, More) */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/95 backdrop-blur-md px-2 py-1 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/95 backdrop-blur-md px-3 h-[58px] flex items-center justify-around"
         aria-label="Mobile quick navigation"
       >
         {(
           [
             { id: 'dashboard', label: 'Home', icon: <Home className="w-4 h-4" /> },
             { id: 'routine', label: 'Routine', icon: <Clock className="w-4 h-4" /> },
-            { id: 'goals', label: 'Goals', icon: <Target className="w-4 h-4" /> },
-            { id: 'reminders', label: 'Alerts', icon: <Bell className="w-4 h-4" /> },
           ] as NavItem[]
         ).map((item) => {
           const active = currentRoute === item.id;
@@ -575,25 +573,47 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={() => handleNav(item.id)}
               className={cn(
-                'relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[56px]',
-                active ? 'text-[var(--dm-accent)]' : 'text-[var(--dm-text-muted)]'
+                'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
+                active ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
               )}
             >
               {item.icon}
               <span>{item.label}</span>
-              {item.id === 'reminders' && badgeCount > 0 && (
-                <span className="absolute top-0.5 right-2 w-1.5 h-1.5 rounded-full bg-[var(--dm-accent)]" />
-              )}
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={onQuickAddTask}
+          aria-label="Quick add task"
+          className="w-12 h-12 -mt-5 rounded-full bg-gradient-to-br from-[#8B7FF7] to-[#604DE0] text-white shadow-lg border-4 border-[var(--dm-bg)] flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
+        >
+          <Plus className="w-5 h-5 stroke-[2.5]" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleNav('goals')}
+          className={cn(
+            'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
+            currentRoute === 'goals' ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
+          )}
+        >
+          <Target className="w-4 h-4" />
+          <span>Goals</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setMobileMoreOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium text-[var(--dm-text-muted)] whitespace-nowrap cursor-pointer min-w-[56px]"
+          className="relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium text-[var(--dm-text-muted)] whitespace-nowrap cursor-pointer min-w-[54px]"
         >
           <Menu className="w-4 h-4" />
           <span>More</span>
+          {badgeCount > 0 && (
+            <span className="absolute top-0.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[var(--dm-accent)]" />
+          )}
         </button>
       </nav>
 

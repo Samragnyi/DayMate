@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, Bell, Check, Droplets, Moon, Pill, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useDayMate } from '../../context/DayMateContext';
-import { addDaysToKey, getTodayKey } from '../../lib/utils';
+import { addDaysToKey, formatTime12, getTodayKey, parseDateKey } from '../../lib/utils';
 import type { ExerciseEntry, MedicineEntry, SelfCareEntry } from '../../types/daymate';
 import { Button, Card, CircularProgress, Input, Select } from '../ui/Primitives';
 
@@ -25,6 +25,7 @@ export const WellnessView: React.FC = () => {
     todayLog?.sleepQuality || 'rested'
   );
   const [sleepSavedMsg, setSleepSavedMsg] = useState(false);
+  const [bedtimeAlertMsg, setBedtimeAlertMsg] = useState(false);
 
   useEffect(() => {
     setTargetInput(todayLog?.waterTargetMl ?? 2200);
@@ -61,14 +62,29 @@ export const WellnessView: React.FC = () => {
 
   const last7Days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysToKey(todayKey, i - 6)), [todayKey]);
 
-  const weeklyExerciseTotal = useMemo(() => {
-    return last7Days.reduce((sum, d) => {
-      const log = wellnessLogs.find((w) => w.date === d);
-      return sum + (log?.exercises || []).reduce((s, e) => s + e.durationMinutes, 0);
-    }, 0);
-  }, [last7Days, wellnessLogs]);
-
   const waterPct = Math.min(100, Math.round((waterMl / Math.max(1, waterTargetMl)) * 100));
+
+  const loggedSleepHours = todayLog?.recordedSleepHours ?? 0;
+  const wholeHours = Math.floor(loggedSleepHours);
+  const minsPart = Math.round((loggedSleepHours - wholeHours) * 60);
+  const sleepReadout =
+    loggedSleepHours > 0 ? `${wholeHours}h ${String(minsPart).padStart(2, '0')}m` : 'Not logged';
+
+  const sleepScore = useMemo(() => {
+    if (loggedSleepHours <= 0) return 0;
+    const durationScore = Math.min(75, Math.round((loggedSleepHours / 8) * 75));
+    const feelingBonus =
+      sleepQuality === 'rested' ? 25 : sleepQuality === 'okay' ? 18 : sleepQuality === 'tired' ? 8 : 15;
+    return Math.min(100, durationScore + feelingBonus);
+  }, [loggedSleepHours, sleepQuality]);
+
+  const sleepConsistencyPct = useMemo(() => {
+    const loggedDays = last7Days.filter((d) => {
+      const log = wellnessLogs.find((w) => w.date === d);
+      return (log?.recordedSleepHours ?? 0) >= 6.5;
+    }).length;
+    return Math.round((loggedDays / 7) * 100);
+  }, [last7Days, wellnessLogs]);
 
   const addExercise = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,173 +146,132 @@ export const WellnessView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Calm Visual Header */}
+      {/* Screen 3 Hero + 3-Up Stats + Sleep Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <Card className="lg:col-span-7 flex flex-col justify-between space-y-4">
-          <div>
-            <p className="text-xs font-medium text-[var(--dm-accent)]">Personal Wellness Center</p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Nurture body, rest, and calm</h1>
-            <p className="text-sm text-[var(--dm-text-muted)] mt-2">
-              Track daily hydration, self-logged sleep consistency, movement, personal self-care rituals, and your own medication schedule.
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-3 pt-2">
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)]">
-              <p className="text-xs text-[var(--dm-text-muted)]">Hydration</p>
-              <p className="font-mono text-lg font-bold tabular-nums mt-0.5">{waterPct}%</p>
-            </div>
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)]">
-              <p className="text-xs text-[var(--dm-text-muted)]">Sleep Logged</p>
-              <p className="font-mono text-lg font-bold tabular-nums mt-0.5">
-                {todayLog?.recordedSleepHours ? `${todayLog.recordedSleepHours}h` : '—'}
-              </p>
-            </div>
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)]">
-              <p className="text-xs text-[var(--dm-text-muted)]">Movement (7d)</p>
-              <p className="font-mono text-lg font-bold tabular-nums mt-0.5">
-                {(todayLog?.exercises || []).reduce((s, e) => s + e.durationMinutes, 0)}m{' '}
-                <span className="text-xs font-normal text-[var(--dm-text-muted)]">/ {weeklyExerciseTotal}m</span>
-              </p>
-            </div>
-          </div>
-        </Card>
-        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[var(--dm-border)] bg-[var(--dm-surface)]">
-          <img
-            src="/src/assets/images/daymate_wellness_botanical_1796657483497.jpg"
-            alt="DayMate hydration and calm wellness"
-            referrerPolicy="no-referrer"
-            className="w-full h-52 lg:h-full object-cover"
-          />
-        </div>
-      </div>
+        {/* Left/Main Sleep Night-Sky Card (matches Screen 3 top + sub-cards) */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="rounded-3xl dm-hero-gradient text-white p-6 relative overflow-hidden">
+            {/* Crescent Moon & Botanical Silhouette */}
+            <svg
+              viewBox="0 0 220 140"
+              fill="none"
+              aria-hidden="true"
+              className="absolute right-2 top-2 w-48 h-32 opacity-20 pointer-events-none"
+            >
+              <path
+                d="M170 22C155 24 144 37 144 52C144 69 158 83 175 83C181 83 186 81 190 79C182 91 168 97 154 94C135 90 123 71 127 52C131 33 150 20 170 22Z"
+                fill="white"
+              />
+              <circle cx="96" cy="28" r="2.5" fill="white" />
+              <circle cx="122" cy="18" r="1.8" fill="white" />
+              <circle cx="54" cy="40" r="2" fill="white" />
+            </svg>
 
-      {/* Water & Sleep Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Droplets className="w-5 h-5 text-[var(--dm-sky)]" />
-              <h2 className="font-display text-lg font-semibold">Water Tracker</h2>
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Moon className="w-4 h-4 text-white/90" />
+                  <span className="text-xs font-semibold tracking-wide text-white/90">Sleep &amp; Rest</span>
+                </div>
+                <p className="text-xs text-white/80">Last night</p>
+                <p className="font-display text-3xl sm:text-4xl font-bold tabular-nums tracking-tight">
+                  {sleepReadout}
+                </p>
+                <div className="flex items-center gap-2 text-xs font-medium text-white/95">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      sleepQuality === 'rested'
+                        ? 'bg-[#7CE555]'
+                        : sleepQuality === 'okay'
+                        ? 'bg-amber-300'
+                        : 'bg-white/70'
+                    }`}
+                  />
+                  <span className="capitalize">
+                    {loggedSleepHours > 0 ? (sleepQuality === 'unset' ? 'Logged' : sleepQuality) : 'Tap below to log'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="shrink-0">
+                <CircularProgress
+                  percent={sleepScore}
+                  size={108}
+                  strokeWidth={10}
+                  variant="hero"
+                  centerNode={
+                    <div className="text-center">
+                      <p className="font-display text-2xl font-bold tabular-nums text-white">{sleepScore}</p>
+                      <p className="text-[10px] text-white/80">Rest score</p>
+                    </div>
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Crisp Sleep Stats Sub-Row */}
+          <div className="grid grid-cols-3 gap-3">
+            <Card className="p-4 space-y-1">
+              <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Bedtime</p>
+              <p className="font-display text-base sm:text-lg font-bold tabular-nums">
+                {formatTime12(bedtime)}
+              </p>
+              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Planned</p>
+            </Card>
+            <Card className="p-4 space-y-1">
+              <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Wake-up</p>
+              <p className="font-display text-base sm:text-lg font-bold tabular-nums">
+                {formatTime12(wakeTime)}
+              </p>
+              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Target</p>
+            </Card>
+            <Card className="p-4 space-y-1">
+              <p className="text-[11px] font-medium text-[var(--dm-text-muted)]">Consistency</p>
+              <p className="font-display text-base sm:text-lg font-bold tabular-nums">
+                {sleepConsistencyPct}%
+              </p>
+              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                {sleepConsistencyPct >= 70 ? 'Good' : 'Building'}
+              </p>
+            </Card>
+          </div>
+
+          {/* Pale-Lavender Insights Card (Screen 3 match) */}
+          <div className="rounded-3xl dm-lavender-tint p-5 flex items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <h2 className="font-display text-base font-bold text-[var(--dm-text)]">Insights</h2>
+              <p className="text-xs text-[var(--dm-text-muted)] leading-relaxed">
+                {loggedSleepHours >= 7
+                  ? `You logged ${sleepReadout} of rest. Keeping a steady ${formatTime12(bedtime)} wind-down supports calmer mornings.`
+                  : 'Log your self-reported sleep hours below to track how your bedtime rhythm affects daily energy.'}
+              </p>
+              <p className="text-[10px] text-[var(--dm-text-soft)]">
+                Self-logged personal sleep summary (not a medical diagnostic).
+              </p>
+            </div>
+            <div className="w-28 h-24 sm:w-36 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]">
+              <img
+                src="/src/assets/images/sleep_rest_lavender_1798534658742.jpg"
+                alt="Restful sleep illustration"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Sleep Consistency Chart + Editable Sleep Form */}
+        <Card className="lg:col-span-5 flex flex-col justify-between space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-semibold">Sleep Schedule &amp; Consistency</h2>
+              <p className="text-xs text-[var(--dm-text-muted)]">Update last night&apos;s hours and bedtime alert</p>
             </div>
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={async () => {
                 await upsertReminder({
-                  title: 'Hydration Check-in',
-                  message: 'Pause for a refreshing glass of water.',
-                  time: '11:00',
-                  date: todayKey,
-                  repeat: 'daily',
-                  sound: profile?.reminderSound || 'soft',
-                  enabled: true,
-                  snoozedUntil: '',
-                  status: 'scheduled',
-                  sourceType: 'water',
-                });
-                setWaterReminderMsg(true);
-                setTimeout(() => setWaterReminderMsg(false), 2500);
-              }}
-            >
-              <Bell className="w-3.5 h-3.5" />
-              Add Daily Reminder
-            </Button>
-          </div>
-          {waterReminderMsg && <p className="text-xs text-emerald-600 dark:text-emerald-400">Daily 11:00 AM water reminder scheduled.</p>}
-
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <CircularProgress percent={waterPct} size={112} label="Goal" />
-            <div className="flex-1 space-y-3 w-full">
-              <p className="font-mono text-2xl font-bold tabular-nums">
-                {waterMl} <span className="text-sm font-normal text-[var(--dm-text-muted)]">/ {waterTargetMl} ml</span>
-              </p>
-              <p className="text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">
-                Remaining today: {Math.max(0, waterTargetMl - waterMl)} ml
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => saveWellnessLog(todayKey, { waterMl: waterMl + glassSizeMl })}>
-                  +1 Glass ({glassSizeMl} ml)
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => saveWellnessLog(todayKey, { waterMl: Math.max(0, waterMl - glassSizeMl) })}
-                >
-                  Undo
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--dm-border)]">
-            <div>
-              <label className="block text-xs text-[var(--dm-text-muted)] mb-1">Daily target (ml)</label>
-              <div className="flex gap-2">
-                <Input type="number" min={250} max={10000} value={targetInput} onChange={(e) => setTargetInput(Number(e.target.value))} />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    const clamped = Math.max(250, Math.min(10000, Math.round(targetInput || 2200)));
-                    setTargetInput(clamped);
-                    saveWellnessLog(todayKey, { waterTargetMl: clamped });
-                  }}
-                >
-                  Set
-                </Button>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs text-[var(--dm-text-muted)] mb-1">Glass size (ml)</label>
-              <div className="flex gap-2">
-                <Input type="number" min={50} max={2000} value={glassInput} onChange={(e) => setGlassInput(Number(e.target.value))} />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    const clamped = Math.max(50, Math.min(2000, Math.round(glassInput || 250)));
-                    setGlassInput(clamped);
-                    saveWellnessLog(todayKey, { glassSizeMl: clamped });
-                  }}
-                >
-                  Set
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* 7-day Hydration History */}
-          <div>
-            <p className="text-xs text-[var(--dm-text-muted)] mb-2">7-Day Hydration History</p>
-            <div className="grid grid-cols-7 gap-2 items-end h-20">
-              {last7Days.map((d) => {
-                const log = wellnessLogs.find((w) => w.date === d);
-                const pct = log ? Math.min(100, Math.round((log.waterMl / Math.max(1, log.waterTargetMl)) * 100)) : 0;
-                return (
-                  <div key={d} className="flex flex-col items-center gap-1 h-full justify-end">
-                    <div className="w-full bg-[var(--dm-bg-subtle)] rounded-md h-14 flex items-end overflow-hidden">
-                      <div className="w-full bg-[var(--dm-sky)] rounded-md transition-all" style={{ height: `${pct}%` }} />
-                    </div>
-                    <span className="text-[10px] font-mono tabular-nums text-[var(--dm-text-muted)]">{d.slice(-2)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Card>
-
-        {/* Sleep Tracker */}
-        <Card className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Moon className="w-5 h-5 text-[var(--dm-accent)]" />
-              <h2 className="font-display text-lg font-semibold">Sleep Schedule</h2>
-            </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                upsertReminder({
                   title: 'Bedtime Wind-down',
                   message: 'Time to dim screens and prepare for restful sleep.',
                   time: bedtime,
@@ -307,16 +282,51 @@ export const WellnessView: React.FC = () => {
                   snoozedUntil: '',
                   status: 'scheduled',
                   sourceType: 'sleep',
-                })
-              }
+                });
+                setBedtimeAlertMsg(true);
+                setTimeout(() => setBedtimeAlertMsg(false), 2500);
+              }}
             >
               <Bell className="w-3.5 h-3.5" />
-              Bedtime Alert
+              Alert
             </Button>
           </div>
-          <p className="text-xs text-[var(--dm-text-muted)]">
-            Self-logged sleep schedule and consistency tracker (not a medical-grade sleep diagnostic).
-          </p>
+          {bedtimeAlertMsg && (
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">Daily bedtime alert scheduled.</p>
+          )}
+
+          {/* 7-day Sleep Consistency vertical periwinkle bars */}
+          <div className="rounded-2xl bg-[var(--dm-bg-subtle)] p-4 flex items-end justify-between gap-4">
+            <div className="space-y-1 shrink-0">
+              <p className="text-xs text-[var(--dm-text-muted)]">Sleep consistency</p>
+              <p className="font-display text-2xl font-bold tabular-nums">{sleepConsistencyPct}%</p>
+              <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                {sleepConsistencyPct >= 70 ? 'Good' : 'Steady'}
+              </p>
+            </div>
+            <div className="flex-1 grid grid-cols-7 gap-2 items-end h-20">
+              {last7Days.map((d) => {
+                const log = wellnessLogs.find((w) => w.date === d);
+                const hrs = log?.recordedSleepHours ?? 0;
+                const pct = Math.min(100, Math.round((hrs / 10) * 100));
+                const letter = parseDateKey(d).toLocaleDateString(undefined, { weekday: 'narrow' });
+                return (
+                  <div key={d} className="flex flex-col items-center gap-1 h-full justify-end">
+                    <div
+                      className="w-2.5 sm:w-3 bg-[var(--dm-surface)] rounded-full h-14 flex items-end overflow-hidden"
+                      title={`${d}: ${hrs}h`}
+                    >
+                      <div
+                        className="w-full bg-[var(--dm-accent)] rounded-full transition-all duration-300"
+                        style={{ height: `${Math.max(hrs > 0 ? 15 : 6, pct)}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-medium text-[var(--dm-text-muted)]">{letter}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -367,34 +377,145 @@ export const WellnessView: React.FC = () => {
               <span className="text-xs text-emerald-600 dark:text-emerald-400">Sleep record saved</span>
             )}
           </div>
+        </Card>
+      </div>
 
-          <div className="pt-2 border-t border-[var(--dm-border)]">
-            <p className="text-xs text-[var(--dm-text-muted)] mb-2">7-Day Recorded Sleep Hours</p>
+      {/* Water Tracker Card */}
+      <Card className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-500 flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-semibold">Hydration Tracker</h2>
+              <p className="text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">
+                {waterMl} / {waterTargetMl} ml today · {Math.max(0, waterTargetMl - waterMl)} ml remaining
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              await upsertReminder({
+                title: 'Hydration Check-in',
+                message: 'Pause for a refreshing glass of water.',
+                time: '11:00',
+                date: todayKey,
+                repeat: 'daily',
+                sound: profile?.reminderSound || 'soft',
+                enabled: true,
+                snoozedUntil: '',
+                status: 'scheduled',
+                sourceType: 'water',
+              });
+              setWaterReminderMsg(true);
+              setTimeout(() => setWaterReminderMsg(false), 2500);
+            }}
+          >
+            <Bell className="w-3.5 h-3.5" />
+            Add Daily Reminder
+          </Button>
+        </div>
+        {waterReminderMsg && <p className="text-xs text-emerald-600 dark:text-emerald-400">Daily 11:00 AM water reminder scheduled.</p>}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-5 flex items-center gap-5">
+            <CircularProgress percent={waterPct} size={108} label="Goal" />
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => saveWellnessLog(todayKey, { waterMl: waterMl + glassSizeMl })}>
+                  +1 Glass ({glassSizeMl} ml)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => saveWellnessLog(todayKey, { waterMl: Math.max(0, waterMl - glassSizeMl) })}
+                >
+                  Undo
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex items-center gap-1">
+                  <Input
+                    type="number"
+                    min={250}
+                    max={10000}
+                    value={targetInput}
+                    onChange={(e) => setTargetInput(Number(e.target.value))}
+                    className="h-8 text-xs"
+                    aria-label="Daily target ml"
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const clamped = Math.max(250, Math.min(10000, Math.round(targetInput || 2200)));
+                      setTargetInput(clamped);
+                      saveWellnessLog(todayKey, { waterTargetMl: clamped });
+                    }}
+                    className="h-8 px-2.5"
+                  >
+                    Target
+                  </Button>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Input
+                    type="number"
+                    min={50}
+                    max={2000}
+                    value={glassInput}
+                    onChange={(e) => setGlassInput(Number(e.target.value))}
+                    className="h-8 text-xs"
+                    aria-label="Glass size ml"
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const clamped = Math.max(50, Math.min(2000, Math.round(glassInput || 250)));
+                      setGlassInput(clamped);
+                      saveWellnessLog(todayKey, { glassSizeMl: clamped });
+                    }}
+                    className="h-8 px-2.5"
+                  >
+                    Glass
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="text-xs text-[var(--dm-text-muted)] mb-2">7-Day Hydration History</p>
             <div className="grid grid-cols-7 gap-2 items-end h-20">
               {last7Days.map((d) => {
                 const log = wellnessLogs.find((w) => w.date === d);
-                const hrs = log?.recordedSleepHours ?? 0;
-                const pct = Math.min(100, Math.round((hrs / 10) * 100));
+                const pct = log ? Math.min(100, Math.round((log.waterMl / Math.max(1, log.waterTargetMl)) * 100)) : 0;
+                const letter = parseDateKey(d).toLocaleDateString(undefined, { weekday: 'narrow' });
                 return (
                   <div key={d} className="flex flex-col items-center gap-1 h-full justify-end">
-                    <div className="w-full bg-[var(--dm-bg-subtle)] rounded-md h-14 flex items-end overflow-hidden" title={`${hrs}h`}>
-                      <div className="w-full bg-[var(--dm-accent)] rounded-md transition-all" style={{ height: `${pct}%` }} />
+                    <div className="w-3 sm:w-3.5 bg-[var(--dm-bg-subtle)] rounded-full h-14 flex items-end overflow-hidden" title={`${d}: ${pct}%`}>
+                      <div className="w-full bg-[var(--dm-sky)] rounded-full transition-all" style={{ height: `${Math.max(pct > 0 ? 12 : 4, pct)}%` }} />
                     </div>
-                    <span className="text-[10px] font-mono tabular-nums text-[var(--dm-text-muted)]">{d.slice(-2)}</span>
+                    <span className="text-[10px] font-medium text-[var(--dm-text-muted)]">{letter}</span>
                   </div>
                 );
               })}
             </div>
           </div>
-        </Card>
-      </div>
+        </div>
+      </Card>
 
       {/* Exercise, Self-Care, and Medication Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Exercise Tracker */}
         <Card className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-500" />
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+              <Activity className="w-4 h-4" />
+            </span>
             <h2 className="font-display text-lg font-semibold">Exercise Log</h2>
           </div>
           <form onSubmit={addExercise} className="space-y-2.5">
@@ -450,8 +571,10 @@ export const WellnessView: React.FC = () => {
 
         {/* Self-care Tracker */}
         <Card className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[var(--dm-blush)]" />
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-500/20 text-pink-500 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </span>
             <h2 className="font-display text-lg font-semibold">Self-Care Tracker</h2>
           </div>
           <form onSubmit={addSelfCare} className="space-y-2.5">
@@ -488,8 +611,8 @@ export const WellnessView: React.FC = () => {
                   className="flex items-center gap-2 cursor-pointer text-left"
                 >
                   <span
-                    className={`w-4 h-4 rounded border flex items-center justify-center ${
-                      sc.completed ? 'bg-[var(--dm-accent)] border-[var(--dm-accent)] text-white' : 'border-[var(--dm-border-strong)]'
+                    className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                      sc.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-[var(--dm-border-strong)]'
                     }`}
                   >
                     {sc.completed && <Check className="w-3 h-3" />}
@@ -516,8 +639,10 @@ export const WellnessView: React.FC = () => {
 
         {/* User-entered Medicine Reminders */}
         <Card className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Pill className="w-5 h-5 text-[var(--dm-accent)]" />
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-full bg-violet-100 dark:bg-violet-500/20 text-[#7462EE] flex items-center justify-center shrink-0">
+              <Pill className="w-4 h-4" />
+            </span>
             <h2 className="font-display text-lg font-semibold">Medicine Schedule</h2>
           </div>
           <p className="text-xs text-[var(--dm-text-muted)]">

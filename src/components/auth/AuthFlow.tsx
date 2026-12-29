@@ -410,27 +410,29 @@ export const AuthFlow: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Light Mode Preview Card */}
-                <div className="rounded-3xl border border-[#eae5f5] bg-[#faf9fc] text-[#1c192b] p-6 space-y-5 relative overflow-hidden shadow-sm">
+                <div className="rounded-3xl border border-[#ebe6f7] bg-[#faf9fe] text-[#1b182e] p-6 space-y-5 relative overflow-hidden shadow-sm">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Sun className="w-4 h-4 text-[#7c5dfa]" />
-                      <span className="font-display font-semibold text-sm">Light Mode · Soft Lavender &amp; Calm</span>
+                      <Sun className="w-4 h-4 text-[#7462ee]" />
+                      <span className="font-display font-semibold text-sm">Light Mode · Soft Lavender &amp; Periwinkle</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setTheme('light')}
-                      className="text-xs font-medium text-[#7c5dfa] hover:underline cursor-pointer"
+                      className="text-xs font-medium text-[#7462ee] hover:underline cursor-pointer"
                     >
                       Activate Light
                     </button>
                   </div>
-                  <div className="rounded-2xl bg-white border border-[#eae5f5] p-5 flex items-center gap-5 shadow-xs">
-                    <CircularProgress percent={82} size={86} strokeWidth={8} />
+                  <div className="rounded-2xl dm-hero-gradient text-white p-5 flex items-center justify-between gap-4 shadow-md">
                     <div className="space-y-1">
-                      <p className="text-xs text-[#655f7b]">Good morning, Maya</p>
-                      <p className="font-display font-semibold text-base">5 of 6 morning habits done</p>
-                      <p className="text-xs text-[#8e88a6]">Water 1,500 ml · 7.5h sleep</p>
+                      <p className="text-xs text-white/80">Daily Rhythm Score</p>
+                      <p className="font-display font-bold text-2xl tabular-nums">
+                        85 <span className="text-xs font-normal text-white/75">/ 100</span>
+                      </p>
+                      <p className="text-xs text-white/85">5 of 6 morning habits done</p>
                     </div>
+                    <CircularProgress percent={85} size={82} strokeWidth={8} variant="hero" />
                   </div>
                 </div>
 

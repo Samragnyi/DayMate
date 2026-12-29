@@ -24,13 +24,13 @@ export const DayMateLogo: React.FC<DayMateLogoProps> = ({
       >
         <defs>
           <linearGradient id="daymateEmblem" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#8B5CF6" />
-            <stop offset="55%" stopColor="#7C5DFA" />
-            <stop offset="100%" stopColor="#38BDF8" />
+            <stop offset="0%" stopColor="#8B7FF7" />
+            <stop offset="55%" stopColor="#7462EE" />
+            <stop offset="100%" stopColor="#5D4BD3" />
           </linearGradient>
           <linearGradient id="daymateLeaf" x1="36" y1="10" x2="50" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDE68A" />
-            <stop offset="100%" stopColor="#F9A8D4" />
+            <stop offset="0%" stopColor="#A7F3D0" />
+            <stop offset="100%" stopColor="#7CE555" />
           </linearGradient>
         </defs>
         <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#daymateEmblem)" />
