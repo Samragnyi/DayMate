@@ -20,7 +20,7 @@ const INTEREST_OPTIONS = [
 ];
 
 export const OnboardingFlow: React.FC = () => {
-  const { profile, theme, setTheme, saveProfile, applyRoutineTemplate } = useDayMate();
+  const { profile, theme, setTheme, saveProfile, applyRoutineTemplate, isDemoMode, exitDemoMode } = useDayMate();
 
   const [step, setStep] = useState(0);
   const [preferredName, setPreferredName] = useState(profile?.preferredName || profile?.name || '');
@@ -81,8 +81,24 @@ export const OnboardingFlow: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <Card className="max-w-2xl w-full space-y-6 p-6 sm:p-8">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+        <div className="max-w-2xl w-full space-y-3">
+          {(step > 0 || isDemoMode) && (
+            <div className="flex justify-start">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={saving}
+                onClick={() => (step > 0 ? setStep((s) => Math.max(0, s - 1)) : exitDemoMode())}
+                className="rounded-xl"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </Button>
+            </div>
+          )}
+          <Card className="w-full space-y-6 p-6 sm:p-8">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs text-[var(--dm-text-muted)]">
               <span>Personalizing DayMate</span>
@@ -324,7 +340,8 @@ export const OnboardingFlow: React.FC = () => {
               </Button>
             )}
           </div>
-        </Card>
+          </Card>
+        </div>
       </main>
     </div>
   );

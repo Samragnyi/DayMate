@@ -43,16 +43,39 @@ const VALID_ROUTES: AppRoute[] = [
 ];
 
 const DayMateRouter: React.FC = () => {
-  const { authReady, user, profile, profileLoading, isDemoMode } = useDayMate();
+  const { authReady, user, profile, profileLoading, isDemoMode, exitDemoMode } = useDayMate();
   const [route, setRoute] = useState<AppRoute>(() => {
     if (typeof window === 'undefined') return 'dashboard';
     const param = new URLSearchParams(window.location.search).get('route') as AppRoute | null;
     return param && VALID_ROUTES.includes(param) ? param : 'dashboard';
   });
+  const [routeHistory, setRouteHistory] = useState<AppRoute[]>([]);
   const [triggerRoutineCreate, setTriggerRoutineCreate] = useState(false);
   const [triggerTaskCreate, setTriggerTaskCreate] = useState(false);
   const [triggerGoalCreate, setTriggerGoalCreate] = useState(false);
   const [triggerReminderCreate, setTriggerReminderCreate] = useState(false);
+
+  const navigateTo = (nextRoute: AppRoute) => {
+    if (nextRoute === route) return;
+    setRouteHistory((prev) => [...prev.slice(-19), route]);
+    setRoute(nextRoute);
+  };
+
+  const handleBack = () => {
+    if (routeHistory.length > 0) {
+      const previous = routeHistory[routeHistory.length - 1];
+      setRouteHistory((prev) => prev.slice(0, -1));
+      setRoute(previous);
+      return;
+    }
+    if (route !== 'dashboard') {
+      setRoute('dashboard');
+      return;
+    }
+    if (isDemoMode && !user) {
+      exitDemoMode();
+    }
+  };
 
   if (!authReady || (user && user.emailVerified && profileLoading && !profile)) {
     return (
@@ -71,32 +94,36 @@ const DayMateRouter: React.FC = () => {
     return <OnboardingFlow />;
   }
 
+  const canGoBack = routeHistory.length > 0 || route !== 'dashboard' || (isDemoMode && !user);
+
   return (
     <AppShell
       currentRoute={route}
-      onNavigate={setRoute}
+      onNavigate={navigateTo}
+      canGoBack={canGoBack}
+      onBack={handleBack}
       onQuickAddTask={() => {
-        setRoute('tasks');
+        navigateTo('tasks');
         setTriggerTaskCreate(true);
       }}
     >
       {route === 'dashboard' && (
         <DashboardView
-          onNavigate={setRoute}
+          onNavigate={navigateTo}
           onOpenNewRoutine={() => {
-            setRoute('routine');
+            navigateTo('routine');
             setTriggerRoutineCreate(true);
           }}
           onOpenNewTask={() => {
-            setRoute('tasks');
+            navigateTo('tasks');
             setTriggerTaskCreate(true);
           }}
           onOpenNewGoal={() => {
-            setRoute('goals');
+            navigateTo('goals');
             setTriggerGoalCreate(true);
           }}
           onOpenNewReminder={() => {
-            setRoute('reminders');
+            navigateTo('reminders');
             setTriggerReminderCreate(true);
           }}
         />

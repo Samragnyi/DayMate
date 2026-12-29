@@ -11,6 +11,7 @@ import {
 import { motion } from 'motion/react';
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   Bell,
   Calendar as CalendarIcon,
@@ -196,8 +197,15 @@ export const AuthFlow: React.FC = () => {
             <Button variant="ghost" size="sm" onClick={logout}>Sign Out</Button>
           </div>
         </header>
-        <main className="flex-1 flex items-center justify-center p-6">
-          <Card className="max-w-md w-full space-y-5 text-center">
+        <main className="flex-1 flex flex-col items-center justify-center p-6">
+          <div className="max-w-md w-full space-y-3">
+            <div className="flex justify-start">
+              <Button variant="outline" size="sm" onClick={logout} className="rounded-xl">
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </Button>
+            </div>
+            <Card className="w-full space-y-5 text-center">
             <div className="w-12 h-12 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center mx-auto">
               <Mail className="w-6 h-6" />
             </div>
@@ -260,6 +268,7 @@ export const AuthFlow: React.FC = () => {
               </Button>
             </div>
           </Card>
+          </div>
         </main>
       </div>
     );
@@ -842,44 +851,59 @@ export const AuthFlow: React.FC = () => {
         </main>
       ) : (
         /* Focused Auth Forms (Login / Sign Up / Forgot / Reset) */
-        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 lg:py-12">
-          <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Left Visual Showcase */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-6">
-              <div className="relative flex-1 min-h-[280px] overflow-hidden rounded-3xl border border-[var(--dm-border)] bg-[var(--dm-surface)] shadow-sm">
-                <img
-                  src={heroImage}
-                  alt="DayMate peaceful workspace"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
-                  <p className="text-xs font-medium tracking-wide text-purple-200 mb-1.5">
-                    Routines · Reminders · Wellness · Focus
-                  </p>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-lg" style={{ textWrap: 'balance' }}>
-                    Plan Your Day. Build Your Habits. Become Your Better Self.
-                  </h1>
+        <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 lg:py-10">
+          <div className="max-w-6xl w-full space-y-4">
+            <div className="flex items-center justify-start">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setError(null);
+                  setNotice(null);
+                  if (screen === 'forgot' || screen === 'reset') {
+                    setScreen('login');
+                  } else {
+                    setScreen('welcome');
+                  }
+                }}
+                className="rounded-xl"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {screen === 'forgot' || screen === 'reset' ? 'Back to Log In' : 'Back'}
+              </Button>
+            </div>
+
+            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              {/* Left Visual Showcase */}
+              <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+                <div className="relative flex-1 min-h-[280px] overflow-hidden rounded-3xl border border-[var(--dm-border)] bg-[var(--dm-surface)] shadow-sm">
+                  <img
+                    src={heroImage}
+                    alt="DayMate peaceful workspace"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
+                    <p className="text-xs font-medium tracking-wide text-purple-200 mb-1.5">
+                      Routines · Reminders · Wellness · Focus
+                    </p>
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-lg" style={{ textWrap: 'balance' }}>
+                      Plan Your Day. Build Your Habits. Become Your Better Self.
+                    </h1>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-4 px-1 text-xs text-[var(--dm-text-muted)]">
+                  <button
+                    type="button"
+                    onClick={() => enterDemoMode(false)}
+                    className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                  >
+                    Explore Interactive Demo instead
+                  </button>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between gap-4 px-1 text-xs text-[var(--dm-text-muted)]">
-                <button
-                  type="button"
-                  onClick={() => setScreen('welcome')}
-                  className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
-                >
-                  ← Back to Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => enterDemoMode(false)}
-                  className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                >
-                  Explore Interactive Demo instead
-                </button>
-              </div>
-            </div>
 
             {/* Right Auth Card */}
             <div className="lg:col-span-6 flex flex-col">
@@ -1163,6 +1187,7 @@ export const AuthFlow: React.FC = () => {
                   </form>
                 )}
               </Card>
+            </div>
             </div>
           </div>
         </main>

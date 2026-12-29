@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
   BarChart3,
   Bell,
   Calendar as CalendarIcon,
@@ -133,6 +134,8 @@ function getActionBadgeLabel(actionTaken?: string): { label: string; tone: strin
 interface AppShellProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
+  canGoBack?: boolean;
+  onBack?: () => void;
   onQuickAddTask: () => void;
   children: React.ReactNode;
 }
@@ -140,6 +143,8 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({
   currentRoute,
   onNavigate,
+  canGoBack = false,
+  onBack,
   onQuickAddTask,
   children,
 }) => {
@@ -275,6 +280,17 @@ export const AppShell: React.FC<AppShellProps> = ({
         {/* Desktop Workspace Top Bar */}
         <header className="hidden lg:flex sticky top-0 z-30 items-center justify-between gap-4 px-8 py-3 border-b border-[var(--dm-border)] bg-[var(--dm-surface)]/85 backdrop-blur-md">
           <div className="min-w-0 flex items-center gap-3">
+            {(canGoBack || currentRoute !== 'dashboard') && onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Go back"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-xs font-medium text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+            )}
             <h2 className="font-display text-base font-semibold text-[var(--dm-text)] truncate">{currentTitle}</h2>
             <span className="text-xs text-[var(--dm-text-soft)]">·</span>
             <span className="text-xs text-[var(--dm-text-muted)] truncate">
@@ -443,9 +459,21 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {/* Top Mobile/Tablet Header (compact <= 52px) */}
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--dm-border)] bg-[var(--dm-surface)]/92 backdrop-blur-md">
-          <button type="button" onClick={() => handleNav('dashboard')} className="cursor-pointer shrink-0">
-            <DayMateLogo size={26} />
-          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            {(canGoBack || currentRoute !== 'dashboard') && onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Go back"
+                className="h-8 w-8 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] flex items-center justify-center text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] shrink-0 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <button type="button" onClick={() => handleNav('dashboard')} className="cursor-pointer shrink-0">
+              <DayMateLogo size={26} />
+            </button>
+          </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <PWAInstallButton compact />
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
