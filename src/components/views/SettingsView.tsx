@@ -104,7 +104,7 @@ export const SettingsView: React.FC = () => {
       <Card className="space-y-3">
         <h2 className="font-display text-base font-semibold">Appearance</h2>
         <p className="text-xs text-[var(--dm-text-muted)]">
-          Choose Light Mode, Dark Mode, or follow your device&apos;s System theme automatically.
+          Choose between Light Mode and Dark Mode.
         </p>
         <ThemeSwitcher theme={theme} onChange={setTheme} />
       </Card>

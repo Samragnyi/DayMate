@@ -22,9 +22,16 @@ export function useTheme(initialMode?: ThemeMode) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (saved === 'system') {
+        return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
     }
-    return initialMode || 'system';
+    if (initialMode === 'light' || initialMode === 'dark') return initialMode;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
   });
 
   const setTheme = useCallback((next: ThemeMode) => {

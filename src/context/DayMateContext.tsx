@@ -305,8 +305,11 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (snap.exists()) {
           const data = snap.data() as UserProfile;
           setProfile(data);
-          if (data.theme && data.theme !== theme) {
-            setLocalTheme(data.theme);
+          if (data.theme === 'light' || data.theme === 'dark') {
+            if (data.theme !== theme) setLocalTheme(data.theme);
+          } else if (data.theme === 'system') {
+            const resolved = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            if (resolved !== theme) setLocalTheme(resolved);
           }
           setProfileLoading(false);
         } else if (user.emailVerified) {
@@ -316,7 +319,7 @@ export const DayMateProvider: React.FC<{ children: React.ReactNode }> = ({ child
             preferredName: clampStr((user.displayName || user.email?.split('@')[0] || 'Friend').split(' ')[0], VALIDATION_LIMITS.PREFERRED_NAME_MAX),
             email: clampStr(user.email || 'user@daymate.app', 200),
             photoUrl: user.photoURL ? clampStr(user.photoURL, 1000) : '',
-            theme: theme || 'system',
+            theme: theme === 'dark' ? 'dark' : 'light',
             language: 'English',
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
             dateFormat: 'MM/DD/YYYY',

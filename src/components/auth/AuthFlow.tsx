@@ -448,7 +448,7 @@ export const AuthFlow: React.FC = () => {
                     Peaceful botanical daylight. Luminous midnight focus.
                   </h2>
                   <p className="text-sm text-[var(--dm-text-muted)]">
-                    Switch seamlessly between Light Mode, Dark Mode, or System Default—your preference persists across every screen and session.
+                    Switch seamlessly between Light Mode and Dark Mode—your preference persists across every screen and session.
                   </p>
                 </div>
                 <ThemeSwitcher theme={theme} onChange={setTheme} />

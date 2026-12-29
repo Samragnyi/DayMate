@@ -54,7 +54,7 @@ export function createInitialDemoDataset(): DemoDataset {
     workSchedule: '09:00 - 17:00',
     mealTimes: '08:00, 13:00, 19:30',
     interests: ['Morning walks', 'Hydration', 'Deep study', 'Consistent sleep', 'Journaling'],
-    theme: 'system',
+    theme: 'light',
     language: 'English',
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     dateFormat: 'MM/DD/YYYY',
