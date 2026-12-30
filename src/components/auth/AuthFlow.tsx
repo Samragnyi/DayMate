@@ -531,25 +531,58 @@ export const AuthFlow: React.FC = () => {
 
                   <motion.div
                     animate={{
-                      y: [0, -24, 0, -12, 0],
-                      scaleY: [0.97, 1.04, 0.95, 1.02, 0.97],
-                      scaleX: [1.02, 0.97, 1.03, 0.99, 1.02],
-                      rotate: [0, -3.5, 3.5, -2, 0],
+                      y: [0, -24, 0, -14, 0],
+                      scaleY: [0.95, 1.05, 0.94, 1.03, 0.95],
+                      scaleX: [1.03, 0.97, 1.04, 0.98, 1.03],
                     }}
                     transition={{
-                      duration: 2.2,
+                      duration: 1.8,
                       repeat: Infinity,
-                      repeatDelay: 0.35,
                       ease: 'easeInOut',
                     }}
                     className="relative z-10 origin-bottom"
                   >
-                    <img
-                      src="/src/assets/images/bunny_jumping_waving.png"
-                      alt="Pastel white bunny standing and jumping joyfully while waving both paws"
-                      referrerPolicy="no-referrer"
-                      className="w-56 sm:w-64 md:w-72 h-auto object-contain drop-shadow-[0_14px_24px_rgba(139,116,235,0.22)]"
-                    />
+                    <div
+                      role="img"
+                      aria-label="Pastel white bunny standing and jumping joyfully on both legs while waving both paws"
+                      className="relative aspect-[702/991] w-52 sm:w-60 md:w-64 drop-shadow-[0_14px_24px_rgba(139,116,235,0.22)]"
+                    >
+                      <motion.img
+                        src="/src/assets/images/bunny_arm_left.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        animate={{ rotate: [-12, 10, -12] }}
+                        transition={{
+                          duration: 0.9,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }}
+                        style={{ transformOrigin: '20.94% 52.47%' }}
+                        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
+                      />
+                      <motion.img
+                        src="/src/assets/images/bunny_arm_right.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        animate={{ rotate: [12, -10, 12] }}
+                        transition={{
+                          duration: 0.9,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }}
+                        style={{ transformOrigin: '78.21% 52.47%' }}
+                        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
+                      />
+                      <img
+                        src="/src/assets/images/bunny_body_jump.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="relative z-10 w-full h-full object-contain pointer-events-none"
+                      />
+                    </div>
                   </motion.div>
 
                   <motion.div
@@ -559,9 +592,8 @@ export const AuthFlow: React.FC = () => {
                       opacity: [0.3, 0.14, 0.3, 0.2, 0.3],
                     }}
                     transition={{
-                      duration: 2.2,
+                      duration: 1.8,
                       repeat: Infinity,
-                      repeatDelay: 0.35,
                       ease: 'easeInOut',
                     }}
                     className="w-36 h-4 rounded-full bg-[var(--dm-accent)]/35 blur-[5px] -mt-2"
