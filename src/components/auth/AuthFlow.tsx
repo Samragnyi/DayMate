@@ -107,6 +107,13 @@ export const AuthFlow: React.FC = () => {
     }
     if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a moment and try again.';
     if (code === 'auth/popup-closed-by-user') return 'Google sign-in popup was closed before finishing.';
+    if (code === 'auth/popup-blocked') {
+      return 'Browser blocked the Google sign-in popup. Please allow popups for this site or sign in with email.';
+    }
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      return `Sign-in is not yet authorized for "${host}". Add "${host}" under Firebase Console -> Authentication -> Settings -> Authorized domains, or explore the Live Demo.`;
+    }
     if (code === 'auth/operation-not-allowed') {
       setProviderHelp(true);
       return 'Email/Password sign-in is not yet enabled in Firebase Console. You can sign in instantly with Google below, or explore the interactive demo.';

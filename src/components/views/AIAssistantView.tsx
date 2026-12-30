@@ -180,9 +180,21 @@ export const AIAssistantView: React.FC = () => {
         }),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: {
+        error?: string;
+        reply?: string;
+        suggestedActivities?: ProposedActivity[];
+        suggestedTasks?: ProposedTask[];
+        suggestedGoals?: ProposedGoal[];
+      } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok) {
-        throw new Error(data.error || 'Assistant request failed.');
+        throw new Error(data.error || `Assistant request failed (HTTP ${res.status}).`);
       }
 
       setMessages((prev) => [
@@ -190,10 +202,12 @@ export const AIAssistantView: React.FC = () => {
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: data.reply,
-          suggestedActivities: data.suggestedActivities,
-          suggestedTasks: data.suggestedTasks,
-          suggestedGoals: data.suggestedGoals,
+          text: typeof data.reply === 'string' && data.reply.trim()
+            ? data.reply
+            : 'Here are some suggestions for your schedule.',
+          suggestedActivities: Array.isArray(data.suggestedActivities) ? data.suggestedActivities : [],
+          suggestedTasks: Array.isArray(data.suggestedTasks) ? data.suggestedTasks : [],
+          suggestedGoals: Array.isArray(data.suggestedGoals) ? data.suggestedGoals : [],
         },
       ]);
     } catch (err) {
