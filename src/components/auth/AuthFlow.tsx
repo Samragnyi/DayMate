@@ -518,39 +518,54 @@ export const AuthFlow: React.FC = () => {
                 </div>
               </motion.div>
 
-              {/* Right Column: Waving Cloud Bunny + Cozy Sticky Note */}
+              {/* Right Column: Standalone Jumping & Waving Bunny + Cozy Sticky Note */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-6 space-y-5"
               >
-                <div className="relative">
-                  <PressedLavenderSprig className="hidden sm:block absolute -left-8 -bottom-6 w-24 h-28 opacity-75 z-0 pointer-events-none" />
-                  <SparkleCluster className="hidden sm:block absolute -right-4 top-6 w-12 h-12 z-20 pointer-events-none" />
+                <div className="relative min-h-[340px] sm:min-h-[390px] flex flex-col items-center justify-center pt-4 pb-2 select-none">
+                  <SparkleCluster className="hidden sm:block absolute right-10 top-6 w-12 h-12 opacity-85 pointer-events-none" />
+                  <PastelButterfly className="hidden sm:block absolute left-10 top-14 w-9 h-8 opacity-85 pointer-events-none" />
 
-                  <div className="relative dm-card rounded-[28px] p-4 sm:p-5 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] border-[var(--dm-border-strong)] overflow-visible">
-                    <WashiTape tone="blush" className="absolute -top-2 left-8 -rotate-2 z-20" />
-                    <WashiTape tone="lavender" className="absolute -top-2 right-8 rotate-2 z-20" />
+                  <motion.div
+                    animate={{
+                      y: [0, -24, 0, -12, 0],
+                      scaleY: [0.97, 1.04, 0.95, 1.02, 0.97],
+                      scaleX: [1.02, 0.97, 1.03, 0.99, 1.02],
+                      rotate: [0, -3.5, 3.5, -2, 0],
+                    }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      repeatDelay: 0.35,
+                      ease: 'easeInOut',
+                    }}
+                    className="relative z-10 origin-bottom"
+                  >
+                    <img
+                      src="/src/assets/images/bunny_jumping_waving.png"
+                      alt="Pastel white bunny standing and jumping joyfully while waving both paws"
+                      referrerPolicy="no-referrer"
+                      className="w-56 sm:w-64 md:w-72 h-auto object-contain drop-shadow-[0_14px_24px_rgba(139,116,235,0.22)]"
+                    />
+                  </motion.div>
 
-                    <div className="relative aspect-square max-h-[360px] w-full mx-auto rounded-2xl overflow-hidden border border-[var(--dm-border)] bg-[var(--dm-accent-soft)]">
-                      <motion.img
-                        src="/src/assets/images/bunny_waving_cloud_1798628599110.jpg"
-                        alt="Pastel white bunny sitting on a dreamy starry cloud waving hello"
-                        referrerPolicy="no-referrer"
-                        animate={{ y: [0, -6, 0], rotate: [0, -1.2, 1.2, 0] }}
-                        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                        className="w-full h-full object-cover scale-[1.03]"
-                      />
-                    </div>
-
-                    <div className="mt-3.5 rounded-2xl dm-lavender-tint px-4 py-3 flex items-center gap-2.5">
-                      <SatinBow className="w-7 h-5 shrink-0" tone="blush" />
-                      <p className="font-hand text-xl text-[var(--dm-text)] leading-snug">
-                        Hello there! Ready for a calm, joyful page today?
-                      </p>
-                    </div>
-                  </div>
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{
+                      scaleX: [1, 0.72, 1, 0.84, 1],
+                      opacity: [0.3, 0.14, 0.3, 0.2, 0.3],
+                    }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      repeatDelay: 0.35,
+                      ease: 'easeInOut',
+                    }}
+                    className="w-36 h-4 rounded-full bg-[var(--dm-accent)]/35 blur-[5px] -mt-2"
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
