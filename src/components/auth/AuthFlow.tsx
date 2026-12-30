@@ -17,6 +17,7 @@ import {
   Calendar as CalendarIcon,
   Camera,
   Check,
+  ClipboardList,
   Clock,
   Compass,
   Droplets,
@@ -26,14 +27,17 @@ import {
   Flower2,
   Footprints,
   Heart,
+  Home,
   Lock,
   Mail,
   Moon,
   RefreshCw,
+  Settings,
   ShieldCheck,
   Sparkles,
   Sun,
   User as UserIcon,
+  Users,
   Wind,
 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
@@ -309,46 +313,50 @@ export const AuthFlow: React.FC = () => {
             <DayMateLogo />
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--dm-text-muted)]" aria-label="Landing navigation">
+          <nav
+            className="hidden md:flex items-center gap-7 lg:gap-9 px-7 h-12 rounded-full bg-white/95 dark:bg-[var(--dm-surface)]/95 border border-white/80 dark:border-[var(--dm-border-strong)] shadow-[0_8px_28px_-6px_rgba(139,116,235,0.2)]"
+            aria-label="Landing navigation"
+          >
             <a
               href="#welcome"
+              title="Home"
+              aria-label="Home"
               onClick={(e) => {
                 e.preventDefault();
                 setScreen('welcome');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
+              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
-              Home
-            </a>
-            <a
-              href="#pillars"
-              onClick={() => setScreen('welcome')}
-              className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
-            >
-              Features
+              <Home className="w-5 h-5 stroke-[1.8]" />
             </a>
             <a
               href="#templates"
+              title="Routines & Features"
+              aria-label="Routines & Features"
               onClick={() => setScreen('welcome')}
-              className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
+              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
-              Routines
-            </a>
-            <a
-              href="#themes"
-              onClick={() => setScreen('welcome')}
-              className="hover:text-[var(--dm-text)] transition-colors whitespace-nowrap shrink-0"
-            >
-              Themes
+              <ClipboardList className="w-5 h-5 stroke-[1.8]" />
             </a>
             <button
               type="button"
+              title="Log In"
+              aria-label="Log In"
               onClick={() => setScreen('login')}
-              className="hover:text-[var(--dm-text)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
             >
-              Log In
+              <Users className="w-5 h-5 stroke-[1.8]" />
             </button>
+            <a
+              href="#themes"
+              title="Themes"
+              aria-label="Themes"
+              onClick={() => setScreen('welcome')}
+              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
+            >
+              <Settings className="w-5 h-5 stroke-[1.8]" />
+            </a>
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -1183,6 +1191,55 @@ export const AuthFlow: React.FC = () => {
           </div>
         </main>
       )}
+
+      {/* Mobile Floating Icon-Only Navigation Pill */}
+      <nav
+        className="md:hidden fixed bottom-4 inset-x-4 z-30 flex justify-center pointer-events-none"
+        aria-label="Mobile landing navigation"
+      >
+        <div className="pointer-events-auto h-14 px-7 rounded-full bg-white/96 dark:bg-[var(--dm-surface)]/95 border border-white/80 dark:border-[var(--dm-border-strong)] shadow-[0_10px_30px_-6px_rgba(139,116,235,0.28)] flex items-center gap-7">
+          <a
+            href="#welcome"
+            title="Home"
+            aria-label="Home"
+            onClick={(e) => {
+              e.preventDefault();
+              setScreen('welcome');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
+          >
+            <Home className="w-5 h-5 stroke-[1.8]" />
+          </a>
+          <a
+            href="#templates"
+            title="Routines & Features"
+            aria-label="Routines & Features"
+            onClick={() => setScreen('welcome')}
+            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
+          >
+            <ClipboardList className="w-5 h-5 stroke-[1.8]" />
+          </a>
+          <button
+            type="button"
+            title="Log In"
+            aria-label="Log In"
+            onClick={() => setScreen('login')}
+            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
+          >
+            <Users className="w-5 h-5 stroke-[1.8]" />
+          </button>
+          <a
+            href="#themes"
+            title="Themes"
+            aria-label="Themes"
+            onClick={() => setScreen('welcome')}
+            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
+          >
+            <Settings className="w-5 h-5 stroke-[1.8]" />
+          </a>
+        </div>
+      </nav>
     </div>
   );
 };

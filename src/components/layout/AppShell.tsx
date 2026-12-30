@@ -10,6 +10,7 @@ import {
   Check,
   CheckCheck,
   CheckSquare,
+  ClipboardList,
   Clock,
   Flower2,
   HeartHandshake,
@@ -23,6 +24,7 @@ import {
   Timer,
   User as UserIcon,
   UserPlus,
+  Users,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -596,66 +598,43 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Floating Pill Bottom Navigation (Mobile/Tablet) */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/95 backdrop-blur-md px-3 h-[58px] flex items-center justify-around"
+        className="lg:hidden fixed bottom-4 inset-x-4 z-30 flex justify-center pointer-events-none"
         aria-label="Mobile quick navigation"
       >
-        {(
-          [
-            { id: 'dashboard', label: 'Home', icon: <Home className="w-4 h-4" /> },
-            { id: 'routine', label: 'Routine', icon: <Clock className="w-4 h-4" /> },
-          ] as NavItem[]
-        ).map((item) => {
-          const active = currentRoute === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleNav(item.id)}
-              className={cn(
-                'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
-                active ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
-              )}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          onClick={onQuickAddTask}
-          aria-label="Quick add task"
-          className="w-12 h-12 -mt-5 rounded-full bg-gradient-to-br from-[#B49DFC] via-[#8B74EB] to-[#EA7FAE] text-white shadow-lg border-4 border-[var(--dm-bg)] flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
-        >
-          <Plus className="w-5 h-5 stroke-[2.5]" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleNav('goals')}
-          className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
-            currentRoute === 'goals' ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
-          )}
-        >
-          <Target className="w-4 h-4" />
-          <span>Goals</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMobileMoreOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium text-[var(--dm-text-muted)] whitespace-nowrap cursor-pointer min-w-[54px]"
-        >
-          <Menu className="w-4 h-4" />
-          <span>More</span>
-          {badgeCount > 0 && (
-            <span className="absolute top-0.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[var(--dm-accent)]" />
-          )}
-        </button>
+        <div className="pointer-events-auto h-14 px-7 sm:px-9 rounded-full bg-white/96 dark:bg-[var(--dm-surface)]/95 border border-white/80 dark:border-[var(--dm-border-strong)] shadow-[0_10px_30px_-6px_rgba(139,116,235,0.28)] flex items-center gap-7 sm:gap-9">
+          {(
+            [
+              { id: 'dashboard', label: 'Home', icon: <Home className="w-5 h-5 stroke-[1.8]" /> },
+              { id: 'routine', label: 'Routine & Tasks', icon: <ClipboardList className="w-5 h-5 stroke-[1.8]" /> },
+              { id: 'profile', label: 'Profile & Companion', icon: <Users className="w-5 h-5 stroke-[1.8]" /> },
+              { id: 'settings', label: 'Themes & Settings', icon: <Settings className="w-5 h-5 stroke-[1.8]" /> },
+            ] as NavItem[]
+          ).map((item) => {
+            const active = currentRoute === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                aria-label={item.label}
+                onClick={() => handleNav(item.id)}
+                className={cn(
+                  'relative p-2 rounded-full transition-colors cursor-pointer flex items-center justify-center',
+                  active
+                    ? 'text-[var(--dm-accent)]'
+                    : 'text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)]'
+                )}
+              >
+                {item.icon}
+                {active && (
+                  <span className="absolute -bottom-0.5 w-1.5 h-1.5 rounded-full bg-[var(--dm-accent)]" />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Mobile More Drawer */}
