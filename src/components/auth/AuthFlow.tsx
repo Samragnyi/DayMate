@@ -370,9 +370,9 @@ export const AuthFlow: React.FC = () => {
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
             <Button
               size="sm"
-              onClick={() => (screen === 'welcome' ? enterDemoMode(false) : setScreen('signup'))}
+              onClick={() => (screen === 'login' ? setScreen('signup') : setScreen('login'))}
             >
-              {screen === 'welcome' ? 'Explore Live Demo' : 'Create Account'}
+              {screen === 'login' ? 'Create Account' : 'Log In'}
             </Button>
           </div>
         </div>
