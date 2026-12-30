@@ -20,8 +20,8 @@ function resolveLightOrDark(theme: ThemeMode): 'light' | 'dark' {
 
 export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange, compact = false }) => {
   const options: { value: 'light' | 'dark'; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: 'Light Mode', icon: <Sun className="w-4 h-4" /> },
-    { value: 'dark', label: 'Dark Mode', icon: <Moon className="w-4 h-4" /> },
+    { value: 'light', label: 'Pastel Day', icon: <Sun className="w-4 h-4 text-amber-500" /> },
+    { value: 'dark', label: 'Lavender Night', icon: <Moon className="w-4 h-4 text-[var(--dm-accent)]" /> },
   ];
 
   const activeMode = resolveLightOrDark(theme);
@@ -35,7 +35,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange, c
         onClick={() => onChange(nextMode)}
         title={`Theme: ${current.label} (click to switch)`}
         aria-label={`Switch theme (currently ${current.label})`}
-        className="h-9 w-9 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+        className="h-9 w-9 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-[var(--dm-text)] hover:bg-[var(--dm-accent-soft)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
       >
         {current.icon}
       </button>
@@ -44,7 +44,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange, c
 
   return (
     <div
-      className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]"
+      className="inline-flex items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]"
       role="group"
       aria-label="Theme mode selector"
     >
@@ -56,7 +56,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange, c
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all',
+              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all',
               active
                 ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
                 : 'text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'

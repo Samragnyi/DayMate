@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { DayMateProvider, useDayMate } from './context/DayMateContext';
 import type { AppRoute } from './types/daymate';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -79,9 +80,13 @@ const DayMateRouter: React.FC = () => {
 
   if (!authReady || (user && user.emailVerified && profileLoading && !profile)) {
     return (
-      <div className="min-h-screen bg-[var(--dm-bg)] flex flex-col items-center justify-center gap-4">
-        <DayMateLogo size={42} />
-        <p className="text-xs text-[var(--dm-text-muted)]">Preparing your personal workspace...</p>
+      <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col items-center justify-center gap-4">
+        <div className="dm-float">
+          <DayMateLogo size={46} />
+        </div>
+        <p className="font-hand text-2xl text-[var(--dm-text-muted)]">
+          Opening your lavender journal...
+        </p>
       </div>
     );
   }
@@ -107,60 +112,70 @@ const DayMateRouter: React.FC = () => {
         setTriggerTaskCreate(true);
       }}
     >
-      {route === 'dashboard' && (
-        <DashboardView
-          onNavigate={navigateTo}
-          onOpenNewRoutine={() => {
-            navigateTo('routine');
-            setTriggerRoutineCreate(true);
-          }}
-          onOpenNewTask={() => {
-            navigateTo('tasks');
-            setTriggerTaskCreate(true);
-          }}
-          onOpenNewGoal={() => {
-            navigateTo('goals');
-            setTriggerGoalCreate(true);
-          }}
-          onOpenNewReminder={() => {
-            navigateTo('reminders');
-            setTriggerReminderCreate(true);
-          }}
-        />
-      )}
-      {route === 'routine' && (
-        <RoutineView
-          externalCreateOpen={triggerRoutineCreate}
-          onExternalCreateHandled={() => setTriggerRoutineCreate(false)}
-        />
-      )}
-      {route === 'calendar' && <CalendarView />}
-      {route === 'goals' && (
-        <GoalsHabitsView
-          externalCreateGoalOpen={triggerGoalCreate}
-          onExternalCreateHandled={() => setTriggerGoalCreate(false)}
-        />
-      )}
-      {route === 'tasks' && (
-        <TasksView
-          externalCreateOpen={triggerTaskCreate}
-          onExternalCreateHandled={() => setTriggerTaskCreate(false)}
-        />
-      )}
-      {route === 'reminders' && (
-        <RemindersView
-          externalCreateOpen={triggerReminderCreate}
-          onExternalCreateHandled={() => setTriggerReminderCreate(false)}
-        />
-      )}
-      {route === 'wellness' && <WellnessView />}
-      {route === 'womens-wellness' && <WomensWellnessView />}
-      {route === 'achievements' && <AchievementsGalleryView />}
-      {route === 'analytics' && <AnalyticsView />}
-      {route === 'focus' && <FocusTimerView />}
-      {route === 'assistant' && <AIAssistantView />}
-      {route === 'profile' && <ProfileView />}
-      {route === 'settings' && <SettingsView />}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={route}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {route === 'dashboard' && (
+            <DashboardView
+              onNavigate={navigateTo}
+              onOpenNewRoutine={() => {
+                navigateTo('routine');
+                setTriggerRoutineCreate(true);
+              }}
+              onOpenNewTask={() => {
+                navigateTo('tasks');
+                setTriggerTaskCreate(true);
+              }}
+              onOpenNewGoal={() => {
+                navigateTo('goals');
+                setTriggerGoalCreate(true);
+              }}
+              onOpenNewReminder={() => {
+                navigateTo('reminders');
+                setTriggerReminderCreate(true);
+              }}
+            />
+          )}
+          {route === 'routine' && (
+            <RoutineView
+              externalCreateOpen={triggerRoutineCreate}
+              onExternalCreateHandled={() => setTriggerRoutineCreate(false)}
+            />
+          )}
+          {route === 'calendar' && <CalendarView />}
+          {route === 'goals' && (
+            <GoalsHabitsView
+              externalCreateGoalOpen={triggerGoalCreate}
+              onExternalCreateHandled={() => setTriggerGoalCreate(false)}
+            />
+          )}
+          {route === 'tasks' && (
+            <TasksView
+              externalCreateOpen={triggerTaskCreate}
+              onExternalCreateHandled={() => setTriggerTaskCreate(false)}
+            />
+          )}
+          {route === 'reminders' && (
+            <RemindersView
+              externalCreateOpen={triggerReminderCreate}
+              onExternalCreateHandled={() => setTriggerReminderCreate(false)}
+            />
+          )}
+          {route === 'wellness' && <WellnessView />}
+          {route === 'womens-wellness' && <WomensWellnessView />}
+          {route === 'achievements' && <AchievementsGalleryView />}
+          {route === 'analytics' && <AnalyticsView />}
+          {route === 'focus' && <FocusTimerView />}
+          {route === 'assistant' && <AIAssistantView />}
+          {route === 'profile' && <ProfileView />}
+          {route === 'settings' && <SettingsView />}
+        </motion.div>
+      </AnimatePresence>
     </AppShell>
   );
 };
@@ -168,9 +183,11 @@ const DayMateRouter: React.FC = () => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <DayMateProvider>
-        <DayMateRouter />
-      </DayMateProvider>
+      <MotionConfig reducedMotion="user">
+        <DayMateProvider>
+          <DayMateRouter />
+        </DayMateProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

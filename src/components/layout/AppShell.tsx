@@ -11,6 +11,7 @@ import {
   CheckCheck,
   CheckSquare,
   Clock,
+  Flower2,
   HeartHandshake,
   Home,
   Menu,
@@ -33,6 +34,7 @@ import { cn, formatTime12, getTodayKey } from '../../lib/utils';
 import { DayMateLogo } from '../DayMateLogo';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { ThemeSwitcher } from '../ThemeSwitcher';
+import { PastelButterfly, SatinBow } from '../stationery/StationeryDecor';
 import { Button, Input, Modal } from '../ui/Primitives';
 
 interface NavItem {
@@ -48,32 +50,32 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    title: 'Daily Flow',
+    title: 'Daily Journal',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: <Home className="w-4 h-4" /> },
+      { id: 'dashboard', label: 'Home Overview', icon: <Home className="w-4 h-4" /> },
       { id: 'routine', label: 'My Routine', icon: <Clock className="w-4 h-4" /> },
-      { id: 'calendar', label: 'Calendar', icon: <CalendarIcon className="w-4 h-4" /> },
-      { id: 'tasks', label: 'To-Do List', icon: <CheckSquare className="w-4 h-4" /> },
+      { id: 'calendar', label: 'Planner Calendar', icon: <CalendarIcon className="w-4 h-4" /> },
+      { id: 'tasks', label: 'To-Do Notes', icon: <CheckSquare className="w-4 h-4" /> },
       { id: 'reminders', label: 'Reminders', icon: <Bell className="w-4 h-4" /> },
     ],
   },
   {
-    title: 'Wellness & Growth',
+    title: 'Blooms & Wellness',
     items: [
       { id: 'goals', label: 'Goals & Habits', icon: <Target className="w-4 h-4" /> },
-      { id: 'wellness', label: 'Wellness Center', icon: <Activity className="w-4 h-4" /> },
+      { id: 'wellness', label: 'Wellness & Sleep', icon: <Activity className="w-4 h-4" /> },
       { id: 'womens-wellness', label: "Women's Wellness", icon: <HeartHandshake className="w-4 h-4" /> },
-      { id: 'achievements', label: 'My Achievements', icon: <Camera className="w-4 h-4" /> },
-      { id: 'analytics', label: 'Progress & Analytics', icon: <BarChart3 className="w-4 h-4" /> },
-      { id: 'focus', label: 'Focus Timer', icon: <Timer className="w-4 h-4" /> },
+      { id: 'achievements', label: 'Scrapbook Proofs', icon: <Camera className="w-4 h-4" /> },
+      { id: 'analytics', label: 'Insights & Trends', icon: <BarChart3 className="w-4 h-4" /> },
+      { id: 'focus', label: 'Focus Sanctuary', icon: <Timer className="w-4 h-4" /> },
     ],
   },
   {
-    title: 'Companion & Account',
+    title: 'Themes & Companion',
     items: [
-      { id: 'assistant', label: 'AI Assistant', icon: <MessageSquare className="w-4 h-4" /> },
+      { id: 'assistant', label: 'Journal Companion', icon: <MessageSquare className="w-4 h-4" /> },
       { id: 'profile', label: 'My Profile', icon: <UserIcon className="w-4 h-4" /> },
-      { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
+      { id: 'settings', label: 'Themes & Settings', icon: <Settings className="w-4 h-4" /> },
     ],
   },
 ];
@@ -221,19 +223,20 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--dm-bg)] dm-ambient-light dark:dm-ambient-dark text-[var(--dm-text)] flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[var(--dm-border)] bg-[var(--dm-surface)]/95 sticky top-0 h-screen">
-        <div className="px-5 py-4 border-b border-[var(--dm-border)] flex items-center justify-between">
+    <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark text-[var(--dm-text)] flex">
+      {/* Desktop Lavender Stationery Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col w-68 shrink-0 border-r border-[var(--dm-border)] bg-[var(--dm-cream)]/92 dark:bg-[var(--dm-surface)]/95 backdrop-blur-md sticky top-0 h-screen">
+        <div className="px-5 py-4 border-b border-[var(--dm-border)] flex items-center justify-between gap-2">
           <button type="button" onClick={() => handleNav('dashboard')} className="cursor-pointer">
             <DayMateLogo />
           </button>
+          <SatinBow className="w-7 h-5 opacity-85" tone="blush" />
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-5" aria-label="Main navigation">
           {NAV_GROUPS.map((group) => (
             <div key={group.title} className="space-y-1">
-              <p className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--dm-text-soft)]">
+              <p className="px-3.5 font-hand text-base font-bold text-[var(--dm-accent)] tracking-wide">
                 {group.title}
               </p>
               {group.items.map((item) => {
@@ -244,9 +247,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                     type="button"
                     onClick={() => handleNav(item.id)}
                     className={cn(
-                      'w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer text-left',
+                      'w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left',
                       active
-                        ? 'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)]'
+                        ? 'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] shadow-xs border border-[var(--dm-border-strong)]/60'
                         : 'text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] hover:text-[var(--dm-text)]'
                     )}
                   >
@@ -254,9 +257,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                       {item.icon}
                       <span className="truncate">{item.label}</span>
                     </span>
-                    {item.id === 'reminders' && badgeCount > 0 && (
-                      <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">{badgeCount}</span>
-                    )}
+                    {item.id === 'reminders' && badgeCount > 0 ? (
+                      <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)] font-semibold">
+                        {badgeCount}
+                      </span>
+                    ) : active ? (
+                      <Flower2 className="w-3.5 h-3.5 text-[var(--dm-blush)] shrink-0" />
+                    ) : null}
                   </button>
                 );
               })}
@@ -264,12 +271,17 @@ export const AppShell: React.FC<AppShellProps> = ({
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[var(--dm-border)] space-y-3">
+        <div className="p-4 border-t border-[var(--dm-border)] space-y-3 bg-[var(--dm-bg-subtle)]/40">
           <PWAInstallButton />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[var(--dm-text-muted)] truncate">
-              {profile?.preferredName || profile?.name || 'Member'}
-            </span>
+            <div className="min-w-0">
+              <p className="font-hand text-base font-bold text-[var(--dm-text)] truncate leading-none">
+                {profile?.preferredName || profile?.name || 'Dear Friend'}
+              </p>
+              <p className="text-[11px] text-[var(--dm-text-soft)] truncate mt-0.5">
+                {theme === 'dark' ? 'Lavender Night' : 'Pastel Daylight'}
+              </p>
+            </div>
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
           </div>
         </div>
@@ -278,14 +290,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Desktop Workspace Top Bar */}
-        <header className="hidden lg:flex sticky top-0 z-30 items-center justify-between gap-4 px-8 py-3 border-b border-[var(--dm-border)] bg-[var(--dm-surface)]/85 backdrop-blur-md">
+        <header className="hidden lg:flex sticky top-0 z-30 items-center justify-between gap-4 px-8 py-3 border-b border-[var(--dm-border)] bg-[var(--dm-surface)]/88 backdrop-blur-md">
           <div className="min-w-0 flex items-center gap-3">
             {(canGoBack || currentRoute !== 'dashboard') && onBack && (
               <button
                 type="button"
                 onClick={onBack}
                 aria-label="Go back"
-                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-xs font-medium text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 h-8.5 px-3 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)] text-xs font-medium text-[var(--dm-text)] hover:bg-[var(--dm-accent-soft)] transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
@@ -293,12 +305,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             )}
             <h2 className="font-display text-base font-semibold text-[var(--dm-text)] truncate">{currentTitle}</h2>
             <span className="text-xs text-[var(--dm-text-soft)]">·</span>
-            <span className="text-xs text-[var(--dm-text-muted)] truncate">
-              {isDemoMode && !user ? 'Interactive Demo Preview' : profile?.primaryPurpose || 'Personal Life Workspace'}
+            <span className="font-hand text-lg text-[var(--dm-text-muted)] truncate">
+              {isDemoMode && !user ? 'Interactive Diary Preview' : profile?.primaryPurpose || 'Personal Lavender Journal'}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <PastelButterfly className="w-7 h-6 hidden xl:block opacity-85" />
             <Button size="sm" variant="secondary" onClick={onQuickAddTask}>
               <Plus className="w-4 h-4" />
               Quick Task
@@ -315,7 +328,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <span className="tabular-nums">{badgeCount}</span>
               </Button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-96 max-w-[92vw] dm-card rounded-2xl p-4 z-40 shadow-xl space-y-3">
+                <div className="absolute right-0 mt-2 w-96 max-w-[92vw] dm-card rounded-3xl p-4 z-40 shadow-xl space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display font-semibold text-sm">In-App Reminder Center</span>
                     <div className="flex items-center gap-2.5">
@@ -354,7 +367,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                           return (
                             <div
                               key={rem.id}
-                              className="p-2.5 rounded-xl border border-amber-500/35 bg-amber-500/8 text-xs space-y-2"
+                              className="p-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/8 text-xs space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
@@ -429,7 +442,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                             key={n.id}
                             type="button"
                             onClick={() => markNotificationRead(n.id)}
-                            className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer ${
+                            className={`w-full text-left p-2.5 rounded-2xl border text-xs cursor-pointer ${
                               n.read
                                 ? 'border-[var(--dm-border)] opacity-75'
                                 : 'border-[var(--dm-accent)]/40 bg-[var(--dm-accent-soft)]/30'
@@ -457,7 +470,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        {/* Top Mobile/Tablet Header (compact <= 52px) */}
+        {/* Top Mobile/Tablet Header */}
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--dm-border)] bg-[var(--dm-surface)]/92 backdrop-blur-md">
           <div className="flex items-center gap-2 min-w-0">
             {(canGoBack || currentRoute !== 'dashboard') && onBack && (
@@ -465,7 +478,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={onBack}
                 aria-label="Go back"
-                className="h-8 w-8 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] flex items-center justify-center text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] shrink-0 cursor-pointer"
+                className="h-8 w-8 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)] flex items-center justify-center text-[var(--dm-text)] hover:bg-[var(--dm-accent-soft)] shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -481,7 +494,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={onQuickAddTask}
               aria-label="Quick add task"
-              className="h-8 px-2.5 rounded-xl bg-[var(--dm-accent)] text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-8 px-2.5 rounded-2xl bg-[var(--dm-accent)] text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Task</span>
@@ -490,7 +503,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={() => setMobileMoreOpen(true)}
               aria-label="Open menu"
-              className="h-8 w-8 rounded-xl border border-[var(--dm-border-strong)] flex items-center justify-center shrink-0 cursor-pointer"
+              className="h-8 w-8 rounded-2xl border border-[var(--dm-border-strong)] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -499,10 +512,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {/* Demo Mode Preview Strip */}
         {isDemoMode && !user && (
-          <div className="border-b border-[var(--dm-border)] bg-[var(--dm-accent-soft)]/50 px-4 sm:px-6 lg:px-8 py-2.5">
+          <div className="border-b border-[var(--dm-border)] bg-[var(--dm-accent-soft)]/55 px-4 sm:px-6 lg:px-8 py-2.5">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <p className="text-[var(--dm-text)]">
-                <span className="font-semibold">Preview Mode</span> · Sample routines and logs are editable in this browser session. Create a free account to sync across devices.
+                <span className="font-semibold">Journal Preview</span> · Sample routines and pages are editable here. Create a free account to keep them synced across devices.
               </p>
               <div className="flex items-center gap-2 shrink-0">
                 <Button size="sm" variant="ghost" onClick={resetDemoData}>
@@ -521,9 +534,9 @@ export const AppShell: React.FC<AppShellProps> = ({
         {/* Active Due Smart Reminder Banner */}
         {activeDueReminder && (
           <div className="sticky top-12 lg:top-14 z-40 px-4 pt-3 max-w-6xl w-full mx-auto">
-            <div className="dm-card rounded-2xl p-4 border-[var(--dm-accent)] bg-[var(--dm-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+            <div className="dm-card rounded-3xl p-4 border-[var(--dm-accent)] bg-[var(--dm-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center shrink-0">
                   <Bell className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -583,7 +596,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation (Home, Routine, Floating +, Goals, More) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/95 backdrop-blur-md px-3 h-[58px] flex items-center justify-around"
         aria-label="Mobile quick navigation"
@@ -601,7 +614,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={() => handleNav(item.id)}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
+                'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
                 active ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
               )}
             >
@@ -615,7 +628,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           type="button"
           onClick={onQuickAddTask}
           aria-label="Quick add task"
-          className="w-12 h-12 -mt-5 rounded-full bg-gradient-to-br from-[#8B7FF7] to-[#604DE0] text-white shadow-lg border-4 border-[var(--dm-bg)] flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
+          className="w-12 h-12 -mt-5 rounded-full bg-gradient-to-br from-[#B49DFC] via-[#8B74EB] to-[#EA7FAE] text-white shadow-lg border-4 border-[var(--dm-bg)] flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
         >
           <Plus className="w-5 h-5 stroke-[2.5]" />
         </button>
@@ -624,7 +637,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           type="button"
           onClick={() => handleNav('goals')}
           className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
+            'flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium whitespace-nowrap cursor-pointer min-w-[54px]',
             currentRoute === 'goals' ? 'text-[var(--dm-accent)] font-semibold' : 'text-[var(--dm-text-muted)]'
           )}
         >
@@ -635,7 +648,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => setMobileMoreOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium text-[var(--dm-text-muted)] whitespace-nowrap cursor-pointer min-w-[54px]"
+          className="relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-2xl text-[11px] font-medium text-[var(--dm-text-muted)] whitespace-nowrap cursor-pointer min-w-[54px]"
         >
           <Menu className="w-4 h-4" />
           <span>More</span>
@@ -647,15 +660,15 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile More Drawer */}
       {mobileMoreOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex justify-end bg-black/50 backdrop-blur-xs">
-          <div className="w-72 max-w-[85vw] h-full bg-[var(--dm-surface)] border-l border-[var(--dm-border)] flex flex-col">
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end bg-[#21153a]/45 backdrop-blur-xs">
+          <div className="w-72 max-w-[85vw] h-full bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)] border-l border-[var(--dm-border)] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--dm-border)]">
               <DayMateLogo size={28} />
               <button
                 type="button"
                 onClick={() => setMobileMoreOpen(false)}
                 aria-label="Close navigation menu"
-                className="h-9 w-9 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer"
+                className="h-9 w-9 rounded-2xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -663,7 +676,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div className="flex-1 overflow-y-auto p-3 space-y-4">
               {NAV_GROUPS.map((group) => (
                 <div key={group.title} className="space-y-1">
-                  <p className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--dm-text-soft)]">
+                  <p className="px-3.5 font-hand text-base font-bold text-[var(--dm-accent)]">
                     {group.title}
                   </p>
                   {group.items.map((item) => {
@@ -674,7 +687,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         type="button"
                         onClick={() => handleNav(item.id)}
                         className={cn(
-                          'w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium cursor-pointer text-left',
+                          'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium cursor-pointer text-left',
                           active
                             ? 'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)]'
                             : 'text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)]'
@@ -694,7 +707,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Offline Connectivity Indicator */}
       {!isOnline && (
-        <div className="fixed bottom-20 lg:bottom-5 left-4 z-40 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-medium text-white shadow-lg">
+        <div className="fixed bottom-20 lg:bottom-5 left-4 z-40 flex items-center gap-2 rounded-2xl bg-amber-600 px-3.5 py-2 text-xs font-medium text-white shadow-lg">
           <WifiOff className="w-4 h-4" />
           <span>Offline Mode — Changes will sync when reconnected</span>
         </div>

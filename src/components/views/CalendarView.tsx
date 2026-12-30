@@ -9,6 +9,7 @@ import {
   isActivityScheduledOnDate,
   timeToMinutes,
 } from '../../lib/utils';
+import { PastelButterfly, StickyNote, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card } from '../ui/Primitives';
 
 const LEGEND_CATEGORIES = ['Wake-up', 'Exercise', 'Breakfast', 'Study', 'Work', 'Skincare', 'Sleep'];
@@ -71,63 +72,86 @@ export const CalendarView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Calendar</h1>
-          <p className="text-sm text-[var(--dm-text-muted)]">
-            Explore daily time blocks, weekly rhythm, and monthly completion records.
-          </p>
-        </div>
+      {/* Scrapbook Planner Header Banner */}
+      <Card className="p-0 overflow-hidden bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
+                  Lavender Scrapbook Planner
+                </p>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
+                  {selectedObj.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+                </h1>
+                <p className="text-sm text-[var(--dm-text-muted)] mt-1">
+                  Flip between daily schedules, weekly pages, and monthly calendar blooms.
+                </p>
+              </div>
+              <PastelButterfly className="w-8 h-7 hidden sm:block shrink-0" />
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
-            {(['daily', 'weekly', 'monthly'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setViewMode(m)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize cursor-pointer ${
-                  viewMode === m
-                    ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
-                    : 'text-[var(--dm-text-muted)]'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+                {(['daily', 'weekly', 'monthly'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setViewMode(m)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize cursor-pointer ${
+                      viewMode === m
+                        ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
+                        : 'text-[var(--dm-text-muted)]'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" onClick={() => setSelectedDate(getTodayKey())}>
+                Today
+              </Button>
+              <div className="inline-flex items-center gap-1">
+                <Button variant="outline" size="sm" onClick={() => navigatePeriod(-1)} aria-label="Previous">
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => navigatePeriod(1)} aria-label="Next">
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setSelectedDate(getTodayKey())}>
-            Today
-          </Button>
-          <div className="inline-flex items-center gap-1">
-            <Button variant="outline" size="sm" onClick={() => navigatePeriod(-1)} aria-label="Previous">
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigatePeriod(1)} aria-label="Next">
-              <ChevronRight className="w-4 h-4" />
-            </Button>
+
+          <div className="md:col-span-4 min-h-[150px] border-t md:border-t-0 md:border-l border-[var(--dm-border)] overflow-hidden relative bg-[var(--dm-bg-subtle)]">
+            <img
+              src="/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg"
+              alt="Lavender scrapbook journal flat-lay"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Category Color Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--dm-text-muted)]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--dm-text-muted)] px-1">
         {LEGEND_CATEGORIES.map((cat) => (
           <span key={cat} className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getCategoryAccent(cat) }} />
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getCategoryAccent(cat) }} />
             <span>{cat}</span>
           </span>
         ))}
       </div>
 
       {viewMode === 'daily' && (
-        <Card className="space-y-4">
+        <Card className="space-y-4 dm-dot-paper bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] relative overflow-visible">
+          <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-semibold">
+              <h2 className="font-hand text-2xl font-bold text-[var(--dm-text)]">
                 {selectedObj.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               </h2>
-              <p className="text-xs text-[var(--dm-text-muted)]">Hourly time-block timeline</p>
+              <p className="text-xs text-[var(--dm-text-muted)]">Hourly time-block journal page</p>
             </div>
             <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
               {dayActivities.length} routine block(s)
@@ -145,7 +169,7 @@ export const CalendarView: React.FC = () => {
                   </div>
                   <div className="col-span-9 sm:col-span-10 space-y-2">
                     {slotActs.length === 0 ? (
-                      <div className="h-5 border-b border-dashed border-[var(--dm-border)]/50" />
+                      <div className="h-5 border-b border-dashed border-[var(--dm-border)]/60" />
                     ) : (
                       slotActs.map((act) => {
                         const comp = completions.find((c) => c.activityId === act.id && c.date === selectedDate);
@@ -154,7 +178,7 @@ export const CalendarView: React.FC = () => {
                         return (
                           <div
                             key={act.id}
-                            className="p-3 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]/70 flex items-center justify-between gap-3"
+                            className="p-3 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span
@@ -172,7 +196,7 @@ export const CalendarView: React.FC = () => {
                             </div>
                             <Button
                               size="sm"
-                              variant={done ? 'secondary' : 'outline'}
+                              variant={done ? 'sage' : 'outline'}
                               onClick={() =>
                                 setActivityCompletion(act, selectedDate, done ? 'pending' : 'completed_without_photo')
                               }
@@ -193,23 +217,24 @@ export const CalendarView: React.FC = () => {
       )}
 
       {viewMode === 'monthly' && (
-        <Card className="space-y-4">
+        <Card className="space-y-4 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] relative overflow-visible">
+          <WashiTape tone="blush" className="absolute -top-2 right-10 rotate-2" />
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className="font-hand text-2xl font-bold text-[var(--dm-text)]">
               {selectedObj.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
             </h2>
-            <span className="text-xs text-[var(--dm-text-muted)]">Click any date to inspect its full schedule</span>
+            <span className="text-xs text-[var(--dm-text-muted)]">Select any day to view its journal page</span>
           </div>
 
           <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-[var(--dm-text-muted)]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="py-1">{d}</div>
+              <div key={d} className="py-1 font-hand text-base font-bold text-[var(--dm-accent)]">{d}</div>
             ))}
           </div>
 
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {monthDays.map((dayKey, i) => {
-              if (!dayKey) return <div key={`empty_${i}`} className="h-20 sm:h-24 rounded-xl" />;
+              if (!dayKey) return <div key={`empty_${i}`} className="h-20 sm:h-24 rounded-2xl" />;
               const scheduled = activities.filter((a) => isActivityScheduledOnDate(a, dayKey));
               const comps = completions.filter((c) => c.date === dayKey);
               const doneCount = comps.filter(
@@ -223,16 +248,18 @@ export const CalendarView: React.FC = () => {
                   key={dayKey}
                   type="button"
                   onClick={() => setSelectedDate(dayKey)}
-                  className={`h-20 sm:h-24 p-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                  className={`h-20 sm:h-24 p-2 rounded-2xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[var(--dm-accent)] bg-[var(--dm-accent-soft)]/50'
-                      : 'border-[var(--dm-border)] hover:bg-[var(--dm-bg-subtle)]'
+                      ? 'border-[var(--dm-accent)] bg-[var(--dm-accent-soft)]/70 shadow-xs'
+                      : 'border-[var(--dm-border)] bg-[var(--dm-surface)] hover:bg-[var(--dm-bg-subtle)]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={`text-xs font-mono tabular-nums ${
-                        isToday ? 'font-bold text-[var(--dm-accent)]' : 'text-[var(--dm-text)]'
+                        isToday
+                          ? 'font-bold text-white bg-[var(--dm-accent)] px-1.5 py-0.5 rounded-lg'
+                          : 'text-[var(--dm-text)]'
                       }`}
                     >
                       {Number(dayKey.slice(-2))}
@@ -272,24 +299,24 @@ export const CalendarView: React.FC = () => {
               <Card
                 key={dayKey}
                 onClick={() => setSelectedDate(dayKey)}
-                className={`p-3.5 cursor-pointer space-y-2.5 ${
-                  isSelected ? 'border-[var(--dm-accent)]' : ''
+                className={`p-3.5 cursor-pointer space-y-2.5 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] ${
+                  isSelected ? 'border-[var(--dm-accent)] ring-2 ring-[var(--dm-accent)]/20' : ''
                 }`}
               >
                 <div>
-                  <p className="text-xs text-[var(--dm-text-muted)]">
+                  <p className="font-hand text-base font-bold text-[var(--dm-accent)] leading-none">
                     {dt.toLocaleDateString(undefined, { weekday: 'short' })}
                   </p>
-                  <p className="font-display font-semibold text-base tabular-nums">
+                  <p className="font-display font-semibold text-base tabular-nums mt-0.5">
                     {dt.getDate()} {dt.toLocaleDateString(undefined, { month: 'short' })}
                   </p>
                 </div>
                 {scheduled.length === 0 ? (
-                  <p className="text-xs text-[var(--dm-text-soft)]">Open day</p>
+                  <p className="text-xs text-[var(--dm-text-soft)]">Open page</p>
                 ) : (
                   <div className="space-y-1.5">
                     {scheduled.map((a) => (
-                      <div key={a.id} className="text-xs p-2 rounded-lg bg-[var(--dm-bg-subtle)] flex items-start gap-1.5">
+                      <div key={a.id} className="text-xs p-2 rounded-xl bg-[var(--dm-surface)] border border-[var(--dm-border)] flex items-start gap-1.5">
                         <span
                           className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
                           style={{ backgroundColor: getCategoryAccent(a.category) }}
@@ -310,7 +337,7 @@ export const CalendarView: React.FC = () => {
         </div>
       )}
 
-      {/* Selected Date Complete Schedule & Wellness Snapshot */}
+      {/* Selected Date Complete Schedule & Scrapbook Sticky Snapshot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="lg:col-span-8 space-y-4">
           <div className="flex items-center justify-between">
@@ -350,7 +377,7 @@ export const CalendarView: React.FC = () => {
                     </div>
                     <Button
                       size="sm"
-                      variant={done ? 'secondary' : 'outline'}
+                      variant={done ? 'sage' : 'outline'}
                       onClick={() =>
                         setActivityCompletion(act, selectedDate, done ? 'pending' : 'completed_without_photo')
                       }
@@ -376,41 +403,44 @@ export const CalendarView: React.FC = () => {
           )}
         </Card>
 
-        <Card className="lg:col-span-4 space-y-4">
-          <h2 className="font-display text-lg font-semibold">Day Snapshot</h2>
-          <div className="space-y-3 text-xs">
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)] flex items-center justify-between">
-              <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
-                <Droplets className="w-4 h-4 text-[var(--dm-sky)]" />
-                Water Logged
-              </span>
-              <span className="font-mono font-semibold tabular-nums">
-                {dayWellness ? `${dayWellness.waterMl} ml` : '—'}
-              </span>
+        <div className="lg:col-span-4 space-y-4">
+          <StickyNote title="Day Snapshot" tone="lavender" className="space-y-3 p-5">
+            <div className="space-y-2.5 text-xs pt-1">
+              <div className="p-3 rounded-2xl bg-[var(--dm-surface)] border border-[var(--dm-border)] flex items-center justify-between">
+                <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
+                  <Droplets className="w-4 h-4 text-[var(--dm-sky)]" />
+                  Water Logged
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--dm-text)]">
+                  {dayWellness ? `${dayWellness.waterMl} ml` : '—'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--dm-surface)] border border-[var(--dm-border)] flex items-center justify-between">
+                <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
+                  <Moon className="w-4 h-4 text-[var(--dm-accent)]" />
+                  Sleep Recorded
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--dm-text)]">
+                  {dayWellness?.recordedSleepHours ? `${dayWellness.recordedSleepHours}h` : '—'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--dm-surface)] border border-[var(--dm-border)] space-y-1">
+                <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
+                  <Smile className="w-4 h-4 text-[var(--dm-blush)]" />
+                  Mood &amp; Note
+                </span>
+                <p className="font-medium capitalize text-[var(--dm-text)]">
+                  {dayReflection ? dayReflection.mood : 'No note logged'}
+                </p>
+                {dayReflection?.highlight && (
+                  <p className="font-hand text-lg text-[var(--dm-text-muted)] leading-snug">
+                    {dayReflection.highlight}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)] flex items-center justify-between">
-              <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
-                <Moon className="w-4 h-4 text-[var(--dm-accent)]" />
-                Sleep Recorded
-              </span>
-              <span className="font-mono font-semibold tabular-nums">
-                {dayWellness?.recordedSleepHours ? `${dayWellness.recordedSleepHours}h` : '—'}
-              </span>
-            </div>
-            <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)] space-y-1">
-              <span className="flex items-center gap-2 text-[var(--dm-text-muted)]">
-                <Smile className="w-4 h-4 text-[var(--dm-blush)]" />
-                Mood & Reflection
-              </span>
-              <p className="font-medium capitalize text-[var(--dm-text)]">
-                {dayReflection ? dayReflection.mood : 'No note logged'}
-              </p>
-              {dayReflection?.highlight && (
-                <p className="text-[var(--dm-text-muted)]">{dayReflection.highlight}</p>
-              )}
-            </div>
-          </div>
-        </Card>
+          </StickyNote>
+        </div>
       </div>
     </div>
   );

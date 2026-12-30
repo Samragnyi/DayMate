@@ -1,14 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Edit2, Mic, MicOff, Plus, Search, Trash2 } from 'lucide-react';
 import { useDayMate } from '../../context/DayMateContext';
-import { getTodayKey } from '../../lib/utils';
+import { cn, getTodayKey } from '../../lib/utils';
 import type { SubtaskItem, TaskPriorityLevel, TaskStatus, TodoTask } from '../../types/daymate';
+import { PastelButterfly, PressedLavenderSprig, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input, Modal, Select, Textarea } from '../ui/Primitives';
 
 interface TasksViewProps {
   externalCreateOpen?: boolean;
   onExternalCreateHandled?: () => void;
 }
+
+const PRIORITY_DOT: Record<TaskPriorityLevel, string> = {
+  urgent: 'bg-[#ea7fae]',
+  high: 'bg-[#8b74eb]',
+  medium: 'bg-[#5ea885]',
+  low: 'bg-[#d99b38]',
+};
 
 export const TasksView: React.FC<TasksViewProps> = ({
   externalCreateOpen,
@@ -178,11 +186,15 @@ export const TasksView: React.FC<TasksViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">To-Do & Task Manager</h1>
-          <p className="text-sm text-[var(--dm-text-muted)]">
-            Organize one-time assignments, errands, bills, and projects with subtasks and deadlines.
-          </p>
+        <div className="flex items-center gap-3">
+          <div>
+            <p className="font-hand text-2xl text-[var(--dm-accent)] leading-none">Paper To-Do List</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">To-Do &amp; Task Manager</h1>
+            <p className="text-sm text-[var(--dm-text-muted)]">
+              Organize assignments, errands, bills, and study checklists in soft pastel order.
+            </p>
+          </div>
+          <PastelButterfly className="hidden sm:block w-10 h-9 opacity-85" />
         </div>
         <div className="flex items-center gap-2.5">
           <Button variant="outline" onClick={handleVoiceEntry}>
@@ -197,11 +209,12 @@ export const TasksView: React.FC<TasksViewProps> = ({
       </div>
 
       {voiceStatus && (
-        <p className="text-xs text-[var(--dm-accent)]">{voiceStatus}</p>
+        <p className="text-xs text-[var(--dm-accent)] font-medium">{voiceStatus}</p>
       )}
 
       {/* Quick Inline Add & Summary Strip */}
-      <Card className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <Card className="relative overflow-visible dm-cream-tint p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <WashiTape tone="sage" className="absolute -top-2 left-8 -rotate-1" />
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -224,14 +237,14 @@ export const TasksView: React.FC<TasksViewProps> = ({
             value={quickTitle}
             maxLength={160}
             onChange={(e) => setQuickTitle(e.target.value)}
-            placeholder="Quick-add a task for today..."
+            placeholder="Jot down a quick task for today..."
           />
           <Button type="submit" size="sm" variant="secondary">
             <Plus className="w-4 h-4" />
             Quick Add
           </Button>
         </form>
-        <div className="flex items-center gap-4 text-xs font-mono tabular-nums text-[var(--dm-text-muted)] shrink-0">
+        <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[var(--dm-text-muted)] shrink-0">
           <span>Active {tasks.filter((t) => t.status !== 'completed' && t.status !== 'archived').length}</span>
           <span>·</span>
           <span>
@@ -248,18 +261,18 @@ export const TasksView: React.FC<TasksViewProps> = ({
             }
           </span>
           <span>·</span>
-          <span>Completed {tasks.filter((t) => t.status === 'completed').length}</span>
+          <span>Done {tasks.filter((t) => t.status === 'completed').length}</span>
         </div>
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div className="md:col-span-5 relative">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-3 text-[var(--dm-text-soft)]" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tasks, categories, notes..."
-            className="pl-9"
+            className="pl-10"
           />
         </div>
         <div className="md:col-span-4">
@@ -283,9 +296,10 @@ export const TasksView: React.FC<TasksViewProps> = ({
       </div>
 
       {filteredTasks.length === 0 ? (
-        <Card className="py-12 text-center space-y-3">
-          <p className="font-display text-lg font-semibold">No tasks match this filter</p>
-          <p className="text-sm text-[var(--dm-text-muted)]">Add an errand, assignment, or one-time responsibility.</p>
+        <Card className="relative overflow-hidden py-12 text-center space-y-3 dm-lavender-tint">
+          <PressedLavenderSprig className="w-20 h-24 mx-auto opacity-85" />
+          <p className="font-hand text-2xl font-bold text-[var(--dm-text)]">A clean, quiet to-do page</p>
+          <p className="text-sm text-[var(--dm-text-muted)]">No tasks match this filter. Add an errand, assignment, or reminder.</p>
           <Button onClick={openCreate}>Create First Task</Button>
         </Card>
       ) : (
@@ -293,7 +307,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
           {filteredTasks.map((task) => {
             const done = task.status === 'completed';
             return (
-              <Card key={task.id} className="p-4 sm:p-5 space-y-3">
+              <Card key={task.id} className={cn('p-4 sm:p-5 space-y-3 dm-card-lift', done && 'opacity-75')}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
                     <button
@@ -305,19 +319,23 @@ export const TasksView: React.FC<TasksViewProps> = ({
                         )
                       }
                       aria-label={`Toggle task ${task.title}`}
-                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer ${
+                      className={cn(
+                        'mt-0.5 w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 cursor-pointer transition-colors',
                         done
-                          ? 'bg-[var(--dm-accent)] border-[var(--dm-accent)] text-white'
-                          : 'border-[var(--dm-border-strong)]'
-                      }`}
+                          ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
+                          : 'border-[var(--dm-border-strong)] hover:border-[var(--dm-accent)]'
+                      )}
                     >
                       {done && <Check className="w-3.5 h-3.5" />}
                     </button>
                     <div className="min-w-0">
-                      <p className={`font-display font-semibold text-sm ${done ? 'line-through text-[var(--dm-text-soft)]' : ''}`}>
-                        {task.title}
-                      </p>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-0.5 font-mono tabular-nums">
+                      <div className="flex items-center gap-2">
+                        <span className={cn('w-2 h-2 rounded-full shrink-0', PRIORITY_DOT[task.priority])} />
+                        <p className={cn('font-display font-semibold text-sm', done && 'line-through text-[var(--dm-text-soft)]')}>
+                          {task.title}
+                        </p>
+                      </div>
+                      <p className="text-xs text-[var(--dm-text-muted)] mt-1 font-mono tabular-nums">
                         {task.category} · Priority: {task.priority} · Status: {task.status.replace('_', ' ')}
                         {task.deadline ? ` · Due ${task.deadline}` : ''}
                         {task.reminderAt ? ` · Alert ${task.reminderAt.replace('T', ' ')}` : ''}
@@ -327,7 +345,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 pl-8 sm:pl-0 shrink-0">
+                  <div className="flex items-center gap-1.5 pl-9 sm:pl-0 shrink-0">
                     <Button size="sm" variant="ghost" onClick={() => openEdit(task)} title="Edit task">
                       <Edit2 className="w-4 h-4" />
                     </Button>
@@ -347,7 +365,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 </div>
 
                 {(task.subtasks || []).length > 0 && (
-                  <div className="pl-8 space-y-1.5 pt-2 border-t border-[var(--dm-border)]">
+                  <div className="pl-9 space-y-1.5 pt-2.5 border-t border-[var(--dm-border)]">
                     {(task.subtasks || []).map((sub) => (
                       <label key={sub.id} className="flex items-center gap-2 text-xs cursor-pointer">
                         <input
@@ -451,7 +469,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
             {subtasks.length > 0 && (
               <div className="mt-2 space-y-1">
                 {subtasks.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between text-xs px-2 py-1 rounded bg-[var(--dm-bg-subtle)]">
+                  <div key={s.id} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-xl bg-[var(--dm-bg-subtle)]">
                     <span>{s.title}</span>
                     <button
                       type="button"

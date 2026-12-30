@@ -22,6 +22,7 @@ import {
   formatTime12,
   getCategoryAccent,
   getTodayKey,
+  isActivityScheduledOnDate,
   timeToMinutes,
 } from '../../lib/utils';
 import {
@@ -32,10 +33,12 @@ import {
   type RoutinePlan,
 } from '../../types/daymate';
 import { QuickProofModal } from '../modals/QuickProofModal';
+import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
+import { SatinBow, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input, Modal, Select, Textarea } from '../ui/Primitives';
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const ROUTINE_COLOR_OPTIONS = ['#7c5dfa', '#2563eb', '#059669', '#db2777', '#d97706'];
+const ROUTINE_COLOR_OPTIONS = ['#8b74eb', '#ea7fae', '#5ea885', '#78a6f2', '#d99b38'];
 
 interface RoutineViewProps {
   externalCreateOpen?: boolean;
@@ -67,17 +70,15 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
   const [proofTarget, setProofTarget] = useState<RoutineActivity | null>(null);
   const [proofModalOpen, setProofModalOpen] = useState(false);
 
-  // Routine plan modal state
   const [routineModalOpen, setRoutineModalOpen] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState<RoutinePlan | null>(null);
   const [routineTitle, setRoutineTitle] = useState('');
   const [routineDescription, setRoutineDescription] = useState('');
   const [routineScheduleType, setRoutineScheduleType] = useState<RoutinePlan['scheduleType']>('daily');
-  const [routineColorTag, setRoutineColorTag] = useState('#7c5dfa');
+  const [routineColorTag, setRoutineColorTag] = useState('#8b74eb');
   const [routineActive, setRoutineActive] = useState(true);
   const [savingRoutine, setSavingRoutine] = useState(false);
 
-  // Form state
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('Morning routine');
@@ -103,7 +104,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
     setRoutineTitle('');
     setRoutineDescription('');
     setRoutineScheduleType('daily');
-    setRoutineColorTag('#7c5dfa');
+    setRoutineColorTag('#8b74eb');
     setRoutineActive(true);
     setRoutineModalOpen(true);
   };
@@ -113,7 +114,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
     setRoutineTitle(plan.title);
     setRoutineDescription(plan.description || '');
     setRoutineScheduleType(plan.scheduleType);
-    setRoutineColorTag(plan.colorTag || '#7c5dfa');
+    setRoutineColorTag(plan.colorTag || '#8b74eb');
     setRoutineActive(plan.active);
     setRoutineModalOpen(true);
   };
@@ -228,6 +229,22 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
   const todayKey = getTodayKey();
   const tomorrowKey = addDaysToKey(todayKey, 1);
 
+  const todayScheduledCount = useMemo(
+    () => activities.filter((a) => isActivityScheduledOnDate(a, todayKey)).length,
+    [activities, todayKey]
+  );
+  const todayCompletedCount = useMemo(() => {
+    const scheduledIds = new Set(activities.filter((a) => isActivityScheduledOnDate(a, todayKey)).map((a) => a.id));
+    return completions.filter(
+      (c) =>
+        c.date === todayKey &&
+        scheduledIds.has(c.activityId) &&
+        (c.status === 'completed_with_photo' || c.status === 'completed_without_photo')
+    ).length;
+  }, [activities, completions, todayKey]);
+  const todayRoutinePct =
+    todayScheduledCount > 0 ? Math.round((todayCompletedCount / todayScheduledCount) * 100) : 0;
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -237,7 +254,6 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
     }
     const finalCat = category === 'Custom' ? customCategory.trim() || 'Custom' : category;
 
-    // Accidental duplicate guard
     if (!editing) {
       const duplicate = activities.find(
         (a) => a.title.toLowerCase() === title.trim().toLowerCase() && a.startTime === startTime && a.repeatFrequency === repeatFrequency
@@ -247,7 +263,6 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
       }
     }
 
-    // Time overlap detection
     const overlaps = findOverlappingActivities(
       { id: editing?.id, startTime, endTime, repeatFrequency, date, weekdays },
       activities
@@ -317,27 +332,48 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">My Daily Routine</h1>
-          <p className="text-sm text-[var(--dm-text-muted)]">
-            Build flexible weekday, weekend, or custom schedules that adapt to real life.
-          </p>
+      {/* Routine Bloom Hero Header */}
+      <Card className="dm-lavender-tint relative overflow-visible">
+        <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <SatinBow className="w-7 h-5" tone="blush" />
+              <span className="font-hand text-xl font-bold text-[var(--dm-accent)]">Daily Routine Garden</span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">My Daily Routine</h1>
+            <p className="text-sm text-[var(--dm-text-muted)] max-w-xl">
+              Build flexible weekday, weekend, or custom blocks. Every finished ritual helps your flower bloom.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
+                <LayoutTemplate className="w-4 h-4" />
+                Starter Templates
+              </Button>
+              <Button onClick={openCreateModal}>
+                <Plus className="w-4 h-4" />
+                Add Activity
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-5 self-start md:self-center rounded-3xl bg-[var(--dm-surface)]/85 border border-[var(--dm-border)] px-5 py-3.5 shrink-0">
+            <BloomingFlowerProgress percent={todayRoutinePct} size={88} />
+            <div className="space-y-1 text-xs">
+              <p className="font-hand text-lg font-bold text-[var(--dm-text)]">Today&apos;s Bloom</p>
+              <p className="font-mono tabular-nums text-[var(--dm-text-muted)]">
+                {todayCompletedCount}/{todayScheduledCount} blocks done
+              </p>
+              <p className="text-[11px] text-[var(--dm-text-soft)]">
+                Morning {timeBlockSummary.morning} · Afternoon {timeBlockSummary.afternoon} · Eve {timeBlockSummary.evening}
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
-            <LayoutTemplate className="w-4 h-4" />
-            Starter Templates
-          </Button>
-          <Button onClick={openCreateModal}>
-            <Plus className="w-4 h-4" />
-            Add Activity
-          </Button>
-        </div>
-      </div>
+      </Card>
 
       {/* Routine Plans Strip */}
-      <Card className="p-4 space-y-3">
+      <Card className="p-4 sm:p-5 space-y-3 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-sm font-semibold">Routine Plans</h2>
@@ -355,10 +391,10 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
           <button
             type="button"
             onClick={() => setRoutineFilter('all')}
-            className={`px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer transition-colors ${
+            className={`px-3 py-2 rounded-2xl border text-xs font-medium cursor-pointer transition-colors ${
               routineFilter === 'all'
                 ? 'border-[var(--dm-accent)] bg-[var(--dm-accent-soft)] text-[var(--dm-accent)]'
-                : 'border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
+                : 'border-[var(--dm-border)] bg-[var(--dm-surface)] text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
             }`}
           >
             All Plans ({activities.length})
@@ -370,7 +406,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
             return (
               <div
                 key={plan.id}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-colors ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs transition-colors ${
                   selected
                     ? 'border-[var(--dm-accent)] bg-[var(--dm-accent-soft)]'
                     : 'border-[var(--dm-border)] bg-[var(--dm-surface)]'
@@ -383,7 +419,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                 >
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: plan.colorTag || '#7c5dfa' }}
+                    style={{ backgroundColor: plan.colorTag || '#8b74eb' }}
                     aria-hidden="true"
                   />
                   <span className={`font-medium ${!plan.active ? 'opacity-60 line-through' : ''}`}>{plan.title}</span>
@@ -429,7 +465,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
       {/* Filter Tabs & Category Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+          <div className="inline-flex items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
             {(
               [
                 { id: 'all', label: 'All Activities' },
@@ -442,7 +478,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilterMode(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                   filterMode === tab.id
                     ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
                     : 'text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
@@ -466,15 +502,9 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
             </Select>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">
-          <span>Morning {timeBlockSummary.morning}</span>
-          <span>·</span>
-          <span>Afternoon {timeBlockSummary.afternoon}</span>
-          <span>·</span>
-          <span>Evening {timeBlockSummary.evening}</span>
-          <span>·</span>
-          <span className="text-[var(--dm-text)] font-semibold">{sortedActivities.length} total</span>
-        </div>
+        <span className="text-xs font-mono tabular-nums text-[var(--dm-text-muted)]">
+          {sortedActivities.length} total activities
+        </span>
       </div>
 
       {sortedActivities.length === 0 ? (
@@ -493,11 +523,11 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
           {sortedActivities.map((act, idx) => {
             const comp = completions.find((c) => c.activityId === act.id && c.date === todayKey);
             return (
-              <Card key={act.id} className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <Card key={act.id} className="p-4 sm:p-5 dm-card-lift flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: getCategoryAccent(act.category) }}
                       aria-hidden="true"
                     />
@@ -725,7 +755,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                           prev.includes(idx) ? prev.filter((d) => d !== idx) : [...prev, idx].sort()
                         )
                       }
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
                         active
                           ? 'bg-[var(--dm-accent)] text-white border-[var(--dm-accent)]'
                           : 'border-[var(--dm-border-strong)] text-[var(--dm-text-muted)]'
@@ -810,7 +840,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
           )}
 
           {overlapWarning.length > 0 && !confirmOverlap && (
-            <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs space-y-2">
+            <div className="rounded-2xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs space-y-2">
               <div className="flex items-center gap-2 font-semibold text-amber-600 dark:text-amber-400">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>Time overlap detected with {overlapWarning.map((o) => o.title).join(', ')}</span>

@@ -4,6 +4,7 @@ import { useDayMate } from '../../context/DayMateContext';
 import { playReminderTone } from '../../lib/sound';
 import { getTodayKey } from '../../lib/utils';
 import type { FocusSession } from '../../types/daymate';
+import { PressedLavenderSprig, SparkleCluster, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, CircularProgress, Input, Select } from '../ui/Primitives';
 
 type TimerMode = 'focus' | 'short_break' | 'long_break';
@@ -105,13 +106,14 @@ export const FocusTimerView: React.FC = () => {
     .reduce((sum, s) => sum + s.durationMinutes, 0);
 
   return (
-    <div className={zenMode ? 'fixed inset-0 z-50 bg-[var(--dm-bg)] p-6 flex items-center justify-center overflow-y-auto' : 'space-y-6'}>
+    <div className={zenMode ? 'fixed inset-0 z-50 bg-[var(--dm-bg)] dm-paper-grid p-6 flex items-center justify-center overflow-y-auto' : 'space-y-6'}>
       <div className={zenMode ? 'max-w-xl w-full space-y-6' : 'space-y-6'}>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold">Focus & Study Timer</h1>
+            <p className="font-hand text-2xl text-[var(--dm-accent)] leading-none">Quiet Study Table</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Focus &amp; Study Timer</h1>
             <p className="text-sm text-[var(--dm-text-muted)]">
-              Calm Pomodoro intervals with customizable study, work, and restorative breaks.
+              Gentle Pomodoro sprints paired with tea breaks and calm restorative pacing.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => setZenMode((z) => !z)}>
@@ -121,8 +123,18 @@ export const FocusTimerView: React.FC = () => {
         </div>
 
         <div className={zenMode ? 'grid grid-cols-1 gap-6' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'}>
-          <Card className={zenMode ? 'text-center space-y-6 py-10' : 'lg:col-span-7 flex flex-col items-center justify-center text-center space-y-6 py-8'}>
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+          <Card
+            className={
+              zenMode
+                ? 'relative overflow-visible dm-lavender-tint text-center space-y-6 py-10'
+                : 'relative overflow-visible dm-lavender-tint lg:col-span-7 flex flex-col items-center justify-center text-center space-y-6 py-8'
+            }
+          >
+            <WashiTape tone="lavender" className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-1" />
+            <PressedLavenderSprig className="hidden sm:block absolute -left-3 -bottom-4 w-20 h-24 opacity-45" />
+            <SparkleCluster className="hidden sm:block absolute right-5 top-5 w-11 h-11 opacity-70" />
+
+            <div className="inline-flex items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)]/85 relative z-10">
               {(
                 [
                   { id: 'focus', label: 'Focus' },
@@ -134,8 +146,8 @@ export const FocusTimerView: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => switchMode(t.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
-                    mode === t.id ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                    mode === t.id ? 'bg-[var(--dm-accent)] text-white shadow-xs' : 'text-[var(--dm-text-muted)]'
                   }`}
                 >
                   {t.label}
@@ -143,22 +155,28 @@ export const FocusTimerView: React.FC = () => {
               ))}
             </div>
 
-            <div className="relative flex items-center justify-center">
-              <CircularProgress percent={progressPct} size={210} strokeWidth={12} />
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--dm-surface)]/80 rounded-full m-4">
-                <span className="font-mono text-4xl sm:text-5xl font-bold tabular-nums tracking-tight">
-                  {mm}:{ss}
-                </span>
-                <span className="text-xs text-[var(--dm-text-muted)] mt-1 capitalize">
-                  {mode.replace('_', ' ')} · {category}
-                </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--dm-accent)] mt-0.5">
-                  Round {(completedRounds % roundsBeforeLongBreak) + 1} of {roundsBeforeLongBreak}
-                </span>
-              </div>
+            <div className="relative flex items-center justify-center z-10">
+              <CircularProgress
+                percent={progressPct}
+                size={220}
+                strokeWidth={13}
+                centerNode={
+                  <div className="flex flex-col items-center justify-center">
+                    <span className="font-mono text-4xl sm:text-5xl font-bold tabular-nums tracking-tight text-[var(--dm-text)]">
+                      {mm}:{ss}
+                    </span>
+                    <span className="text-xs text-[var(--dm-text-muted)] mt-1 capitalize">
+                      {mode.replace('_', ' ')} · {category}
+                    </span>
+                    <span className="font-hand text-base font-bold text-[var(--dm-accent)] mt-0.5">
+                      Round {(completedRounds % roundsBeforeLongBreak) + 1} of {roundsBeforeLongBreak}
+                    </span>
+                  </div>
+                }
+              />
             </div>
 
-            <div className="w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
               <Select value={category} onChange={(e) => setCategory(e.target.value as FocusSession['category'])}>
                 <option value="study">Study</option>
                 <option value="work">Work</option>
@@ -173,7 +191,7 @@ export const FocusTimerView: React.FC = () => {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
               <Button size="lg" onClick={() => setRunning((r) => !r)}>
                 {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {running ? 'Pause' : secondsLeft < totalDurationSec ? 'Resume' : 'Start Focus'}
@@ -183,7 +201,7 @@ export const FocusTimerView: React.FC = () => {
                 Reset
               </Button>
               {mode !== 'focus' && (
-                <Button variant="secondary" size="lg" onClick={() => switchMode('focus')}>
+                <Button variant="sage" size="lg" onClick={() => switchMode('focus')}>
                   <SkipForward className="w-4 h-4" />
                   Skip Break
                 </Button>
@@ -193,17 +211,23 @@ export const FocusTimerView: React.FC = () => {
 
           {!zenMode && (
             <div className="lg:col-span-5 space-y-6">
-              <div className="rounded-2xl overflow-hidden border border-[var(--dm-border)] bg-[var(--dm-surface)]">
-                <img
-                  src="/src/assets/images/daymate_focus_sanctuary_1796657484597.jpg"
-                  alt="Calm study focus desk"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-44 object-cover"
-                />
-              </div>
+              <Card className="relative overflow-visible dm-cream-tint p-3.5">
+                <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
+                <div className="rounded-2xl overflow-hidden border border-[var(--dm-border)]">
+                  <img
+                    src="/src/assets/images/wellness_pastel_botanical_1798620774961.jpg"
+                    alt="Warm herbal teacup beside botanicals and dot-grid notebook"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-44 object-cover"
+                  />
+                </div>
+                <p className="font-hand text-xl font-bold text-[var(--dm-text)] mt-2.5 px-1">
+                  Sip water or tea between rounds — steady beats rushed.
+                </p>
+              </Card>
 
               <Card className="space-y-4">
-                <h2 className="font-display text-base font-semibold">Custom Durations & Daily Goal</h2>
+                <h2 className="font-display text-base font-semibold">Custom Durations &amp; Daily Goal</h2>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
                     <label className="block text-[var(--dm-text-muted)] mb-1">Focus (min)</label>
@@ -294,7 +318,7 @@ export const FocusTimerView: React.FC = () => {
                         {s.category} · {s.mode.replace('_', ' ')} · {s.date}
                       </p>
                     </div>
-                    <span className="font-mono font-semibold tabular-nums">{s.durationMinutes} min</span>
+                    <span className="font-mono font-semibold tabular-nums text-[var(--dm-accent)]">{s.durationMinutes} min</span>
                   </div>
                 ))}
               </div>

@@ -27,6 +27,8 @@ import {
   type GoalTimeframe,
   type HabitItem,
 } from '../../types/daymate';
+import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
+import { SatinBow, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input, Modal, Select, Textarea } from '../ui/Primitives';
 
 interface GoalsHabitsViewProps {
@@ -41,49 +43,49 @@ function getHabitBadgeStyle(title: string, category: string): {
   const text = `${title} ${category}`.toLowerCase();
   if (text.includes('water') || text.includes('hydrat')) {
     return {
-      icon: <Droplets className="w-5 h-5 text-sky-500" />,
-      bgClass: 'bg-sky-50 dark:bg-sky-500/15',
+      icon: <Droplets className="w-5 h-5 text-[var(--dm-sky)]" />,
+      bgClass: 'bg-[var(--dm-sky-soft)]',
     };
   }
   if (text.includes('sleep') || text.includes('bed') || text.includes('night') || text.includes('rest')) {
     return {
-      icon: <Moon className="w-5 h-5 text-[#7462EE]" />,
-      bgClass: 'bg-violet-50 dark:bg-violet-500/15',
+      icon: <Moon className="w-5 h-5 text-[var(--dm-accent)]" />,
+      bgClass: 'bg-[var(--dm-accent-soft)]',
     };
   }
   if (text.includes('walk') || text.includes('run') || text.includes('move') || text.includes('exercise') || text.includes('fitness')) {
     return {
-      icon: <Footprints className="w-5 h-5 text-emerald-500" />,
-      bgClass: 'bg-emerald-50 dark:bg-emerald-500/15',
+      icon: <Footprints className="w-5 h-5 text-[var(--dm-sage)]" />,
+      bgClass: 'bg-[var(--dm-sage-soft)]',
     };
   }
   if (text.includes('eat') || text.includes('meal') || text.includes('fruit') || text.includes('nutrition')) {
     return {
-      icon: <Apple className="w-5 h-5 text-amber-500" />,
-      bgClass: 'bg-amber-50 dark:bg-amber-500/15',
+      icon: <Apple className="w-5 h-5 text-[var(--dm-butter)]" />,
+      bgClass: 'bg-[var(--dm-butter-soft)]',
     };
   }
   if (text.includes('mindful') || text.includes('meditat') || text.includes('breath') || text.includes('journal')) {
     return {
-      icon: <Flower2 className="w-5 h-5 text-pink-500" />,
-      bgClass: 'bg-pink-50 dark:bg-pink-500/15',
+      icon: <Flower2 className="w-5 h-5 text-[var(--dm-blush)]" />,
+      bgClass: 'bg-[var(--dm-blush-soft)]',
     };
   }
   if (text.includes('sun') || text.includes('morning') || text.includes('wake')) {
     return {
-      icon: <Sun className="w-5 h-5 text-amber-500" />,
-      bgClass: 'bg-amber-50 dark:bg-amber-500/15',
+      icon: <Sun className="w-5 h-5 text-[var(--dm-butter)]" />,
+      bgClass: 'bg-[var(--dm-butter-soft)]',
     };
   }
   if (text.includes('read') || text.includes('study') || text.includes('learn')) {
     return {
-      icon: <BookOpen className="w-5 h-5 text-indigo-500" />,
-      bgClass: 'bg-indigo-50 dark:bg-indigo-500/15',
+      icon: <BookOpen className="w-5 h-5 text-[var(--dm-accent)]" />,
+      bgClass: 'bg-[var(--dm-accent-soft)]',
     };
   }
   return {
-    icon: <Sparkles className="w-5 h-5 text-[#7462EE]" />,
-    bgClass: 'bg-violet-50 dark:bg-violet-500/15',
+    icon: <Sparkles className="w-5 h-5 text-[var(--dm-accent)]" />,
+    bgClass: 'bg-[var(--dm-accent-soft)]',
   };
 }
 
@@ -102,7 +104,6 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
   const [goalCategoryFilter, setGoalCategoryFilter] = useState<string>('all');
   const [goalTimeframeFilter, setGoalTimeframeFilter] = useState<string>('all');
 
-  // Goal modal state
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<GoalItem | null>(null);
   const [gTitle, setGTitle] = useState('');
@@ -115,7 +116,6 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
   const [gDeadline, setGDeadline] = useState('');
   const [gReminder, setGReminder] = useState(false);
 
-  // Habit modal state
   const [habitModalOpen, setHabitModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<HabitItem | null>(null);
   const [hTitle, setHTitle] = useState('');
@@ -227,10 +227,9 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
     });
   }, [goals, goalCategoryFilter, goalTimeframeFilter]);
 
-  // Compute Monday–Sunday week strip around today + offset
   const weekDays = useMemo(() => {
     const anchor = parseDateKey(addDaysToKey(todayKey, weekAnchorOffset * 7));
-    const dayOfWeek = anchor.getDay(); // 0=Sun..6=Sat
+    const dayOfWeek = anchor.getDay();
     const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const mondayDate = new Date(anchor);
     mondayDate.setDate(anchor.getDate() + mondayOffset);
@@ -252,6 +251,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
   const last30Days = useMemo(() => Array.from({ length: 30 }, (_, i) => addDaysToKey(todayKey, i - 29)), [todayKey]);
 
   const completedSelectedCount = habits.filter((h) => (h.completedDates || []).includes(selectedDateKey)).length;
+  const habitBloomPercent = habits.length > 0 ? Math.round((completedSelectedCount / habits.length) * 100) : 0;
   const topStreak = habits.reduce((max, h) => Math.max(max, h.streak || 0), 0);
   const topBestStreak = habits.reduce((max, h) => Math.max(max, h.bestStreak || 0), 0);
 
@@ -259,22 +259,25 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold">
-            {activeTab === 'habits' ? 'Habits' : 'Goals & Milestones'}
+          <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
+            {activeTab === 'habits' ? 'Habit Garden' : 'Milestones & Wishes'}
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
+            {activeTab === 'habits' ? 'Daily Habits' : 'Goals & Milestones'}
           </h1>
           <p className="text-sm text-[var(--dm-text-muted)]">
             {activeTab === 'habits'
-              ? 'Check off your daily rituals cleanly—missed days never erase your best progress.'
+              ? 'Check off your gentle rituals—each checkmark helps your flower bloom.'
               : 'Set meaningful targets across daily, weekly, and long-term milestones.'}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+          <div className="inline-flex items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
             <button
               type="button"
               onClick={() => setActiveTab('habits')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                 activeTab === 'habits' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
               }`}
             >
@@ -283,7 +286,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('goals')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                 activeTab === 'goals' ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs' : 'text-[var(--dm-text-muted)]'
               }`}
             >
@@ -306,14 +309,14 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
 
       {activeTab === 'habits' && (
         <div className="space-y-5">
-          {/* Interactive 7-Day Horizontal Date Strip (matching Screen 2) */}
-          <Card className="p-3 sm:p-4">
+          {/* Interactive 7-Day Horizontal Date Strip */}
+          <Card className="p-3 sm:p-4 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setWeekAnchorOffset((o) => o - 1)}
                 aria-label="Previous week"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-2xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -342,7 +345,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                         {day.dayNum}
                       </span>
                       {isToday && (
-                        <span className="w-1 h-1 rounded-full bg-[var(--dm-accent)]" aria-hidden="true" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--dm-blush)]" aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -353,7 +356,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                 type="button"
                 onClick={() => setWeekAnchorOffset((o) => o + 1)}
                 aria-label="Next week"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-2xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer shrink-0"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -365,23 +368,22 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
               {selectedDateKey === todayKey ? "Today's habits" : `Habits for ${selectedDateKey}`}
             </h2>
             <span className="text-xs font-mono tabular-nums text-[var(--dm-text-muted)]">
-              {completedSelectedCount}/{habits.length} completed
+              {completedSelectedCount}/{habits.length} bloomed
             </span>
           </div>
 
           {habits.length === 0 ? (
             <Card className="py-12 text-center space-y-3">
-              <Flame className="w-8 h-8 mx-auto text-[var(--dm-text-soft)]" />
+              <BloomingFlowerProgress percent={25} size={96} className="mx-auto" />
               <p className="font-display text-lg font-semibold">No habits tracked yet</p>
               <p className="text-sm text-[var(--dm-text-muted)]">
-                Add habits like &ldquo;Move your body&rdquo;, &ldquo;Drink water&rdquo;, or &ldquo;Sleep before 11 PM&rdquo;.
+                Add gentle rituals like &ldquo;Move your body&rdquo;, &ldquo;Drink water&rdquo;, or &ldquo;Sleep before 11 PM&rdquo;.
               </p>
               <Button onClick={openCreateHabit}>Add First Habit</Button>
             </Card>
           ) : (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Habit Checklist Rows (left/main column) */}
                 <div className="lg:col-span-8 space-y-3">
                   {habits.map((h) => {
                     const completedSet = new Set(h.completedDates || []);
@@ -391,7 +393,9 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                     return (
                       <div
                         key={h.id}
-                        className="dm-card dm-card-lift rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
+                        className={`dm-card dm-card-lift rounded-3xl px-4 py-3.5 flex items-center justify-between gap-3 ${
+                          doneOnSelected ? 'dm-sage-tint' : ''
+                        }`}
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span
@@ -404,7 +408,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                               {h.title}
                             </h3>
                             <p className="text-xs text-[var(--dm-text-muted)] truncate">
-                              {h.category} · {h.frequency === 'daily' ? 'Daily habit' : `${h.targetDaysPerWeek} days/week`}
+                              {h.category} · {h.frequency === 'daily' ? 'Daily ritual' : `${h.targetDaysPerWeek} days/week`}
                             </p>
                           </div>
                         </div>
@@ -424,7 +428,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                             onClick={() => openEditHabit(h)}
                             title="Edit habit"
                             aria-label={`Edit ${h.title}`}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--dm-text-soft)] hover:text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer"
+                            className="h-8 w-8 rounded-xl flex items-center justify-center text-[var(--dm-text-soft)] hover:text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)] cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -436,7 +440,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                             }}
                             title="Delete habit"
                             aria-label={`Delete ${h.title}`}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-red-400 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                            className="h-8 w-8 rounded-xl flex items-center justify-center text-red-400 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -450,8 +454,8 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                             aria-label={`Toggle ${h.title} for ${selectedDateKey}`}
                             className={`w-10 h-10 rounded-full border-2 flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
                               doneOnSelected
-                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                                : 'border-[var(--dm-border-strong)] hover:border-emerald-500'
+                                ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white shadow-xs'
+                                : 'border-[var(--dm-border-strong)] hover:border-[var(--dm-sage)]'
                             }`}
                           >
                             {doneOnSelected && <Check className="w-5 h-5 stroke-[2.5]" />}
@@ -462,25 +466,28 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                   })}
                 </div>
 
-                {/* Current Streak Summary Card (right column on desktop, bottom on mobile — matching Screen 2) */}
+                {/* Flower Bloom & Streak Summary Card */}
                 <div className="lg:col-span-4 space-y-4">
-                  <Card className="space-y-4">
-                    <div className="flex items-start justify-between gap-3">
+                  <Card className="space-y-4 dm-lavender-tint relative overflow-visible">
+                    <WashiTape tone="blush" className="absolute -top-2 right-8 rotate-2" />
+                    <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-medium text-[var(--dm-text-muted)]">Current streak</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Flame className="w-5 h-5 text-amber-500 fill-amber-400" />
+                        <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
+                          Daily Bloom
+                        </p>
+                        <div className="flex items-center gap-2 mt-2">
+                          <Flame className="w-5 h-5 text-[var(--dm-butter)] fill-[var(--dm-butter)]" />
                           <span className="font-display text-2xl font-bold tabular-nums text-[var(--dm-text)]">
                             {topStreak} days
                           </span>
                         </div>
                         <p className="text-xs text-[var(--dm-text-muted)] mt-1">
-                          Keep it going! Best record: {topBestStreak}d
+                          Best streak: {topBestStreak}d
                         </p>
                       </div>
+                      <BloomingFlowerProgress percent={habitBloomPercent} size={96} />
                     </div>
 
-                    {/* Vibrant rounded green bars across the 7-day window */}
                     <div className="pt-2">
                       <div className="grid grid-cols-7 gap-2 items-end h-24">
                         {weekDays.map((day) => {
@@ -495,10 +502,10 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                               title={`${day.key}: ${doneCount}/${habits.length} completed`}
                               className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer group"
                             >
-                              <div className="w-3 sm:w-3.5 bg-[var(--dm-bg-subtle)] rounded-full h-16 flex items-end overflow-hidden">
+                              <div className="w-3 sm:w-3.5 bg-[var(--dm-surface)] rounded-full h-16 flex items-end overflow-hidden border border-[var(--dm-border)]">
                                 <div
                                   className={`w-full rounded-full transition-all duration-300 ${
-                                    isSelected ? 'bg-emerald-500' : 'bg-emerald-400/85 group-hover:bg-emerald-500'
+                                    isSelected ? 'bg-[var(--dm-sage)]' : 'bg-[var(--dm-sage)]/75 group-hover:bg-[var(--dm-sage)]'
                                   }`}
                                   style={{ height: `${Math.max(ratio > 0 ? 18 : 6, ratio)}%` }}
                                 />
@@ -548,10 +555,10 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                                   type="button"
                                   onClick={() => toggleHabitDate(h, dayKey)}
                                   title={`${dayKey} — click to toggle`}
-                                  className={`h-7 min-w-[28px] px-1 rounded-lg text-[11px] font-mono tabular-nums border cursor-pointer transition-colors ${
+                                  className={`h-7 min-w-[28px] px-1 rounded-xl text-[11px] font-mono tabular-nums border cursor-pointer transition-colors ${
                                     checked
-                                      ? 'bg-emerald-500 text-white border-emerald-500'
-                                      : 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)] border-[var(--dm-border)] hover:border-emerald-500'
+                                      ? 'bg-[var(--dm-sage)] text-white border-[var(--dm-sage)]'
+                                      : 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)] border-[var(--dm-border)] hover:border-[var(--dm-sage)]'
                                   }`}
                                 >
                                   {dayKey.slice(-2)}
@@ -622,12 +629,15 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
               {filteredGoals.map((g) => {
                 const pct = Math.min(100, Math.round((g.currentValue / g.targetValue) * 100));
                 return (
-                  <Card key={g.id} className="space-y-4">
+                  <Card key={g.id} className="space-y-4 dm-card-lift relative">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <p className="text-xs text-[var(--dm-accent)] font-medium">
-                          {g.category} · {g.timeframe.replace('_', ' ')}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <SatinBow className="w-6 h-4" tone={g.completed ? 'blush' : 'lavender'} />
+                          <p className="text-xs text-[var(--dm-accent)] font-medium">
+                            {g.category} · {g.timeframe.replace('_', ' ')}
+                          </p>
+                        </div>
                         <h3 className="font-display font-semibold text-base">{g.title}</h3>
                         {g.description && <p className="text-xs text-[var(--dm-text-muted)]">{g.description}</p>}
                       </div>
@@ -657,7 +667,7 @@ export const GoalsHabitsView: React.FC<GoalsHabitsViewProps> = ({
                       <div className="h-2.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
-                            g.completed ? 'bg-emerald-500' : 'bg-[var(--dm-accent)]'
+                            g.completed ? 'bg-[var(--dm-sage)]' : 'bg-[var(--dm-accent)]'
                           }`}
                           style={{ width: `${pct}%` }}
                         />

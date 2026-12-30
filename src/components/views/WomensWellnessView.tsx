@@ -18,6 +18,7 @@ import {
 import { useDayMate } from '../../context/DayMateContext';
 import { addDaysToKey, cn, downloadTextFile, formatDateReadable, getTodayKey } from '../../lib/utils';
 import type { MenstrualCycle } from '../../types/daymate';
+import { PressedLavenderSprig, SatinBow, SparkleCluster, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input, Modal, Select, Textarea } from '../ui/Primitives';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -130,7 +131,6 @@ export const WomensWellnessView: React.FC = () => {
 
   const observedStats = useMemo(() => {
     if (sortedCycles.length === 0) return { avgCycle: null as number | null, avgPeriod: null as number | null };
-    // Compute observed cycle intervals between consecutive logged start dates when >=2 logs exist
     const intervals: number[] = [];
     for (let i = 0; i < sortedCycles.length - 1; i += 1) {
       const gap = diffDaysInclusive(sortedCycles[i + 1].startDate, sortedCycles[i].startDate);
@@ -301,7 +301,6 @@ export const WomensWellnessView: React.FC = () => {
 
   const handleTogglePreviewConsent = async (checked: boolean) => {
     await saveProfile({ cycleAllowNotificationDetails: checked });
-    // Keep existing cycle reminder text aligned with consent preference
     const existing = cycleReminders[0];
     if (existing && nextEstimate) {
       await upsertReminder(
@@ -373,17 +372,24 @@ export const WomensWellnessView: React.FC = () => {
   if (!profile?.womensWellnessEnabled) {
     return (
       <div className="max-w-2xl mx-auto py-8">
-        <Card className="space-y-5 p-6 sm:p-8">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--dm-blush-soft)] text-[var(--dm-blush)] flex items-center justify-center">
-            <HeartHandshake className="w-6 h-6" />
+        <Card className="relative overflow-visible dm-blush-tint space-y-5 p-6 sm:p-8">
+          <WashiTape tone="blush" className="absolute -top-2 left-10 -rotate-2" />
+          <SparkleCluster className="hidden sm:block absolute right-6 top-6 w-10 h-10 opacity-75" />
+
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--dm-surface)] text-[var(--dm-blush)] flex items-center justify-center shadow-xs">
+              <HeartHandshake className="w-6 h-6" />
+            </div>
+            <SatinBow className="w-8 h-5" tone="blush" />
           </div>
           <div className="space-y-2">
+            <p className="font-hand text-2xl font-bold text-[var(--dm-blush)] leading-none">Private Sanctuary</p>
             <h1 className="font-display text-2xl font-bold">Optional Women&apos;s Wellness &amp; Cycle Tracker</h1>
             <p className="text-sm text-[var(--dm-text-muted)] leading-relaxed">
               This module is completely optional and never turned on automatically. If you choose to activate it, you can record period dates, customize your average cycle and period durations, browse a monthly estimate calendar, and manage private discreet reminders.
             </p>
           </div>
-          <div className="p-4 rounded-2xl bg-[var(--dm-bg-subtle)] space-y-2 text-xs text-[var(--dm-text-muted)]">
+          <div className="p-4 rounded-2xl bg-[var(--dm-surface)]/85 border border-[var(--dm-border)] space-y-2 text-xs text-[var(--dm-text-muted)]">
             <p className="font-semibold text-[var(--dm-text)] flex items-center gap-2">
               <Shield className="w-4 h-4 text-[var(--dm-accent)]" />
               Privacy &amp; Medical Clarity
@@ -393,7 +399,7 @@ export const WomensWellnessView: React.FC = () => {
             <p>• Never shared on public profiles; exportable or deletable at any time.</p>
             <p>• Upcoming dates are simple calendar estimates only — not medical diagnoses, fertility guidance, or treatment recommendations.</p>
           </div>
-          <Button onClick={() => saveProfile({ womensWellnessEnabled: true })}>
+          <Button variant="blush" onClick={() => saveProfile({ womensWellnessEnabled: true })}>
             Enable Women&apos;s Wellness Tracking
           </Button>
         </Card>
@@ -405,11 +411,15 @@ export const WomensWellnessView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Women&apos;s Wellness</h1>
-          <p className="text-sm text-[var(--dm-text-muted)]">
-            Private menstrual cycle log, monthly calendar view, and optional reminders.
-          </p>
+        <div className="flex items-center gap-3">
+          <div>
+            <p className="font-hand text-2xl text-[var(--dm-blush)] leading-none">Gentle Self-Care Log</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Women&apos;s Wellness</h1>
+            <p className="text-sm text-[var(--dm-text-muted)]">
+              Private menstrual cycle log, soft monthly calendar view, and optional discreet reminders.
+            </p>
+          </div>
+          <SatinBow className="hidden sm:block w-8 h-5" tone="blush" />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -441,8 +451,8 @@ export const WomensWellnessView: React.FC = () => {
       </div>
 
       {/* Clear Estimate & Non-Medical Disclaimer Banner */}
-      <div className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] flex items-start gap-2.5 text-xs text-[var(--dm-text-muted)]">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--dm-accent)]" />
+      <div className="p-3.5 rounded-2xl dm-blush-tint flex items-start gap-2.5 text-xs text-[var(--dm-text-muted)]">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--dm-blush)]" />
         <p>
           <strong className="text-[var(--dm-text)]">Calendar estimates only:</strong> Upcoming cycle windows are calculated from your configured averages for personal planning. They are not medical diagnoses, contraception/fertility advice, or treatment recommendations.
         </p>
@@ -450,16 +460,14 @@ export const WomensWellnessView: React.FC = () => {
 
       {/* Top Metrics + Cycle Averages Configuration + Private Reminder Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Estimated Upcoming Dates Summary */}
-        <Card className="space-y-3">
-          <div className="flex items-center justify-between">
+        <Card className="relative overflow-hidden dm-blush-tint space-y-3">
+          <PressedLavenderSprig className="hidden sm:block absolute -right-4 -bottom-5 w-20 h-24 opacity-40" />
+          <div className="flex items-center justify-between relative z-10">
             <p className="text-xs font-medium text-[var(--dm-text-muted)]">Estimated Upcoming Dates</p>
-            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--dm-blush-soft)] text-[var(--dm-blush)] font-medium">
-              Estimate only
-            </span>
+            <span className="text-[11px] font-medium text-[var(--dm-blush)]">Estimate only</span>
           </div>
           {nextEstimate ? (
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 relative z-10">
               <div>
                 <p className="font-mono text-2xl font-bold tabular-nums">
                   {formatDateReadable(nextEstimate.startDate, dateFormat)}
@@ -480,7 +488,7 @@ export const WomensWellnessView: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="space-y-2 py-2">
+            <div className="space-y-2 py-2 relative z-10">
               <p className="font-display text-lg font-semibold text-[var(--dm-text-muted)]">
                 Log your first period start date
               </p>
@@ -491,7 +499,6 @@ export const WomensWellnessView: React.FC = () => {
           )}
         </Card>
 
-        {/* Average Cycle & Period Duration Controls */}
         <Card className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-[var(--dm-text-muted)]">Average Cycle &amp; Period Settings</p>
@@ -538,14 +545,13 @@ export const WomensWellnessView: React.FC = () => {
                 Save Averages
               </Button>
               {settingsSavedMsg && (
-                <span className="text-xs text-emerald-600 dark:text-emerald-400">{settingsSavedMsg}</span>
+                <span className="text-xs text-[var(--dm-sage)] font-medium">{settingsSavedMsg}</span>
               )}
             </div>
           </form>
         </Card>
 
-        {/* Private Cycle Reminders & Preview Privacy */}
-        <Card className="space-y-3">
+        <Card className="dm-lavender-tint space-y-3">
           <p className="text-xs font-medium text-[var(--dm-text-muted)] flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-[var(--dm-accent)]" />
             Optional Private Reminders
@@ -602,13 +608,14 @@ export const WomensWellnessView: React.FC = () => {
           </Button>
 
           {reminderSaved && (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400">{reminderSaved}</p>
+            <p className="text-xs text-[var(--dm-sage)] font-medium">{reminderSaved}</p>
           )}
         </Card>
       </div>
 
       {/* Monthly Calendar */}
-      <Card className="space-y-4">
+      <Card className="relative overflow-visible dm-dot-paper space-y-4">
+        <WashiTape tone="blush" className="absolute -top-2 left-10 -rotate-1" />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <CalendarIcon className="w-5 h-5 text-[var(--dm-blush)]" />
@@ -664,15 +671,15 @@ export const WomensWellnessView: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedDay(cell.dateKey)}
                 className={cn(
-                  'h-11 sm:h-12 rounded-xl text-xs font-mono tabular-nums flex flex-col items-center justify-center border cursor-pointer transition-colors relative',
+                  'h-11 sm:h-12 rounded-2xl text-xs font-mono tabular-nums flex flex-col items-center justify-center border cursor-pointer transition-colors relative',
                   !cell.inMonth && 'opacity-45',
                   isLogged
                     ? 'bg-[var(--dm-blush)] text-white border-[var(--dm-blush)] font-semibold'
                     : isEstimated
                     ? 'bg-[var(--dm-blush-soft)] text-[var(--dm-blush)] border-dashed border-[var(--dm-blush)] font-medium'
                     : isToday
-                    ? 'border-[var(--dm-accent)] text-[var(--dm-accent)] font-bold bg-[var(--dm-accent-soft)]/30'
-                    : 'border-[var(--dm-border)] text-[var(--dm-text)] bg-[var(--dm-bg-subtle)]/40 hover:bg-[var(--dm-bg-subtle)]',
+                    ? 'border-[var(--dm-accent)] text-[var(--dm-accent)] font-bold bg-[var(--dm-accent-soft)]/50'
+                    : 'border-[var(--dm-border)] text-[var(--dm-text)] bg-[var(--dm-surface)]/80 hover:bg-[var(--dm-bg-subtle)]',
                   isSelected && 'ring-2 ring-[var(--dm-accent)] ring-offset-1 ring-offset-[var(--dm-surface)]'
                 )}
               >
@@ -685,7 +692,7 @@ export const WomensWellnessView: React.FC = () => {
         </div>
 
         {/* Selected Day Contextual Details */}
-        <div className="p-3.5 rounded-xl bg-[var(--dm-bg-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[var(--dm-surface)]/90 border border-[var(--dm-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5 text-xs">
             <p className="font-mono font-semibold text-sm">
               {formatDateReadable(selectedDay, dateFormat)}

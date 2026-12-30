@@ -39,6 +39,13 @@ import {
 import type { AppRoute, MoodType, PhotoProof, RoutineActivity } from '../../types/daymate';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { QuickProofModal } from '../modals/QuickProofModal';
+import { CompanionMascot } from '../stationery/CompanionMascot';
+import {
+  PastelButterfly,
+  PressedLavenderSprig,
+  SparkleCluster,
+  WashiTape,
+} from '../stationery/StationeryDecor';
 import { Button, Card, CircularProgress, Input, Modal, Select } from '../ui/Primitives';
 
 const DashboardProofPreview: React.FC<{ proof: PhotoProof }> = ({ proof }) => {
@@ -85,7 +92,7 @@ interface DashboardViewProps {
   onOpenNewReminder: () => void;
 }
 
-const BREATH_CYCLE_SECONDS = 14; // 4s inhale + 4s hold + 6s exhale
+const BREATH_CYCLE_SECONDS = 14;
 function getBreathCue(remainingSeconds: number): { label: string; hint: string } {
   const elapsed = (120 - remainingSeconds) % BREATH_CYCLE_SECONDS;
   if (elapsed < 4) return { label: 'Inhale gently', hint: 'Breathe in slowly through your nose' };
@@ -134,7 +141,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [rescheduleEnd, setRescheduleEnd] = useState('');
   const [detailTarget, setDetailTarget] = useState<RoutineActivity | null>(null);
 
-  // Interactive 2-Minute Guided Breathing State ("Mindful Moment")
   const [breathingOpen, setBreathingOpen] = useState(false);
   const [breathingActive, setBreathingActive] = useState(false);
   const [breathingSecondsLeft, setBreathingSecondsLeft] = useState(120);
@@ -274,7 +280,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const habitsCompletedToday = habits.filter((h) => (h.completedDates || []).includes(todayKey)).length;
   const habitPct = habits.length > 0 ? Math.round((habitsCompletedToday / habits.length) * 100) : stats.pct;
 
-  // Holistic Daily Rhythm Score (0–100) across active pillars
   const dailyScore = useMemo(() => {
     const factors: number[] = [];
     if (stats.total > 0) factors.push(stats.pct);
@@ -288,10 +293,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const scoreQuality =
     dailyScore >= 80
-      ? { label: 'Excellent', dot: 'bg-[#7CE555]' }
+      ? { label: 'In full bloom', dot: 'bg-[#A7E8C3]' }
       : dailyScore >= 50
-      ? { label: 'On track', dot: 'bg-amber-300' }
-      : { label: 'Gentle start', dot: 'bg-white/70' };
+      ? { label: 'Growing steadily', dot: 'bg-amber-200' }
+      : { label: 'Gentle start', dot: 'bg-white/75' };
 
   const activeRemindersCount = reminders.filter((r) => r.enabled && r.status !== 'completed').length;
   const unreadNotifs = notifications.filter((n) => !n.read);
@@ -300,6 +305,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const greeting = getGreeting(now);
   const formattedDay = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const dailyMessage = DAILY_ENCOURAGEMENTS[now.getDate() % DAILY_ENCOURAGEMENTS.length];
+
+  const welcomeMood = now.getHours() >= 20 ? 'sleepy' : breathingActive ? 'calm' : 'joy';
 
   const handleSaveReschedule = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -336,110 +343,101 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* A. Editorial Greeting Row (matching clean calm top of Screen 1) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] shadow-xs shrink-0 dm-float-slow">
-            <img
-              src={profile?.photoUrl || '/src/assets/images/daymate_overview_avatar_1798534659580.jpg'}
-              alt={displayName}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
+      {/* A. Dreamy Journal Welcome Strip */}
+      <Card className="dm-cream-tint dark:bg-[var(--dm-surface)] relative overflow-visible">
+        <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-2" />
+        <PastelButterfly className="hidden sm:block absolute -top-4 right-16 w-9 h-8" />
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <CompanionMascot
+              compact
+              mood={welcomeMood}
+              customNote={dailyMessage}
             />
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-[var(--dm-text-muted)] truncate">
-              {greeting}, {displayName} · {formattedDay}
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--dm-text)] mt-0.5">
-              Here&apos;s your day overview
-            </h1>
-            <p className="text-xs text-[var(--dm-text-muted)] mt-1 line-clamp-1">{dailyMessage}</p>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          <ThemeSwitcher theme={theme} onChange={setTheme} compact />
-          <div ref={notifRef} className="relative">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setNotifOpen((o) => !o)}
-              aria-label="Toggle notification center"
-              className="rounded-full h-9 px-3"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="tabular-nums">{unreadNotifs.length}</span>
-            </Button>
-            {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 max-w-[90vw] dm-card rounded-2xl p-4 z-40 shadow-xl space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-display font-semibold text-sm">Notifications</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNotifOpen(false);
-                      onNavigate('reminders');
-                    }}
-                    className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer"
-                  >
-                    Open Reminders
-                  </button>
-                </div>
-                {notifications.length === 0 ? (
-                  <p className="text-xs text-[var(--dm-text-muted)] py-2">No recent alerts yet.</p>
-                ) : (
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {notifications.slice(0, 6).map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => markNotificationRead(n.id)}
-                        className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer ${
-                          n.read
-                            ? 'border-[var(--dm-border)] opacity-75'
-                            : 'border-[var(--dm-accent)]/40 bg-[var(--dm-accent-soft)]/30'
-                        }`}
-                      >
-                        <p className="font-medium text-[var(--dm-text)]">{n.title}</p>
-                        <p className="text-[var(--dm-text-muted)] mt-0.5">{n.body}</p>
-                      </button>
-                    ))}
+          <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-[var(--dm-border)]">
+            <div className="text-left md:text-right">
+              <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
+                {greeting}, {displayName}
+              </p>
+              <p className="text-xs text-[var(--dm-text-muted)] mt-1">{formattedDay}</p>
+            </div>
+            <ThemeSwitcher theme={theme} onChange={setTheme} compact />
+            <div ref={notifRef} className="relative">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setNotifOpen((o) => !o)}
+                aria-label="Toggle notification center"
+                className="rounded-2xl h-9 px-3"
+              >
+                <Bell className="w-4 h-4" />
+                <span className="tabular-nums">{unreadNotifs.length}</span>
+              </Button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] dm-card rounded-3xl p-4 z-40 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-display font-semibold text-sm">Notifications</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifOpen(false);
+                        onNavigate('reminders');
+                      }}
+                      className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer"
+                    >
+                      Open Reminders
+                    </button>
                   </div>
-                )}
-              </div>
-            )}
+                  {notifications.length === 0 ? (
+                    <p className="text-xs text-[var(--dm-text-muted)] py-2">No recent alerts yet.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                      {notifications.slice(0, 6).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => markNotificationRead(n.id)}
+                          className={`w-full text-left p-2.5 rounded-2xl border text-xs cursor-pointer ${
+                            n.read
+                              ? 'border-[var(--dm-border)] opacity-75'
+                              : 'border-[var(--dm-accent)]/40 bg-[var(--dm-accent-soft)]/30'
+                          }`}
+                        >
+                          <p className="font-medium text-[var(--dm-text)]">{n.title}</p>
+                          <p className="text-[var(--dm-text-muted)] mt-0.5">{n.body}</p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </Card>
 
-      {/* B. Signature Periwinkle Daily Score Hero + Next Activity & Quick Actions */}
+      {/* B. Lavender Daily Rhythm Score + Next Activity & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-5 rounded-3xl dm-hero-gradient text-white p-6 relative overflow-hidden flex items-center justify-between gap-4">
-          {/* Soft decorative botanical arcs */}
-          <svg
-            viewBox="0 0 180 140"
-            fill="none"
-            aria-hidden="true"
-            className="absolute -right-4 -bottom-4 w-44 h-36 opacity-15 pointer-events-none"
-          >
-            <path d="M160 12C120 26 96 62 94 110C132 100 158 64 160 12Z" fill="white" />
-            <circle cx="48" cy="24" r="22" fill="white" fillOpacity="0.4" />
-          </svg>
+          <PressedLavenderSprig className="absolute -right-2 -bottom-4 w-28 h-32 opacity-20" />
+          <SparkleCluster className="absolute left-3 bottom-2 w-10 h-10 opacity-35" />
 
           <div className="relative z-10 space-y-2 min-w-0">
-            <p className="text-xs font-medium text-white/85">Daily Rhythm Score</p>
+            <p className="font-hand text-xl text-white/90 leading-none">Daily Rhythm Score</p>
             <div className="flex items-baseline gap-1.5">
               <span className="font-display text-4xl sm:text-5xl font-bold tabular-nums tracking-tight">
                 {dailyScore}
               </span>
-              <span className="text-sm font-medium text-white/75">/ 100</span>
+              <span className="text-sm font-medium text-white/80">/ 100</span>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-white/95">
               <span className={`w-2 h-2 rounded-full ${scoreQuality.dot}`} aria-hidden="true" />
               <span>{scoreQuality.label}</span>
             </div>
-            <p className="text-xs text-white/80 tabular-nums pt-0.5">
+            <p className="text-xs text-white/85 tabular-nums pt-0.5">
               {stats.completed}/{stats.total} routine blocks · {stats.pending} pending
             </p>
           </div>
@@ -452,9 +450,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               variant="hero"
               centerNode={
                 <motion.div
-                  animate={{ scale: [1, 1.12, 1] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center"
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-11 h-11 rounded-full bg-white/18 flex items-center justify-center"
                 >
                   <Heart className="w-6 h-6 text-white fill-white" />
                 </motion.div>
@@ -463,12 +461,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        <Card className="lg:col-span-7 flex flex-col justify-between gap-4">
+        <Card className="lg:col-span-7 flex flex-col justify-between gap-4 relative">
           {nextActivity ? (
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-[var(--dm-accent)]">
+                  <p className="text-xs font-semibold text-[var(--dm-accent)]">
                     Next Activity · {countdownText}
                   </p>
                   <h2 className="font-display text-xl font-bold mt-0.5 truncate">{nextActivity.title}</h2>
@@ -520,14 +518,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-[var(--dm-accent)]">Next Activity</p>
+                <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">Today&apos;s Note</p>
                 <h2 className="font-display text-xl font-bold mt-0.5">
-                  {todaysSchedule.length === 0 ? 'Your schedule is open' : 'All caught up for today'}
+                  {todaysSchedule.length === 0 ? 'Your journal page is fresh' : 'All caught up for today'}
                 </h2>
                 <p className="text-xs text-[var(--dm-text-muted)] mt-1">
                   {todaysSchedule.length === 0
                     ? 'Add your first routine block or apply a starter template.'
-                    : 'Take a mindful breath, hydrate, or enjoy quiet rest.'}
+                    : 'Take a mindful breath, sip water, or enjoy cozy evening rest.'}
                 </p>
               </div>
               <Button size="sm" variant="secondary" onClick={() => onNavigate('routine')}>
@@ -556,7 +554,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </Button>
             <Button
               size="sm"
-              variant="outline"
+              variant="blush"
               onClick={() => {
                 setReplaceProofTarget(null);
                 setProofTarget(null);
@@ -570,7 +568,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </Card>
       </div>
 
-      {/* C. "Today at a glance" 4-up Mini Metric Grid + "Mindful Moment" Pale-Lavender Banner */}
+      {/* C. Today at a glance + Mindful Moment */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between px-0.5">
@@ -585,14 +583,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Tile 1: Routine Blocks */}
             <button
               type="button"
               onClick={() => onNavigate('routine')}
-              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-[var(--dm-accent)]/50 cursor-pointer"
+              className="dm-card dm-card-lift rounded-3xl p-4 text-left space-y-3 hover:border-[var(--dm-accent)]/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-500/20 text-[#7462EE] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center shrink-0">
                   <Sparkles className="w-4 h-4" />
                 </span>
                 <span className="text-xs font-medium text-[var(--dm-text-muted)] truncate">Routine Blocks</span>
@@ -607,20 +604,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="h-1.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#7462EE] transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--dm-accent)] transition-all duration-300"
                   style={{ width: `${stats.pct}%` }}
                 />
               </div>
             </button>
 
-            {/* Tile 2: Active & Focus Minutes */}
             <button
               type="button"
               onClick={() => onNavigate('focus')}
-              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-rose-400/50 cursor-pointer"
+              className="dm-card dm-card-lift rounded-3xl p-4 text-left space-y-3 hover:border-[var(--dm-blush)]/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[var(--dm-blush-soft)] text-[var(--dm-blush)] flex items-center justify-center shrink-0">
                   <Timer className="w-4 h-4" />
                 </span>
                 <span className="text-xs font-medium text-[var(--dm-text-muted)] truncate">Active Minutes</span>
@@ -633,21 +629,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="h-1.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-rose-500 transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--dm-blush)] transition-all duration-300"
                   style={{ width: `${activeMinutesPct}%` }}
                 />
               </div>
             </button>
 
-            {/* Tile 3: Hydration (with quick +glass tap) */}
-            <div className="dm-card dm-card-lift rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div className="dm-card dm-card-lift rounded-3xl p-4 space-y-3 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => onNavigate('wellness')}
                   className="flex items-center gap-2.5 min-w-0 cursor-pointer text-left"
                 >
-                  <span className="w-8 h-8 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-500 flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-full bg-[var(--dm-sky-soft)] text-[var(--dm-sky)] flex items-center justify-center shrink-0">
                     <Droplets className="w-4 h-4" />
                   </span>
                   <span className="text-xs font-medium text-[var(--dm-text-muted)] truncate">Water</span>
@@ -655,7 +650,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => saveWellnessLog(todayKey, { waterMl: waterMl + glassSizeMl })}
-                  className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
+                  className="text-[11px] font-semibold text-[var(--dm-sky)] hover:underline cursor-pointer shrink-0"
                 >
                   +{glassSizeMl}ml
                 </button>
@@ -670,20 +665,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="h-1.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-sky-500 transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--dm-sky)] transition-all duration-300"
                   style={{ width: `${waterPct}%` }}
                 />
               </div>
             </div>
 
-            {/* Tile 4: Sleep Logged */}
             <button
               type="button"
               onClick={() => onNavigate('wellness')}
-              className="dm-card dm-card-lift rounded-2xl p-4 text-left space-y-3 hover:border-amber-400/50 cursor-pointer"
+              className="dm-card dm-card-lift rounded-3xl p-4 text-left space-y-3 hover:border-[var(--dm-butter)]/50 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[var(--dm-butter-soft)] text-[var(--dm-butter)] flex items-center justify-center shrink-0">
                   <Moon className="w-4 h-4" />
                 </span>
                 <span className="text-xs font-medium text-[var(--dm-text-muted)] truncate">Sleep Rest</span>
@@ -696,7 +690,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="h-1.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--dm-butter)] transition-all duration-300"
                   style={{ width: `${sleepPct}%` }}
                 />
               </div>
@@ -704,16 +698,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Mindful Moment Lavender Card (interactive 2-minute guided breathing break) */}
-        <div className="lg:col-span-5 rounded-3xl dm-lavender-tint p-5 sm:p-6 flex flex-col justify-between gap-4">
+        {/* Mindful Moment Lavender Card */}
+        <div className="lg:col-span-5 rounded-3xl dm-lavender-tint p-5 sm:p-6 flex flex-col justify-between gap-4 relative">
+          <WashiTape tone="blush" className="absolute -top-2 right-8 rotate-2" />
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-medium text-[var(--dm-accent)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--dm-accent)]">
                 <Wind className="w-4 h-4 shrink-0" />
                 <span>Mindful Moment</span>
               </div>
               <h2 className="font-display text-lg font-bold text-[var(--dm-text)]">
-                {breathingOpen ? breathCue.label : 'Take a 2-minute breathing break'}
+                {breathingOpen ? breathCue.label : 'Take a 2-minute tea & breath break'}
               </h2>
               <p className="text-xs text-[var(--dm-text-muted)]">
                 {breathingCompletedToday && !breathingOpen
@@ -724,20 +719,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </p>
             </div>
             <motion.div
-              animate={breathingActive ? { scale: [1, 1.09, 1] } : { y: [0, -4, 0] }}
+              animate={breathingActive ? { scale: [1, 1.07, 1] } : { y: [0, -4, 0] }}
               transition={{ duration: breathingActive ? 4.2 : 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-28 h-24 sm:w-32 sm:h-28 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]"
+              className="w-28 h-28 rounded-2xl overflow-hidden border border-[var(--dm-border-strong)] shrink-0 bg-[var(--dm-cream)]"
             >
               <img
-                src="/src/assets/images/mindful_moment_lavender_1798534659663.jpg"
-                alt="Mindful breathing illustration"
+                src="/src/assets/images/companion_tea_calm_1798620774060.jpg"
+                alt="Calm tea mindfulness companion"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </motion.div>
           </div>
 
           {breathingOpen ? (
-            <div className="rounded-2xl bg-[var(--dm-surface)]/90 border border-[var(--dm-border)] p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[var(--dm-surface)]/95 border border-[var(--dm-border)] p-3.5 flex items-center justify-between gap-3">
               <div>
                 <p className="font-mono text-2xl font-bold tabular-nums text-[var(--dm-accent)]">
                   {breathMins}:{breathSecs}
@@ -745,10 +741,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <p className="text-[11px] text-[var(--dm-text-muted)]">Guided 4-4-6 pace</p>
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setBreathingActive((a) => !a)}
-                >
+                <Button size="sm" onClick={() => setBreathingActive((a) => !a)}>
                   {breathingActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   {breathingActive ? 'Pause' : breathingSecondsLeft === 0 ? 'Done' : 'Resume'}
                 </Button>
@@ -784,7 +777,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   setBreathingOpen(true);
                   setBreathingActive(true);
                 }}
-                className="rounded-2xl px-6"
+                className="px-6"
               >
                 {breathingCompletedToday ? 'Breathe Again' : 'Start'}
               </Button>
@@ -836,7 +829,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={act.id}
-                    className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface-elevated)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface-elevated)]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
@@ -933,8 +926,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         aria-label={`Toggle completion for ${act.title}`}
                         className={`w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                           isDone
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : 'border-[var(--dm-border-strong)] hover:border-emerald-500'
+                            ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
+                            : 'border-[var(--dm-border-strong)] hover:border-[var(--dm-sage)]'
                         }`}
                       >
                         {isDone && <Check className="w-4 h-4" />}
@@ -990,7 +983,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <span
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                             g.completed
-                              ? 'bg-emerald-500 border-emerald-500 text-white'
+                              ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
                               : 'border-[var(--dm-border-strong)]'
                           }`}
                         >
@@ -1038,11 +1031,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </Card>
       </div>
 
-      {/* E. Compact Secondary Shortcuts (Reminders, Exercise, Achievements) */}
+      {/* E. Compact Secondary Shortcuts */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="flex items-center justify-between gap-3">
+        <Card className="flex items-center justify-between gap-3 dm-sage-tint">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-full bg-[var(--dm-surface)] text-[var(--dm-sage)] flex items-center justify-center shrink-0">
               <Activity className="w-5 h-5" />
             </span>
             <div className="min-w-0">
@@ -1055,9 +1048,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </Button>
         </Card>
 
-        <Card className="flex items-center justify-between gap-3">
+        <Card className="flex items-center justify-between gap-3 dm-cream-tint">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-full bg-[var(--dm-surface)] text-[var(--dm-butter)] flex items-center justify-center shrink-0">
               <Bell className="w-5 h-5" />
             </span>
             <div className="min-w-0">
@@ -1070,13 +1063,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </Button>
         </Card>
 
-        <Card className="flex items-center justify-between gap-3">
+        <Card className="flex items-center justify-between gap-3 dm-blush-tint">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-full bg-pink-100 dark:bg-pink-500/20 text-pink-500 flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-full bg-[var(--dm-surface)] text-[var(--dm-blush)] flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs text-[var(--dm-text-muted)]">Photo Memories</p>
+              <p className="text-xs text-[var(--dm-text-muted)]">Scrapbook Memories</p>
               <p className="font-display text-lg font-bold tabular-nums">{proofs.length}</p>
             </div>
           </div>
@@ -1087,11 +1080,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Daily Reflection & Mood Journal */}
-      <Card className="space-y-4">
+      <Card className="space-y-4 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] relative overflow-visible">
+        <WashiTape tone="lavender" className="absolute -top-2 right-10 -rotate-1" />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-semibold">Daily Reflection &amp; Mood Check-in</h2>
-            <p className="text-xs text-[var(--dm-text-muted)]">Capture how today feels in a sentence or two.</p>
+            <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">Diary Note</p>
+            <h2 className="font-display text-lg font-semibold mt-1">Daily Reflection &amp; Mood Check-in</h2>
           </div>
           {reflectionSavedMsg && <span className="text-xs text-emerald-600 dark:text-emerald-400">Saved for today</span>}
         </div>
@@ -1135,14 +1129,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {reflections.filter((r) => r.date !== todayKey).length > 0 && (
           <div className="pt-3 border-t border-[var(--dm-border)]">
-            <p className="text-xs font-medium text-[var(--dm-text-muted)] mb-2">Recent Reflections</p>
+            <p className="font-hand text-lg font-bold text-[var(--dm-text-muted)] mb-2">Recent Diary Notes</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {reflections
                 .filter((r) => r.date !== todayKey)
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .slice(0, 3)
                 .map((r) => (
-                  <div key={r.id} className="p-3 rounded-xl bg-[var(--dm-bg-subtle)] text-xs space-y-1">
+                  <div key={r.id} className="p-3 rounded-2xl bg-[var(--dm-bg-subtle)] text-xs space-y-1">
                     <div className="flex items-center justify-between text-[var(--dm-text-muted)]">
                       <span className="font-mono tabular-nums">{formatDateReadable(r.date, profile?.dateFormat)}</span>
                       <span className="capitalize font-medium text-[var(--dm-accent)]">{r.mood}</span>
@@ -1186,7 +1180,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               )}
             </div>
             {previewProof.caption && (
-              <p className="text-sm text-[var(--dm-text)]">{previewProof.caption}</p>
+              <p className="font-hand text-xl text-[var(--dm-text)]">{previewProof.caption}</p>
             )}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               <Button
@@ -1253,7 +1247,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             )}
             {detailTarget.description && <p>{detailTarget.description}</p>}
             {detailTarget.notes && (
-              <div className="p-3 rounded-xl bg-[var(--dm-bg-subtle)] text-xs text-[var(--dm-text-muted)]">
+              <div className="p-3 rounded-2xl bg-[var(--dm-bg-subtle)] text-xs text-[var(--dm-text-muted)]">
                 {detailTarget.notes}
               </div>
             )}

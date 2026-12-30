@@ -8,6 +8,7 @@ import {
   getTodayKey,
   isActivityScheduledOnDate,
 } from '../../lib/utils';
+import { PastelButterfly, SparkleCluster, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, CircularProgress } from '../ui/Primitives';
 
 export const AnalyticsView: React.FC = () => {
@@ -121,11 +122,15 @@ export const AnalyticsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Progress & Analytics</h1>
-          <p className="text-sm text-[var(--dm-text-muted)]">
-            Computed directly from your recorded routine completions, habits, goals, focus, and wellness logs.
-          </p>
+        <div className="flex items-center gap-3">
+          <div>
+            <p className="font-hand text-2xl text-[var(--dm-accent)] leading-none">Gentle Reflection</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Progress &amp; Analytics</h1>
+            <p className="text-sm text-[var(--dm-text-muted)]">
+              Computed directly from your recorded routine completions, habits, goals, focus, and wellness logs.
+            </p>
+          </div>
+          <PastelButterfly className="hidden sm:block w-10 h-9 opacity-85" />
         </div>
         <Button variant="outline" onClick={handleExportCsv}>
           <Download className="w-4 h-4" />
@@ -135,7 +140,7 @@ export const AnalyticsView: React.FC = () => {
 
       {/* Completion Rates */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="flex items-center gap-5">
+        <Card className="dm-lavender-tint flex items-center gap-5">
           <CircularProgress percent={dailyStats.pct} size={96} strokeWidth={9} />
           <div>
             <p className="text-xs text-[var(--dm-text-muted)]">Daily Completion</p>
@@ -145,7 +150,7 @@ export const AnalyticsView: React.FC = () => {
             <p className="text-xs text-[var(--dm-text-soft)]">Today&apos;s activities</p>
           </div>
         </Card>
-        <Card className="flex items-center gap-5">
+        <Card className="dm-sage-tint flex items-center gap-5">
           <CircularProgress percent={weeklyStats.pct} size={96} strokeWidth={9} />
           <div>
             <p className="text-xs text-[var(--dm-text-muted)]">7-Day Completion</p>
@@ -155,7 +160,7 @@ export const AnalyticsView: React.FC = () => {
             <p className="text-xs text-[var(--dm-text-soft)]">Past 7 days</p>
           </div>
         </Card>
-        <Card className="flex items-center gap-5">
+        <Card className="dm-blush-tint flex items-center gap-5">
           <CircularProgress percent={monthlyStats.pct} size={96} strokeWidth={9} />
           <div>
             <p className="text-xs text-[var(--dm-text-muted)]">30-Day Completion</p>
@@ -169,7 +174,9 @@ export const AnalyticsView: React.FC = () => {
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="space-y-4">
+        <Card className="relative overflow-visible dm-dot-paper space-y-4">
+          <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
+          <SparkleCluster className="hidden sm:block absolute right-4 top-3 w-9 h-9 opacity-60" />
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold">7-Day Routine Consistency Trend</h2>
             <span className="text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">% completed</span>
@@ -181,7 +188,7 @@ export const AnalyticsView: React.FC = () => {
             <polyline
               fill="none"
               stroke="var(--dm-accent)"
-              strokeWidth="3"
+              strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={linePoints}
@@ -191,7 +198,7 @@ export const AnalyticsView: React.FC = () => {
               const y = 110 - (d.pct / 100) * 90;
               return (
                 <g key={d.date}>
-                  <circle cx={x} cy={y} r="4.5" fill="var(--dm-surface)" stroke="var(--dm-accent)" strokeWidth="2.5" />
+                  <circle cx={x} cy={y} r="4.5" fill="var(--dm-surface)" stroke="var(--dm-blush)" strokeWidth="2.5" />
                   <text x={x} y="128" textAnchor="middle" fontSize="10" fill="var(--dm-text-muted)" className="font-mono">
                     {d.date.slice(5)}
                   </text>
@@ -201,11 +208,12 @@ export const AnalyticsView: React.FC = () => {
           </svg>
         </Card>
 
-        <Card className="space-y-4">
+        <Card className="relative overflow-visible dm-cream-tint space-y-4">
+          <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Weekly Focus & Exercise Minutes</h2>
+            <h2 className="font-display text-lg font-semibold">Weekly Focus &amp; Exercise Minutes</h2>
             <span className="text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">
-              Focus {totalFocusMin}m · Exercise {totalExerciseMin}m
+              Focus {totalFocusMin}m · Move {totalExerciseMin}m
             </span>
           </div>
           <div className="grid grid-cols-7 gap-2 items-end h-44 pt-4">
@@ -217,13 +225,13 @@ export const AnalyticsView: React.FC = () => {
                 <div key={d.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
                   <div className="w-full flex items-end justify-center gap-1 h-32">
                     <div
-                      className="w-3 bg-[var(--dm-accent)] rounded-t-md transition-all"
-                      style={{ height: `${Math.max(4, focusH)}%` }}
+                      className="w-3 bg-[var(--dm-accent)] rounded-t-lg transition-all"
+                      style={{ height: `${Math.max(5, focusH)}%` }}
                       title={`Focus: ${d.focusMin}m`}
                     />
                     <div
-                      className="w-3 bg-[var(--dm-sky)] rounded-t-md transition-all"
-                      style={{ height: `${Math.max(4, exH)}%` }}
+                      className="w-3 bg-[var(--dm-sage)] rounded-t-lg transition-all"
+                      style={{ height: `${Math.max(5, exH)}%` }}
                       title={`Exercise: ${d.exerciseMin}m`}
                     />
                   </div>
@@ -237,7 +245,7 @@ export const AnalyticsView: React.FC = () => {
               <span className="w-2.5 h-2.5 rounded-xs bg-[var(--dm-accent)]" /> Focus
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-[var(--dm-sky)]" /> Exercise
+              <span className="w-2.5 h-2.5 rounded-xs bg-[var(--dm-sage)]" /> Exercise
             </span>
           </div>
         </Card>
@@ -245,23 +253,23 @@ export const AnalyticsView: React.FC = () => {
 
       {/* Summary Counts */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
+        <Card className="dm-lavender-tint">
           <p className="text-xs text-[var(--dm-text-muted)]">Logged Completions</p>
           <p className="font-mono text-2xl font-bold tabular-nums mt-1">{statusBreakdown.completed}</p>
         </Card>
-        <Card>
+        <Card className="dm-cream-tint">
           <p className="text-xs text-[var(--dm-text-muted)]">Rescheduled / Skipped</p>
           <p className="font-mono text-2xl font-bold tabular-nums mt-1">
             {statusBreakdown.rescheduled + statusBreakdown.skipped}
           </p>
         </Card>
-        <Card>
+        <Card className="dm-sage-tint">
           <p className="text-xs text-[var(--dm-text-muted)]">Goals Achieved</p>
           <p className="font-mono text-2xl font-bold tabular-nums mt-1">
             {completedGoalsCount} / {goals.length}
           </p>
         </Card>
-        <Card>
+        <Card className="dm-blush-tint">
           <p className="text-xs text-[var(--dm-text-muted)]">Active Habits</p>
           <p className="font-mono text-2xl font-bold tabular-nums mt-1">{habits.length}</p>
         </Card>
@@ -286,7 +294,7 @@ export const AnalyticsView: React.FC = () => {
                       {item.completed}/{item.scheduled} ({item.pct}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[var(--dm-bg-subtle)] overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -322,7 +330,7 @@ export const AnalyticsView: React.FC = () => {
                 {last7DaysSeries.map((row) => (
                   <tr key={row.date}>
                     <td className="py-2.5 pr-3 text-[var(--dm-text)]">{row.date}</td>
-                    <td className="py-2.5 px-3 text-right text-[var(--dm-accent)]">{row.pct}%</td>
+                    <td className="py-2.5 px-3 text-right text-[var(--dm-accent)] font-semibold">{row.pct}%</td>
                     <td className="py-2.5 px-3 text-right">{row.waterMl} ml</td>
                     <td className="py-2.5 px-3 text-right">{row.sleepHours ? `${row.sleepHours}h` : '—'}</td>
                     <td className="py-2.5 px-3 text-right">{row.exerciseMin}m</td>

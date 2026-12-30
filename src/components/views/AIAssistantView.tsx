@@ -3,6 +3,8 @@ import { Check, Plus, Send, Sparkles } from 'lucide-react';
 import { useDayMate } from '../../context/DayMateContext';
 import { getTodayKey } from '../../lib/utils';
 import type { GoalCategory, GoalTimeframe, PriorityLevel, TaskPriorityLevel } from '../../types/daymate';
+import { CompanionMascot } from '../stationery/CompanionMascot';
+import { SparkleCluster, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input } from '../ui/Primitives';
 
 interface ProposedActivity {
@@ -203,13 +205,25 @@ export const AIAssistantView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="font-display text-2xl font-bold">AI Personal Companion</h1>
-        <p className="text-sm text-[var(--dm-text-muted)]">
-          Get personalized schedule suggestions and gentle routine adjustments. Nothing is added without your explicit confirmation.
-          {isDemoMode && !user ? ' (Preview planner active — create a free account for live Gemini AI.)' : ''}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="font-hand text-2xl text-[var(--dm-accent)] leading-none">Gentle Planner Helper</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">AI Personal Companion</h1>
+          <p className="text-sm text-[var(--dm-text-muted)]">
+            Ask for cozy schedule suggestions and soft routine adjustments. Nothing is added without your confirmation.
+            {isDemoMode && !user ? ' (Preview planner active — create a free account for live Gemini AI.)' : ''}
+          </p>
+        </div>
       </div>
+
+      <Card className="dm-lavender-tint p-4 sm:p-5 flex items-center justify-between gap-4">
+        <CompanionMascot
+          compact
+          mood="calm"
+          customNote="Tell me your schedule or what changed today, and I will sketch calm adjustments."
+        />
+        <SparkleCluster className="hidden sm:block w-10 h-10 shrink-0 opacity-75" />
+      </Card>
 
       {/* Quick Prompt Starters */}
       <div className="flex flex-wrap gap-2">
@@ -219,7 +233,7 @@ export const AIAssistantView: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => sendMessage(p)}
-            className="px-3 py-1.5 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] hover:bg-[var(--dm-bg-subtle)] text-xs text-[var(--dm-text)] cursor-pointer transition-colors"
+            className="px-3.5 py-2 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] hover:bg-[var(--dm-accent-soft)]/50 text-xs text-[var(--dm-text)] cursor-pointer transition-colors"
           >
             {p}
           </button>
@@ -227,17 +241,18 @@ export const AIAssistantView: React.FC = () => {
       </div>
 
       {/* Chat Transcript */}
-      <Card className="space-y-4 min-h-[380px] max-h-[58vh] overflow-y-auto">
+      <Card className="relative overflow-visible dm-cream-tint space-y-4 min-h-[380px] max-h-[58vh] overflow-y-auto">
+        <WashiTape tone="blush" className="sticky top-0 left-8 -rotate-1 z-10 mx-auto" />
         {messages.map((msg) => (
           <div
             key={msg.id}
             className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+              className={`max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-relaxed shadow-xs ${
                 msg.role === 'user'
                   ? 'bg-[var(--dm-accent)] text-white'
-                  : 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text)]'
+                  : 'bg-[var(--dm-surface)] border border-[var(--dm-border)] text-[var(--dm-text)]'
               }`}
             >
               <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -253,7 +268,7 @@ export const AIAssistantView: React.FC = () => {
                   const key = `${msg.id}_act_${idx}`;
                   const added = confirmedItems.has(key);
                   return (
-                    <div key={key} className="p-3 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
+                    <div key={key} className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{act.title}</p>
                         <p className="text-xs text-[var(--dm-text-muted)] font-mono tabular-nums">
@@ -262,7 +277,7 @@ export const AIAssistantView: React.FC = () => {
                       </div>
                       <Button
                         size="sm"
-                        variant={added ? 'secondary' : 'primary'}
+                        variant={added ? 'sage' : 'primary'}
                         disabled={added}
                         onClick={async () => {
                           const p = (act.priority?.toLowerCase() || 'medium') as PriorityLevel;
@@ -301,14 +316,14 @@ export const AIAssistantView: React.FC = () => {
                   const key = `${msg.id}_tsk_${idx}`;
                   const added = confirmedItems.has(key);
                   return (
-                    <div key={key} className="p-3 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
+                    <div key={key} className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
                       <div>
                         <p className="font-medium text-sm">{t.title}</p>
                         <p className="text-xs text-[var(--dm-text-muted)]">{t.category}</p>
                       </div>
                       <Button
                         size="sm"
-                        variant={added ? 'secondary' : 'outline'}
+                        variant={added ? 'sage' : 'outline'}
                         disabled={added}
                         onClick={async () => {
                           const p = (t.priority?.toLowerCase() || 'medium') as TaskPriorityLevel;
@@ -340,7 +355,7 @@ export const AIAssistantView: React.FC = () => {
                   const key = `${msg.id}_gol_${idx}`;
                   const added = confirmedItems.has(key);
                   return (
-                    <div key={key} className="p-3 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
+                    <div key={key} className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3">
                       <div>
                         <p className="font-medium text-sm">{g.title}</p>
                         <p className="text-xs text-[var(--dm-text-muted)]">
@@ -349,7 +364,7 @@ export const AIAssistantView: React.FC = () => {
                       </div>
                       <Button
                         size="sm"
-                        variant={added ? 'secondary' : 'outline'}
+                        variant={added ? 'sage' : 'outline'}
                         disabled={added}
                         onClick={async () => {
                           await upsertGoal({

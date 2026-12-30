@@ -29,6 +29,7 @@ import {
 import { playReminderTone } from '../../lib/sound';
 import { cn, formatTime12, getTodayKey, minutesToTime, timeToMinutes } from '../../lib/utils';
 import type { ReminderDeliveryStatus, ReminderRepeat, ReminderSound, SmartReminder } from '../../types/daymate';
+import { PressedLavenderSprig, SparkleCluster, WashiTape } from '../stationery/StationeryDecor';
 import { Button, Card, Input, Modal, Select, Textarea } from '../ui/Primitives';
 
 interface RemindersViewProps {
@@ -86,17 +87,17 @@ function getCompleteLabel(sourceType?: SmartReminder['sourceType']): string {
   return 'Done';
 }
 
-function getDeliveryBadge(status?: ReminderDeliveryStatus): { label: string; className: string } | null {
+function getDeliveryStatusText(status?: ReminderDeliveryStatus): { label: string; className: string } | null {
   if (!status || status === 'pending') return null;
   switch (status) {
     case 'sent':
-      return { label: 'Delivered', className: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' };
+      return { label: 'Delivered', className: 'text-[var(--dm-sage)]' };
     case 'missed':
-      return { label: 'Missed', className: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' };
+      return { label: 'Missed', className: 'text-amber-600 dark:text-amber-300' };
     case 'failed':
-      return { label: 'Failed', className: 'bg-red-500/15 text-red-600 dark:text-red-400' };
+      return { label: 'Failed', className: 'text-red-600 dark:text-red-400' };
     case 'quiet_deferred':
-      return { label: 'Quiet Deferred', className: 'bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]' };
+      return { label: 'Quiet Deferred', className: 'text-[var(--dm-text-muted)]' };
     default:
       return null;
   }
@@ -379,9 +380,10 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Smart Reminders &amp; Notification Center</h1>
+          <p className="font-hand text-2xl text-[var(--dm-accent)] leading-none">Gentle Nudges</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">Smart Reminders &amp; Notification Center</h1>
           <p className="text-sm text-[var(--dm-text-muted)]">
-            Activity-linked reminders, recurring schedules, quiet hours, timezone/DST tracking, and an in-app fallback center.
+            Activity-linked chimes, recurring schedules, quiet hours, timezone tracking, and an in-app fallback list.
           </p>
         </div>
         <Button onClick={openCreate}>
@@ -392,7 +394,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
 
       {/* In-App Reminder Center Fallback & Missed Schedules */}
       {missedReminders.length > 0 && (
-        <Card className="space-y-3 border-amber-500/40 bg-amber-500/5">
+        <Card className="space-y-3 dm-cream-tint border-amber-500/40">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -418,28 +420,21 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               return (
                 <div
                   key={rem.id}
-                  className="p-3.5 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface)] flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold tabular-nums text-[var(--dm-accent)]">
+                    <p className="font-display font-semibold text-sm flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold tabular-nums text-[var(--dm-accent)]">
                         {formatTime12(rem.time)}
                       </span>
-                      <span className="font-display font-semibold text-sm">{safeTitle}</span>
-                      <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]">
-                        {getSourceLabel(rem.sourceType)}
-                      </span>
-                      <span
-                        className={cn(
-                          'text-[11px] font-medium px-2 py-0.5 rounded-md',
-                          isFailed
-                            ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                        )}
-                      >
+                      <span>{safeTitle}</span>
+                    </p>
+                    <p className="text-xs text-[var(--dm-text-muted)]">
+                      {getSourceLabel(rem.sourceType)} ·{' '}
+                      <span className={isFailed ? 'text-red-600 dark:text-red-400 font-medium' : 'text-amber-700 dark:text-amber-300 font-medium'}>
                         {isFailed ? 'Delivery Failed' : 'Missed Schedule'}
                       </span>
-                    </div>
+                    </p>
                     {safeMessage && <p className="text-xs text-[var(--dm-text-muted)]">{safeMessage}</p>}
                     {rem.lastFailureReason && (
                       <p className="text-xs text-red-600 dark:text-red-400">Reason: {rem.lastFailureReason}</p>
@@ -470,8 +465,10 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
       )}
 
       {/* Browser Permission, Timezone & Delivery Transparency Card */}
-      <Card className="space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <Card className="relative overflow-visible dm-lavender-tint space-y-3.5">
+        <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
+        <SparkleCluster className="hidden sm:block absolute right-4 top-3 w-10 h-10 opacity-70" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="space-y-1">
             <p className="font-display font-semibold text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>
@@ -480,7 +477,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                   className={cn(
                     'capitalize',
                     permStatus === 'granted'
-                      ? 'text-emerald-600 dark:text-emerald-400'
+                      ? 'text-[var(--dm-sage)]'
                       : permStatus === 'denied'
                       ? 'text-red-600 dark:text-red-400'
                       : 'text-[var(--dm-accent)]'
@@ -493,7 +490,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                 · Service Worker: {swActive ? 'Ready' : 'Inactive'}
               </span>
               {activePushDevices > 0 && (
-                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-mono text-[var(--dm-sage)]">
                   · {activePushDevices} FCM device{activePushDevices === 1 ? '' : 's'}
                 </span>
               )}
@@ -541,9 +538,9 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
         {testNotice && (
           <div
             className={cn(
-              'p-3 rounded-xl text-xs border',
+              'p-3 rounded-2xl text-xs border relative z-10',
               testNotice.ok
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                ? 'border-[var(--dm-sage)]/40 bg-[var(--dm-sage-soft)] text-[var(--dm-sage)]'
                 : 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300'
             )}
           >
@@ -551,7 +548,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
           </div>
         )}
 
-        <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--dm-bg-subtle)] text-xs text-[var(--dm-text-muted)] leading-relaxed">
+        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[var(--dm-surface)]/85 border border-[var(--dm-border)] text-xs text-[var(--dm-text-muted)] leading-relaxed relative z-10">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--dm-accent)]" />
           <div className="space-y-1">
             <p className="font-medium text-[var(--dm-text)]">Browser, Service Worker &amp; OS Limitations</p>
@@ -582,7 +579,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
 
       {/* Reminder Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
           {(
             [
               { id: 'all', label: 'All' },
@@ -596,7 +593,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                 statusFilter === tab.id
                   ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
                   : 'text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
@@ -613,20 +610,20 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
 
       {/* Reminders List */}
       {sortedReminders.length === 0 ? (
-        <Card className="py-12 text-center space-y-3">
-          <Bell className="w-8 h-8 mx-auto text-[var(--dm-text-soft)]" />
-          <p className="font-display text-lg font-semibold">
-            {reminders.length === 0 ? 'No reminders scheduled yet' : 'No reminders in this view'}
+        <Card className="relative overflow-hidden dm-cream-tint py-12 text-center space-y-3">
+          <PressedLavenderSprig className="w-20 h-24 mx-auto opacity-85" />
+          <p className="font-hand text-2xl font-bold text-[var(--dm-text)]">
+            {reminders.length === 0 ? 'Quiet bells — add your first reminder' : 'No reminders in this view'}
           </p>
           <p className="text-sm text-[var(--dm-text-muted)]">
-            Create a custom reminder or link one directly to a Routine Activity or To-Do Task.
+            Create a gentle reminder or link one directly to a Routine Activity or To-Do Task.
           </p>
           <Button onClick={openCreate}>Create Reminder</Button>
         </Card>
       ) : (
         <div className="space-y-3">
           {sortedReminders.map((rem) => {
-            const deliveryBadge = getDeliveryBadge(rem.lastDeliveryStatus);
+            const delivery = getDeliveryStatusText(rem.lastDeliveryStatus);
             const isMissed = missedIds.has(rem.id);
             const maskCycle = rem.sourceType === 'cycle' && !profile?.cycleAllowNotificationDetails;
             const safeTitle = maskCycle ? 'DayMate Personal Check-in' : rem.title;
@@ -637,11 +634,11 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               <Card
                 key={rem.id}
                 className={cn(
-                  'p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4',
+                  'p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 dm-card-lift',
                   isMissed && 'border-amber-500/40'
                 )}
               >
-                <div className="space-y-1.5 min-w-0">
+                <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-base font-bold tabular-nums text-[var(--dm-accent)]">
                       {formatTime12(rem.time)}
@@ -649,18 +646,17 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                     <h3 className={`font-display font-semibold text-base ${!rem.enabled ? 'opacity-50' : ''}`}>
                       {safeTitle}
                     </h3>
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--dm-bg-subtle)] text-[var(--dm-text-muted)]">
-                      {getSourceLabel(rem.sourceType)}
-                    </span>
-                    {deliveryBadge && (
-                      <span className={cn('text-[11px] font-medium px-2 py-0.5 rounded-md', deliveryBadge.className)}>
-                        {deliveryBadge.label}
-                      </span>
-                    )}
                   </div>
                   {safeMessage && <p className="text-xs text-[var(--dm-text-muted)]">{safeMessage}</p>}
                   <p className="text-xs text-[var(--dm-text-soft)]">
-                    Repeat: {formatRepeatSummary(rem)} · Tone: {rem.sound} · Status: {rem.status}
+                    {getSourceLabel(rem.sourceType)}
+                    {delivery && (
+                      <>
+                        {' · '}
+                        <span className={cn('font-medium', delivery.className)}>{delivery.label}</span>
+                      </>
+                    )}
+                    {' · '}Repeat: {formatRepeatSummary(rem)} · Tone: {rem.sound} · Status: {rem.status}
                     {rem.timezone ? ` · ${rem.timezone}` : ''}
                     {rem.status === 'snoozed' && rem.snoozedUntil
                       ? ` · Next: ${getZonedClock(new Date(rem.snoozedUntil), rem.timezone || activeTimeZone).hhmm}`
@@ -766,7 +762,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               type="button"
               onClick={() => setHistoryFilter(f.id)}
               className={cn(
-                'px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition-colors',
+                'px-2.5 py-1 rounded-xl text-xs font-medium cursor-pointer border transition-colors',
                 historyFilter === f.id
                   ? 'border-[var(--dm-accent)] bg-[var(--dm-accent-soft)] text-[var(--dm-accent)]'
                   : 'border-[var(--dm-border)] text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
@@ -898,7 +894,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
                       type="button"
                       onClick={() => toggleWeekday(d.value)}
                       className={cn(
-                        'px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border transition-colors',
+                        'px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer border transition-colors',
                         selected
                           ? 'border-[var(--dm-accent)] bg-[var(--dm-accent)] text-white'
                           : 'border-[var(--dm-border)] text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'

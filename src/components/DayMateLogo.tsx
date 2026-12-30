@@ -24,21 +24,22 @@ export const DayMateLogo: React.FC<DayMateLogoProps> = ({
       >
         <defs>
           <linearGradient id="daymateEmblem" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#8B7FF7" />
-            <stop offset="55%" stopColor="#7462EE" />
-            <stop offset="100%" stopColor="#5D4BD3" />
+            <stop offset="0%" stopColor="#B8A3FC" />
+            <stop offset="55%" stopColor="#8B74EB" />
+            <stop offset="100%" stopColor="#755CE0" />
           </linearGradient>
-          <linearGradient id="daymateLeaf" x1="36" y1="10" x2="50" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#A7F3D0" />
-            <stop offset="100%" stopColor="#7CE555" />
+          <linearGradient id="daymateLeaf" x1="36" y1="10" x2="52" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#B7EBD0" />
+            <stop offset="100%" stopColor="#6EB594" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#daymateEmblem)" />
-        <circle cx="32" cy="33" r="17" stroke="white" strokeOpacity="0.94" strokeWidth="3.2" />
+        <rect x="2" y="2" width="60" height="60" rx="20" fill="url(#daymateEmblem)" />
+        <rect x="5" y="5" width="54" height="54" rx="17" stroke="white" strokeOpacity="0.28" strokeWidth="1.2" />
+        <circle cx="32" cy="34" r="16.5" stroke="white" strokeOpacity="0.95" strokeWidth="3" />
         <path
-          d="M32 22V33L39.5 37.5"
+          d="M32 23V34L39 38"
           stroke="white"
-          strokeWidth="3.2"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -46,7 +47,8 @@ export const DayMateLogo: React.FC<DayMateLogoProps> = ({
           d="M39 12C44 12 49 16 50 21C45 22 40 18 39 12Z"
           fill="url(#daymateLeaf)"
         />
-        <circle cx="32" cy="33" r="2.3" fill="white" />
+        <circle cx="48" cy="14" r="4" fill="#F8BBD6" />
+        <circle cx="32" cy="34" r="2.2" fill="white" />
       </svg>
       {showText && (
         <span className="font-display text-lg font-bold tracking-tight text-[var(--dm-text)] whitespace-nowrap">
@@ -62,7 +64,7 @@ export const BotanicalCornerAccent: React.FC<{ className?: string }> = ({ classN
     viewBox="0 0 180 140"
     fill="none"
     aria-hidden="true"
-    className={`pointer-events-none select-none opacity-45 dark:opacity-15 ${className}`}
+    className={`pointer-events-none select-none opacity-65 dark:opacity-25 ${className}`}
   >
     <path
       d="M165 12C130 22 108 54 104 92C136 86 162 56 165 12Z"
@@ -72,7 +74,7 @@ export const BotanicalCornerAccent: React.FC<{ className?: string }> = ({ classN
     <path
       d="M126 52C95 54 72 78 66 112C98 110 122 86 126 52Z"
       fill="currentColor"
-      className="text-sky-100 dark:text-sky-800"
+      className="text-emerald-100 dark:text-emerald-800/70"
     />
     <circle cx="144" cy="96" r="14" className="fill-pink-100 dark:fill-fuchsia-900/50" />
   </svg>

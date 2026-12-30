@@ -17,7 +17,6 @@ import {
   Calendar as CalendarIcon,
   Camera,
   Check,
-  CheckCircle2,
   Clock,
   Compass,
   Droplets,
@@ -34,8 +33,6 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  Target,
-  Timer,
   User as UserIcon,
   Wind,
 } from 'lucide-react';
@@ -44,9 +41,19 @@ import { isValidEmail, validatePassword } from '../../lib/validation';
 import { ROUTINE_TEMPLATES } from '../../lib/templates';
 import { formatTime12 } from '../../lib/utils';
 import { useDayMate } from '../../context/DayMateContext';
-import { DayMateLogo, BotanicalCornerAccent } from '../DayMateLogo';
+import { DayMateLogo } from '../DayMateLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { PWAInstallButton } from '../PWAInstallButton';
+import { CompanionMascot, type CompanionMood } from '../stationery/CompanionMascot';
+import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
+import {
+  DreamyCloudMoon,
+  PastelButterfly,
+  PressedLavenderSprig,
+  SatinBow,
+  StickyNote,
+  WashiTape,
+} from '../stationery/StationeryDecor';
 import { Button, Card, CircularProgress, Input } from '../ui/Primitives';
 
 type AuthScreen = 'welcome' | 'login' | 'signup' | 'forgot' | 'reset';
@@ -73,10 +80,12 @@ export const AuthFlow: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [providerHelp, setProviderHelp] = useState(false);
+
+  const [heroMood, setHeroMood] = useState<CompanionMood>('joy');
   const [previewHabits, setPreviewHabits] = useState([
-    { id: 'h1', title: 'Move your body', subtitle: '30+ active minutes', streak: 12, done: true, kind: 'move' as const },
-    { id: 'h2', title: 'Drink water', subtitle: '8 glasses today', streak: 5, done: true, kind: 'water' as const },
-    { id: 'h3', title: 'Mindful breathing', subtitle: '5 calm minutes', streak: 3, done: false, kind: 'mindful' as const },
+    { id: 'h1', title: 'Morning botanical walk', subtitle: '25 active minutes', done: true, kind: 'move' as const },
+    { id: 'h2', title: 'Herbal tea & water carafe', subtitle: '8 glasses today', done: true, kind: 'water' as const },
+    { id: 'h3', title: 'Evening lavender wind-down', subtitle: '5 calm minutes', done: false, kind: 'mindful' as const },
   ]);
   const [previewBreathing, setPreviewBreathing] = useState(false);
 
@@ -186,10 +195,10 @@ export const AuthFlow: React.FC = () => {
     }
   };
 
-  // Email verification gate for newly created email/password accounts
+  // Email verification gate
   if (user && !user.emailVerified) {
     return (
-      <div className="min-h-screen bg-[var(--dm-bg)] dm-ambient-light dark:dm-ambient-dark flex flex-col">
+      <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col">
         <header className="flex items-center justify-between gap-6 px-6 py-4 max-w-6xl w-full mx-auto">
           <DayMateLogo />
           <div className="flex items-center gap-3">
@@ -200,90 +209,94 @@ export const AuthFlow: React.FC = () => {
         <main className="flex-1 flex flex-col items-center justify-center p-6">
           <div className="max-w-md w-full space-y-3">
             <div className="flex justify-start">
-              <Button variant="outline" size="sm" onClick={logout} className="rounded-xl">
+              <Button variant="outline" size="sm" onClick={logout}>
                 <ArrowLeft className="w-4 h-4" />
                 Back
               </Button>
             </div>
-            <Card className="w-full space-y-5 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center mx-auto">
-              <Mail className="w-6 h-6" />
-            </div>
-            <div className="space-y-2">
-              <h1 className="font-display text-2xl font-bold">Verify your email to continue</h1>
-              <p className="text-sm text-[var(--dm-text-muted)]">
-                We sent a verification link to <strong className="text-[var(--dm-text)]">{user.email}</strong>.
-                Confirming your email keeps your routines, photos, and private wellness logs protected.
-              </p>
-            </div>
-            {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
-            {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-            <div className="space-y-2.5 pt-1">
-              <Button
-                className="w-full"
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    await auth.currentUser?.reload();
-                    if (auth.currentUser?.emailVerified) {
-                      window.location.reload();
-                    } else {
-                      setNotice('Not verified yet—please click the link in your email and try again.');
+            <Card className="w-full space-y-5 text-center relative">
+              <WashiTape tone="blush" className="absolute -top-2 left-1/2 -translate-x-1/2" />
+              <div className="w-12 h-12 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center mx-auto">
+                <Mail className="w-6 h-6" />
+              </div>
+              <div className="space-y-2">
+                <h1 className="font-display text-2xl font-bold">Verify your email to continue</h1>
+                <p className="text-sm text-[var(--dm-text-muted)]">
+                  We sent a verification link to <strong className="text-[var(--dm-text)]">{user.email}</strong>.
+                  Confirming your email keeps your routines, photos, and private wellness logs protected.
+                </p>
+              </div>
+              {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
+              {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+              <div className="space-y-2.5 pt-1">
+                <Button
+                  className="w-full"
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      await auth.currentUser?.reload();
+                      if (auth.currentUser?.emailVerified) {
+                        window.location.reload();
+                      } else {
+                        setNotice('Not verified yet—please click the link in your email and try again.');
+                      }
+                    } catch (err) {
+                      setError(mapFirebaseAuthError(err));
+                    } finally {
+                      setBusy(false);
                     }
-                  } catch (err) {
-                    setError(mapFirebaseAuthError(err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                disabled={busy}
-              >
-                <RefreshCw className="w-4 h-4" />
-                I&apos;ve Verified — Continue
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    if (auth.currentUser) {
-                      await sendEmailVerification(auth.currentUser);
-                      setNotice('Verification link resent. Check your inbox and spam folder.');
+                  }}
+                  disabled={busy}
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  I&apos;ve Verified — Continue
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      if (auth.currentUser) {
+                        await sendEmailVerification(auth.currentUser);
+                        setNotice('Verification link resent. Check your inbox and spam folder.');
+                      }
+                    } catch (err) {
+                      setError(mapFirebaseAuthError(err));
+                    } finally {
+                      setBusy(false);
                     }
-                  } catch (err) {
-                    setError(mapFirebaseAuthError(err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                Resend Verification Email
-              </Button>
-              <Button variant="ghost" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
-                Continue with Google instead
-              </Button>
-            </div>
-          </Card>
+                  }}
+                >
+                  Resend Verification Email
+                </Button>
+                <Button variant="ghost" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
+                  Continue with Google instead
+                </Button>
+              </div>
+            </Card>
           </div>
         </main>
       </div>
     );
   }
 
-  const heroImage = isDarkActive
-    ? '/src/assets/images/daymate_welcome_dark_1796657484977.jpg'
-    : '/src/assets/images/daymate_welcome_light_1796657483470.jpg';
-
   const activeTemplate = ROUTINE_TEMPLATES.find((t) => t.id === selectedTemplateId) || ROUTINE_TEMPLATES[0];
+  const doneCount = previewHabits.filter((h) => h.done).length;
+  const bloomPercent = Math.round((doneCount / previewHabits.length) * 100);
+  const liveScore = 58 + Math.round((doneCount / previewHabits.length) * 42);
+
+  const authArtwork = isDarkActive
+    ? '/src/assets/images/companion_sleepy_cloud_1798620773912.jpg'
+    : '/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg';
 
   return (
-    <div className="min-h-screen bg-[var(--dm-bg)] dm-ambient-light dark:dm-ambient-dark flex flex-col">
-      {/* Clean 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-[var(--dm-border)]/80 bg-[var(--dm-bg)]/85 backdrop-blur-md">
+    <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col">
+      {/* 3-Zone Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--dm-border)] bg-[var(--dm-bg)]/88 backdrop-blur-md">
         <div className="flex items-center justify-between gap-8 px-4 sm:px-6 py-3.5 max-w-7xl w-full mx-auto">
           <a
             href="#welcome"
@@ -352,44 +365,48 @@ export const AuthFlow: React.FC = () => {
 
       {screen === 'welcome' ? (
         <main className="flex-1">
-          {/* Hero Section */}
-          <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:pt-12 lg:pb-18">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-              {/* Left Copy & CTAs */}
+          {/* Dreamy Lavender Hero Section */}
+          <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16 lg:pt-12 lg:pb-20 relative">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-start">
+              {/* Left Copy, Sticky Note & Interactive Diary Preview */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-5 flex flex-col justify-center gap-5"
+                className="lg:col-span-6 flex flex-col justify-center gap-6"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--dm-accent)]">
-                  <Sparkles className="w-4 h-4 dm-pulse-soft" />
-                  <span>DayMate · Calm Daily Rhythm &amp; Wellness</span>
+                  <Sparkles className="w-4 h-4 dm-twinkle" />
+                  <span>DayMate · Digital Lavender Diary &amp; Self-Care</span>
                 </div>
 
                 <h1
                   className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
-                  style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.25rem)', textWrap: 'balance' }}
+                  style={{ fontSize: 'clamp(2.25rem, 3.9vw, 3.4rem)', textWrap: 'balance' }}
                 >
-                  Organize your daily rhythm without overwhelm.
+                  A gentle lavender journal for your{' '}
+                  <span className="font-hand text-[var(--dm-accent)] font-bold text-[1.15em]">
+                    calmest
+                  </span>{' '}
+                  daily rhythm.
                 </h1>
 
                 <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
-                  Plan gentle routines, build supportive habits, track hydration &amp; sleep, and celebrate personal milestones inside one soft, calming workspace.
+                  Plan soothing routines, watch habit flowers bloom, track hydration &amp; moonlit sleep, and collect cozy photo memories inside one pastel self-care diary.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button size="lg" onClick={() => enterDemoMode(false)} className="rounded-2xl shadow-md">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button size="lg" onClick={() => enterDemoMode(false)} className="shadow-md">
                     <Compass className="w-4 h-4" />
                     Explore Live Workspace
                   </Button>
-                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy} className="rounded-2xl">
+                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy}>
                     <ShieldCheck className="w-4 h-4" />
                     Continue with Google
                   </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--dm-text-muted)] pt-1">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--dm-text-muted)]">
                   <button
                     type="button"
                     onClick={() => setScreen('signup')}
@@ -416,280 +433,208 @@ export const AuthFlow: React.FC = () => {
                 </div>
 
                 {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+
+                {/* Interactive Try-Me Mini Diary Card */}
+                <div className="dm-card rounded-3xl p-4 sm:p-5 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] space-y-4 relative mt-2">
+                  <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
+                        Interactive Diary Card
+                      </p>
+                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
+                        Tap a habit below to watch your flower bloom &amp; score rise
+                      </p>
+                    </div>
+                    <BloomingFlowerProgress percent={bloomPercent} size={74} />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {previewHabits.map((h) => {
+                      const IconEl = h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
+                      return (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => {
+                            const nextDone = !h.done;
+                            setPreviewHabits((prev) =>
+                              prev.map((item) => (item.id === h.id ? { ...item, done: nextDone } : item))
+                            );
+                            if (nextDone && h.kind === 'mindful') setHeroMood('calm');
+                          }}
+                          className={`rounded-2xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            h.done
+                              ? 'dm-sage-tint border-[#b5dfc8] dark:border-[#86cead]/35'
+                              : 'bg-[var(--dm-surface)] border-[var(--dm-border)] hover:border-[var(--dm-accent)]/45'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-7 h-7 rounded-full bg-[var(--dm-surface)] flex items-center justify-center shrink-0 text-[var(--dm-accent)]">
+                              <IconEl className="w-3.5 h-3.5" />
+                            </span>
+                            <span className="text-xs font-medium text-[var(--dm-text)] truncate">{h.title}</span>
+                          </div>
+                          <span
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                              h.done
+                                ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
+                                : 'border-[var(--dm-border-strong)]'
+                            }`}
+                          >
+                            {h.done && <Check className="w-3 h-3 stroke-[2.8]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--dm-border)] text-xs text-[var(--dm-text-muted)]">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <Heart className="w-3.5 h-3.5 text-[var(--dm-blush)] fill-[var(--dm-blush)]" />
+                      Daily Rhythm: <strong className="tabular-nums text-[var(--dm-text)]">{liveScore}/100</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewBreathing((b) => !b);
+                        setHeroMood('calm');
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                    >
+                      <Wind className="w-3.5 h-3.5" />
+                      {previewBreathing ? 'Breathing softly...' : 'Try 2-min Calm Breath'}
+                    </button>
+                  </div>
+                </div>
               </motion.div>
 
-              {/* Right Cute Animated Pastel Showcase (interactive preview matching the 3 reference panels) */}
+              {/* Right Column: Interactive Companion Showcase + Cozy Sticky Note */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-7 relative space-y-4"
+                className="lg:col-span-6 space-y-5"
               >
-                {/* Top Greeting + Daily Rhythm Score Hero Card */}
-                <div className="dm-card rounded-3xl p-4 sm:p-5 space-y-4 relative overflow-hidden">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-[var(--dm-text-muted)]">Good morning ✨</p>
-                      <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--dm-text)]">
-                        Here&apos;s your daily overview
-                      </h2>
-                    </div>
-                    <motion.div
-                      animate={{ y: [0, -4, 0] }}
-                      transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] shadow-sm shrink-0"
-                    >
-                      <img
-                        src="/src/assets/images/daymate_overview_avatar_1798534659580.jpg"
-                        alt="DayMate wellness companion"
-                        className="w-full h-full object-cover"
-                      />
-                    </motion.div>
-                  </div>
+                <CompanionMascot mood={heroMood} onMoodChange={setHeroMood} />
 
-                  {/* Periwinkle Score Card */}
-                  {(() => {
-                    const doneCount = previewHabits.filter((h) => h.done).length;
-                    const liveScore = 65 + Math.round((doneCount / previewHabits.length) * 35);
-                    return (
-                      <div className="rounded-2xl dm-hero-gradient text-white p-4 sm:p-5 flex items-center justify-between gap-4 relative overflow-hidden">
-                        <div className="space-y-1 relative z-10">
-                          <p className="text-xs text-white/80">Daily Rhythm Score</p>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="font-display text-3xl sm:text-4xl font-bold tabular-nums">{liveScore}</span>
-                            <span className="text-xs text-white/75">/ 100</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-white/95">
-                            <span className="w-2 h-2 rounded-full bg-[#7CE555]" />
-                            <span>{liveScore >= 85 ? 'Excellent' : 'On track'} · Tap habits below!</span>
-                          </div>
-                        </div>
-                        <div className="relative z-10 shrink-0">
-                          <CircularProgress
-                            percent={liveScore}
-                            size={92}
-                            strokeWidth={9}
-                            variant="hero"
-                            centerNode={
-                              <motion.div
-                                animate={{ scale: [1, 1.12, 1] }}
-                                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                                className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"
-                              >
-                                <Heart className="w-5 h-5 text-white fill-white" />
-                              </motion.div>
-                            }
-                          />
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* Bottom 2-Column Cute Interactive Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Left: Interactive Cute Habits List */}
-                  <div className="dm-card rounded-3xl p-4 space-y-2.5">
-                    <div className="flex items-center justify-between px-1">
-                      <span className="font-display text-sm font-bold text-[var(--dm-text)]">Today&apos;s habits</span>
-                      <span className="text-[11px] font-mono tabular-nums text-[var(--dm-text-muted)]">
-                        {previewHabits.filter((h) => h.done).length}/{previewHabits.length} done
-                      </span>
-                    </div>
+                  <StickyNote title="Today's Gentle Reminder" tone="cream">
+                    Small calm steps bloom into lasting habits. Brew warm tea, check off one block, and rest when night falls.
+                  </StickyNote>
 
-                    <div className="space-y-2">
-                      {previewHabits.map((h) => {
-                        const iconBg =
-                          h.kind === 'move'
-                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-500'
-                            : h.kind === 'water'
-                            ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-500'
-                            : 'bg-pink-50 dark:bg-pink-500/15 text-pink-500';
-                        const IconEl =
-                          h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
-                        return (
-                          <motion.button
-                            key={h.id}
-                            type="button"
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() =>
-                              setPreviewHabits((prev) =>
-                                prev.map((item) => (item.id === h.id ? { ...item, done: !item.done } : item))
-                              )
-                            }
-                            className="w-full rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-surface-elevated)] px-3 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer hover:border-[var(--dm-accent)]/40 transition-colors"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
-                                <IconEl className="w-4 h-4" />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="font-display text-xs font-semibold text-[var(--dm-text)] truncate">
-                                  {h.title}
-                                </p>
-                                <p className="text-[11px] text-[var(--dm-text-muted)] truncate">{h.subtitle}</p>
-                              </div>
-                            </div>
-
-                            <motion.span
-                              animate={h.done ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-                              transition={{ duration: 0.25 }}
-                              className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                                h.done
-                                  ? 'bg-emerald-500 border-emerald-500 text-white'
-                                  : 'border-[var(--dm-border-strong)]'
-                              }`}
-                            >
-                              {h.done && <Check className="w-4 h-4 stroke-[2.5]" />}
-                            </motion.span>
-                          </motion.button>
-                        );
-                      })}
+                  <div className="dm-card rounded-2xl p-4 dm-lavender-tint relative overflow-hidden flex items-center justify-between gap-3">
+                    <div className="space-y-1 min-w-0 relative z-10">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--dm-accent)]">
+                        <Moon className="w-3.5 h-3.5 dm-twinkle" />
+                        <span>Sleep Sanctuary</span>
+                      </div>
+                      <p className="font-display text-xl font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
+                      <p className="text-[11px] text-[var(--dm-sage)] font-medium">
+                        85% calm consistency
+                      </p>
                     </div>
-
-                    {/* Mini Emerald Streak Strip */}
-                    <div className="pt-1.5 flex items-center justify-between border-t border-[var(--dm-border)]">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold">
-                        <Flame className="w-4 h-4 text-amber-500 fill-amber-400" />
-                        <span className="tabular-nums">12 days</span>
-                      </div>
-                      <div className="flex items-end gap-1 h-5">
-                        {[45, 70, 55, 80, 65, 95, 85].map((pct, idx) => (
-                          <span
-                            key={idx}
-                            className="w-1.5 rounded-full bg-emerald-400"
-                            style={{ height: `${pct}%` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Animated Mindful Moment + Sleep Rest Stack */}
-                  <div className="flex flex-col gap-4">
-                    <div className="rounded-3xl dm-lavender-tint p-4 flex items-center justify-between gap-3 flex-1">
-                      <div className="space-y-2 min-w-0">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--dm-accent)]">
-                          <Wind className="w-3.5 h-3.5" />
-                          <span>Mindful Moment</span>
-                        </div>
-                        <p className="font-display text-sm font-bold text-[var(--dm-text)] leading-snug">
-                          {previewBreathing ? 'Breathe in... softly out' : 'Take a 2-min breathing break'}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setPreviewBreathing((b) => !b)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--dm-accent)] text-white text-xs font-medium cursor-pointer hover:bg-[var(--dm-accent-hover)] transition-colors"
-                        >
-                          {previewBreathing ? 'Calm Breathing Active' : 'Start'}
-                        </button>
-                      </div>
-                      <motion.div
-                        animate={previewBreathing ? { scale: [1, 1.09, 1] } : { y: [0, -4, 0] }}
-                        transition={{ duration: previewBreathing ? 4 : 5.2, repeat: Infinity, ease: 'easeInOut' }}
-                        className="w-24 h-24 rounded-2xl overflow-hidden border border-[var(--dm-border)]/70 shrink-0 bg-[#f2eefd]"
-                      >
-                        <img
-                          src="/src/assets/images/mindful_moment_lavender_1798534659663.jpg"
-                          alt="Mindful breathing illustration"
-                          className="w-full h-full object-cover"
-                        />
-                      </motion.div>
-                    </div>
-
-                    <div className="dm-card rounded-3xl p-4 flex items-center justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--dm-accent)]">
-                          <Moon className="w-3.5 h-3.5 dm-twinkle" />
-                          <span>Sleep &amp; Rest</span>
-                        </div>
-                        <p className="font-display text-lg font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
-                        <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                          85% sleep consistency
-                        </p>
-                      </div>
-                      <div className="w-20 h-16 rounded-2xl overflow-hidden border border-[var(--dm-border)] shrink-0 bg-[#f2eefd]">
-                        <img
-                          src="/src/assets/images/sleep_rest_lavender_1798534658742.jpg"
-                          alt="Peaceful sleep illustration"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </div>
+                    <DreamyCloudMoon className="w-28 h-20 shrink-0 opacity-90" />
                   </div>
                 </div>
               </motion.div>
             </div>
           </section>
 
-          {/* 01. Dual Theme Showcase */}
-          <section id="themes" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+          {/* 01. Theme & Personalization Gallery */}
+          <section id="themes" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/55">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
-                  <p className="text-xs font-medium text-[var(--dm-accent)]">01. Dual-Theme Craft</p>
+                  <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">01. Themes &amp; Journal Moods</p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold" style={{ textWrap: 'balance' }}>
-                    Peaceful botanical daylight. Luminous midnight focus.
+                    Pastel lavender daylight &amp; cozy starry night theme.
                   </h2>
                   <p className="text-sm text-[var(--dm-text-muted)]">
-                    Switch seamlessly between Light Mode and Dark Mode—your preference persists across every screen and session.
+                    DayMate opens in airy cream-lavender stationery tones and lets you switch anytime to a soothing plum-lavender night journal.
                   </p>
                 </div>
                 <ThemeSwitcher theme={theme} onChange={setTheme} />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Light Mode Preview Card */}
-                <div className="rounded-3xl border border-[#ebe6f7] bg-[#faf9fe] text-[#1b182e] p-6 space-y-5 relative overflow-hidden shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Sun className="w-4 h-4 text-[#7462ee]" />
-                      <span className="font-display font-semibold text-sm">Light Mode · Soft Lavender &amp; Periwinkle</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTheme('light')}
-                      className="text-xs font-medium text-[#7462ee] hover:underline cursor-pointer"
-                    >
-                      Activate Light
-                    </button>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Editorial Palette Illustration */}
+                <div className="lg:col-span-5 dm-card rounded-3xl overflow-hidden flex flex-col bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)]">
+                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-[var(--dm-border)]">
+                    <img
+                      src="/src/assets/images/themes_stationery_palette_1798620774448.jpg"
+                      alt="Side by side comparison of pastel lavender daylight journal and dark lavender night journal"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  <div className="rounded-2xl dm-hero-gradient text-white p-5 flex items-center justify-between gap-4 shadow-md">
-                    <div className="space-y-1">
-                      <p className="text-xs text-white/80">Daily Rhythm Score</p>
-                      <p className="font-display font-bold text-2xl tabular-nums">
-                        85 <span className="text-xs font-normal text-white/75">/ 100</span>
-                      </p>
-                      <p className="text-xs text-white/85">5 of 6 morning habits done</p>
-                    </div>
-                    <CircularProgress percent={85} size={82} strokeWidth={8} variant="hero" />
+                  <div className="p-5 space-y-1.5">
+                    <p className="font-hand text-xl font-bold text-[var(--dm-text)]">Two Crafted Journal Editions</p>
+                    <p className="text-xs text-[var(--dm-text-muted)] leading-relaxed">
+                      Every card, paper grid, button, and chart adapts automatically so reading stays crisp both morning and midnight.
+                    </p>
                   </div>
                 </div>
 
-                {/* Dark Mode Preview Card */}
-                <div className="rounded-3xl border border-[#232d4d] bg-[#070a14] text-[#f3f5fc] p-6 space-y-5 relative overflow-hidden shadow-lg">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Moon className="w-4 h-4 text-[#38bdf8]" />
-                      <span className="font-display font-semibold text-sm">Dark Mode · Deep Navy &amp; Violet Glass</span>
+                {/* Light & Dark Interactive Theme Gallery Cards */}
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="rounded-3xl border border-[#e3d7fb] bg-[#fcf9ff] text-[#2c2242] p-6 space-y-5 relative overflow-hidden shadow-sm flex flex-col justify-between">
+                    <WashiTape tone="lavender" className="absolute -top-2 right-8 rotate-2" />
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Sun className="w-4 h-4 text-amber-500" />
+                          <span className="font-display font-semibold text-sm">Pastel Daylight</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setTheme('light')}
+                          className="text-xs font-semibold text-[#8b74eb] hover:underline cursor-pointer"
+                        >
+                          Use Pastel Day
+                        </button>
+                      </div>
+                      <p className="font-hand text-xl text-[#695d84]">
+                        Soft lilac, baby pink, warm cream grid paper, and gentle sage leaves.
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setTheme('dark')}
-                      className="text-xs font-medium text-[#38bdf8] hover:underline cursor-pointer"
-                    >
-                      Activate Dark
-                    </button>
+                    <div className="rounded-2xl dm-hero-gradient text-white p-4 flex items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs text-white/85">Morning Bloom</p>
+                        <p className="font-display font-bold text-2xl tabular-nums">85%</p>
+                        <p className="text-[11px] text-white/85">5 habits blossomed</p>
+                      </div>
+                      <CircularProgress percent={85} size={74} strokeWidth={8} variant="hero" />
+                    </div>
                   </div>
-                  <div
-                    className="rounded-2xl border border-[#232d4d] p-5 flex items-center gap-5"
-                    style={{ background: 'linear-gradient(145deg, rgba(22, 30, 54, 0.92), rgba(14, 19, 36, 0.94))' }}
-                  >
-                    <CircularProgress percent={82} size={86} strokeWidth={8} />
-                    <div className="space-y-1">
-                      <p className="text-xs text-[#9ea9cc]">Evening Focus Sanctuary</p>
-                      <p className="font-display font-semibold text-base">Pomodoro 25:00 · Study Block</p>
-                      <p className="text-xs text-[#6f7ca3]">Quiet hours begin at 10:30 PM</p>
+
+                  <div className="rounded-3xl border border-[#3a2d62] bg-[#130f22] text-[#f5f0ff] p-6 space-y-5 relative overflow-hidden shadow-lg flex flex-col justify-between">
+                    <WashiTape tone="blush" className="absolute -top-2 right-8 -rotate-2" />
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Moon className="w-4 h-4 text-[#a792ff]" />
+                          <span className="font-display font-semibold text-sm">Lavender Night</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setTheme('dark')}
+                          className="text-xs font-semibold text-[#a792ff] hover:underline cursor-pointer"
+                        >
+                          Use Lavender Night
+                        </button>
+                      </div>
+                      <p className="font-hand text-xl text-[#beb3dc]">
+                        Twilight plum-violet paper with softly glowing pastel stars and crescent moon.
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-[#3a2d62] bg-[#1d1734] p-4 flex items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs text-[#beb3dc]">Night Wind-Down</p>
+                        <p className="font-display font-semibold text-base text-white">7h 45m Rest</p>
+                        <p className="text-[11px] text-[#86cead]">Quiet hours at 10:30 PM</p>
+                      </div>
+                      <DreamyCloudMoon className="w-24 h-16 shrink-0" />
                     </div>
                   </div>
                 </div>
@@ -697,87 +642,125 @@ export const AuthFlow: React.FC = () => {
             </div>
           </section>
 
-          {/* 02. Core Capabilities Bento */}
-          <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-medium text-[var(--dm-accent)]">02. Whole-Life Platform</p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold" style={{ textWrap: 'balance' }}>
-                Everything needed to follow through on your day
-              </h2>
+          {/* 02. Cozy Journal & Self-Care Spaces Bento */}
+          <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8 relative">
+            <div className="flex items-end justify-between gap-4">
+              <div className="space-y-1.5 max-w-2xl">
+                <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">02. Every Page in Your Diary</p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold" style={{ textWrap: 'balance' }}>
+                  Crafted like your favorite stationery planner
+                </h2>
+              </div>
+              <PressedLavenderSprig className="hidden md:block w-16 h-20 opacity-80" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-              <Card className="md:col-span-7 space-y-3 relative overflow-hidden dm-card-lift">
-                <BotanicalCornerAccent className="absolute -top-4 -right-4 w-40 h-32" />
-                <span className="w-11 h-11 rounded-full bg-violet-100 dark:bg-violet-500/20 text-[var(--dm-accent)] flex items-center justify-center">
-                  <Clock className="w-5 h-5" />
-                </span>
-                <h3 className="font-display text-lg font-semibold">Adaptive Daily Routines &amp; Calendar</h3>
-                <p className="text-sm text-[var(--dm-text-muted)] max-w-xl">
-                  Build weekday, weekend, or custom schedules with automatic time-overlap detection, pause controls, and one-tap recovery to move missed blocks to tomorrow.
-                </p>
-                <p className="text-xs text-[var(--dm-text-soft)]">
-                  Daily Timeline · Weekly Grid · Monthly Category Overview
-                </p>
+              {/* Planner Scrapbook Feature Card */}
+              <Card className="md:col-span-7 p-0 overflow-hidden dm-card-lift flex flex-col sm:flex-row">
+                <div className="sm:w-5/12 aspect-[4/3] sm:aspect-auto overflow-hidden border-b sm:border-b-0 sm:border-r border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
+                  <img
+                    src="/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg"
+                    alt="Overhead flat-lay of lavender grid-paper scrapbook planner"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="sm:w-7/12 p-5 sm:p-6 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <span className="w-10 h-10 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center">
+                      <CalendarIcon className="w-5 h-5" />
+                    </span>
+                    <h3 className="font-display text-lg font-semibold">Scrapbook Planner &amp; Routines</h3>
+                    <p className="text-sm text-[var(--dm-text-muted)]">
+                      Daily timelines, pastel monthly calendars, washi-tape notes, and gentle schedule overlap checks with one-tap tomorrow recovery.
+                    </p>
+                  </div>
+                  <p className="text-xs text-[var(--dm-text-soft)]">
+                    Daily Grid · Weekly View · Monthly Lavender Calendar
+                  </p>
+                </div>
               </Card>
 
-              <Card className="md:col-span-5 space-y-3 dm-card-lift">
-                <span className="w-11 h-11 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center">
-                  <Bell className="w-5 h-5" />
-                </span>
-                <h3 className="font-display text-lg font-semibold">Smart Reminders &amp; Quiet Hours</h3>
-                <p className="text-sm text-[var(--dm-text-muted)]">
-                  Custom messages, synthesized Web Audio tones, 5m/10m/15m/custom snooze, and quiet hours that respect your sleep window.
-                </p>
-                <p className="text-xs text-[var(--dm-text-soft)]">
-                  In-App Reminder Center · Browser Alerts
-                </p>
+              {/* Flower-Based Habit Progress */}
+              <Card className="md:col-span-5 dm-lavender-tint dm-card-lift flex items-center justify-between gap-4">
+                <div className="space-y-2.5">
+                  <SatinBow className="w-8 h-5" tone="lavender" />
+                  <h3 className="font-display text-lg font-semibold">Blooming Routine &amp; Habits</h3>
+                  <p className="text-sm text-[var(--dm-text-muted)]">
+                    Watch petals unfold with every finished routine block and daily habit check—warm encouragement without harsh streak guilt.
+                  </p>
+                </div>
+                <BloomingFlowerProgress percent={100} size={108} label="Full Bloom" className="shrink-0" />
               </Card>
 
-              <Card className="md:col-span-4 space-y-3 dm-card-lift">
-                <span className="w-11 h-11 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-500 flex items-center justify-center">
-                  <Activity className="w-5 h-5" />
-                </span>
-                <h3 className="font-display text-lg font-semibold">Wellness &amp; Opt-In Cycle Log</h3>
-                <p className="text-sm text-[var(--dm-text-muted)]">
-                  Track water glasses, self-logged sleep consistency, workouts, skincare, personal medication reminders, and strictly private optional Women&apos;s Wellness.
-                </p>
+              {/* Wellness Botanicals Card */}
+              <Card className="md:col-span-4 p-0 overflow-hidden dm-card-lift flex flex-col">
+                <div className="aspect-[4/3] w-full overflow-hidden border-b border-[var(--dm-border)] bg-[var(--dm-sage-soft)]">
+                  <img
+                    src="/src/assets/images/wellness_pastel_botanical_1798620774961.jpg"
+                    alt="Pastel glass water carafe, lotus blossom, and herbal tea on dot paper"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-5 space-y-2">
+                  <h3 className="font-display text-base font-semibold">Botanical Wellness &amp; Cycle Care</h3>
+                  <p className="text-xs text-[var(--dm-text-muted)] leading-relaxed">
+                    Track hydration glasses, mood check-ins, workouts, skincare, and an optional private Women&apos;s Wellness corner.
+                  </p>
+                </div>
               </Card>
 
-              <Card className="md:col-span-4 space-y-3 dm-card-lift">
-                <span className="w-11 h-11 rounded-full bg-pink-100 dark:bg-pink-500/20 text-pink-500 flex items-center justify-center">
-                  <Camera className="w-5 h-5" />
-                </span>
-                <h3 className="font-display text-lg font-semibold">Photo Proof &amp; Achievements</h3>
-                <p className="text-sm text-[var(--dm-text-muted)]">
-                  Capture private personal completion photos of walks, study sessions, or meals with captions, monthly recaps, and voluntary sharing.
-                </p>
+              {/* Reminders & Scrapbook Photos */}
+              <Card className="md:col-span-4 space-y-4 dm-card-lift dm-blush-tint">
+                <div className="flex items-center justify-between">
+                  <span className="w-10 h-10 rounded-2xl bg-[var(--dm-surface)] text-[var(--dm-blush)] flex items-center justify-center shadow-xs">
+                    <Camera className="w-5 h-5" />
+                  </span>
+                  <PastelButterfly className="w-8 h-7" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-display text-lg font-semibold">Scrapbook Photo Memories</h3>
+                  <p className="text-sm text-[var(--dm-text-muted)]">
+                    Snap Polaroid-style completion photos of peaceful walks, tidy desks, or cozy tea breaks with handwritten captions.
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-[#f3cde0] dark:border-[#f59bc4]/20 flex items-center gap-2 text-xs text-[var(--dm-text-muted)]">
+                  <Bell className="w-3.5 h-3.5 text-[var(--dm-blush)]" />
+                  <span>Soft audio chimes · Quiet hours protection</span>
+                </div>
               </Card>
 
-              <Card className="md:col-span-4 space-y-3 dm-card-lift">
-                <span className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
-                  <Target className="w-5 h-5" />
-                </span>
-                <h3 className="font-display text-lg font-semibold">Goals, Focus Timer &amp; Analytics</h3>
-                <p className="text-sm text-[var(--dm-text-muted)]">
-                  Pair supportive non-guilting habit streaks and distraction-free Pomodoro sprints with 7-day &amp; 30-day charts and CSV export.
-                </p>
+              {/* Sleep Sanctuary Card */}
+              <Card className="md:col-span-4 space-y-4 dm-card-lift relative overflow-hidden">
+                <div className="flex items-center justify-between">
+                  <span className="w-10 h-10 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center">
+                    <Moon className="w-5 h-5" />
+                  </span>
+                  <DreamyCloudMoon className="w-28 h-16 -mr-2 -mt-2" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-display text-lg font-semibold">Moonlit Sleep &amp; Focus Timer</h3>
+                  <p className="text-sm text-[var(--dm-text-muted)]">
+                    Log evening rest beside drifting clouds and twinkling stars, plus serene Pomodoro study blocks with gentle 7-day charts.
+                  </p>
+                </div>
               </Card>
             </div>
           </section>
 
-          {/* 03. Interactive Starter Routine Explorer */}
-          <section id="templates" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/40">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-6">
+          {/* 03. Starter Routine Explorer */}
+          <section id="templates" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/45">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-medium text-[var(--dm-accent)]">03. Starter Templates</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1">
-                    Customizable rhythms for every lifestyle
+                  <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">03. Cozy Starter Pages</p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold mt-0.5">
+                    Pick a gentle rhythm that fits your day
                   </h2>
                 </div>
                 <Button onClick={() => enterDemoMode(false)}>
-                  Try This Workspace Live
+                  Try Workspace Live
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -802,19 +785,23 @@ export const AuthFlow: React.FC = () => {
                 })}
               </div>
 
-              <Card className="space-y-4">
+              <Card className="space-y-4 bg-[var(--dm-cream)]/90 dark:bg-[var(--dm-surface)] relative">
+                <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--dm-border)]">
                   <div>
                     <h3 className="font-display text-lg font-semibold">{activeTemplate.name}</h3>
                     <p className="text-xs text-[var(--dm-text-muted)]">{activeTemplate.summary}</p>
                   </div>
                   <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
-                    {activeTemplate.activities.length} customizable blocks
+                    {activeTemplate.activities.length} gentle blocks
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {activeTemplate.activities.map((item) => (
-                    <div key={`${activeTemplate.id}_${item.title}`} className="p-3.5 rounded-xl bg-[var(--dm-bg-subtle)] space-y-1">
+                    <div
+                      key={`${activeTemplate.id}_${item.title}`}
+                      className="p-3.5 rounded-2xl bg-[var(--dm-surface)] border border-[var(--dm-border)] space-y-1"
+                    >
                       <p className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
                         {formatTime12(item.startTime)} – {formatTime12(item.endTime)}
                       </p>
@@ -827,12 +814,14 @@ export const AuthFlow: React.FC = () => {
             </div>
           </section>
 
-          {/* Quiet Footer */}
-          <footer className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/70">
+          {/* Cozy Pastel Stationery Footer */}
+          <footer className="border-t border-[var(--dm-border)] bg-[var(--dm-cream)]/90 dark:bg-[var(--dm-surface)]/80">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--dm-text-muted)]">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <DayMateLogo size={28} />
-                <span>Your Personal Life Management Companion</span>
+                <span className="font-hand text-lg text-[var(--dm-text-muted)]">
+                  Your peaceful lavender self-care journal
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-5">
                 <PWAInstallButton compact />
@@ -867,7 +856,6 @@ export const AuthFlow: React.FC = () => {
                     setScreen('welcome');
                   }
                 }}
-                className="rounded-xl"
               >
                 <ArrowLeft className="w-4 h-4" />
                 {screen === 'forgot' || screen === 'reset' ? 'Back to Log In' : 'Back'}
@@ -875,21 +863,21 @@ export const AuthFlow: React.FC = () => {
             </div>
 
             <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              {/* Left Visual Showcase */}
+              {/* Left Stationery Showcase */}
               <div className="lg:col-span-6 flex flex-col justify-between gap-4">
                 <div className="relative flex-1 min-h-[280px] overflow-hidden rounded-3xl border border-[var(--dm-border)] bg-[var(--dm-surface)] shadow-sm">
                   <img
-                    src={heroImage}
-                    alt="DayMate peaceful workspace"
+                    src={authArtwork}
+                    alt="DayMate lavender stationery journal"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
-                    <p className="text-xs font-medium tracking-wide text-purple-200 mb-1.5">
-                      Routines · Reminders · Wellness · Focus
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1f1635]/85 via-[#1f1635]/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
+                    <p className="font-hand text-xl text-purple-200 mb-1">
+                      Routines · Habits · Wellness · Sleep
                     </p>
                     <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-lg" style={{ textWrap: 'balance' }}>
-                      Plan Your Day. Build Your Habits. Become Your Better Self.
+                      Open your cozy daily diary and step gently into today.
                     </h1>
                   </div>
                 </div>
@@ -905,30 +893,138 @@ export const AuthFlow: React.FC = () => {
                 </div>
               </div>
 
-            {/* Right Auth Card */}
-            <div className="lg:col-span-6 flex flex-col">
-              <Card className="relative overflow-hidden flex-1 flex flex-col justify-center p-6 sm:p-8">
-                <BotanicalCornerAccent className="absolute -top-3 -right-3 w-36 h-28" />
+              {/* Right Auth Card */}
+              <div className="lg:col-span-6 flex flex-col">
+                <Card className="relative overflow-visible flex-1 flex flex-col justify-center p-6 sm:p-8 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
+                  <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-2" />
+                  <PressedLavenderSprig className="absolute -bottom-3 -right-2 w-20 h-24 opacity-40 pointer-events-none" />
 
-                {screen === 'login' && (
-                  <form onSubmit={handleLogin} className="space-y-4 relative z-10">
-                    <div>
-                      <h2 className="font-display text-2xl font-bold">Welcome back</h2>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">Sign in to sync your routine and progress.</p>
-                    </div>
+                  {screen === 'login' && (
+                    <form onSubmit={handleLogin} className="space-y-4 relative z-10">
+                      <div>
+                        <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">Welcome back</p>
+                        <h2 className="font-display text-2xl font-bold">Open your DayMate diary</h2>
+                        <p className="text-xs text-[var(--dm-text-muted)] mt-1">Sign in to sync your routine and progress.</p>
+                      </div>
 
-                    <Button type="button" variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
-                      <ShieldCheck className="w-4 h-4" />
-                      Continue with Google
-                    </Button>
+                      <Button type="button" variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
+                        <ShieldCheck className="w-4 h-4" />
+                        Continue with Google
+                      </Button>
 
-                    <div className="flex items-center gap-3 text-xs text-[var(--dm-text-soft)]">
-                      <span className="h-px flex-1 bg-[var(--dm-border)]" />
-                      <span>or use email</span>
-                      <span className="h-px flex-1 bg-[var(--dm-border)]" />
-                    </div>
+                      <div className="flex items-center gap-3 text-xs text-[var(--dm-text-soft)]">
+                        <span className="h-px flex-1 bg-[var(--dm-border)]" />
+                        <span>or use email</span>
+                        <span className="h-px flex-1 bg-[var(--dm-border)]" />
+                      </div>
 
-                    <div className="space-y-3">
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-medium mb-1">Email address</label>
+                          <div className="relative">
+                            <Mail className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+                            <Input
+                              type="email"
+                              required
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="you@example.com"
+                              className="pl-9"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-xs font-medium">Password</label>
+                            <button
+                              type="button"
+                              onClick={() => setScreen('forgot')}
+                              className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer"
+                            >
+                              Forgot password?
+                            </button>
+                          </div>
+                          <div className="relative">
+                            <Lock className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+                            <Input
+                              type={showPassword ? 'text' : 'password'}
+                              required
+                              value={password}
+                              onChange={(e) => setPassword(e.target.value)}
+                              placeholder="Enter your password"
+                              className="pl-9 pr-10"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              aria-label={showPassword ? 'Hide password' : 'Show password'}
+                              className="absolute right-3 top-2.5 text-[var(--dm-text-soft)] hover:text-[var(--dm-text)] cursor-pointer"
+                            >
+                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                      {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
+                      {providerHelp && (
+                        <div className="rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-bg-subtle)] p-3 text-xs text-[var(--dm-text-muted)] space-y-1">
+                          <p className="font-medium text-[var(--dm-text)]">Enable Email/Password in Firebase Console:</p>
+                          <p>Open Firebase Console → Authentication → Sign-in method → Enable Email/Password.</p>
+                        </div>
+                      )}
+
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy ? 'Signing in...' : 'Log In'}
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+
+                      <p className="text-xs text-center text-[var(--dm-text-muted)]">
+                        New to DayMate?{' '}
+                        <button type="button" onClick={() => setScreen('signup')} className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer">
+                          Create an account
+                        </button>
+                      </p>
+                    </form>
+                  )}
+
+                  {screen === 'signup' && (
+                    <form onSubmit={handleSignUp} className="space-y-3.5 relative z-10">
+                      <div>
+                        <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">Fresh journal page</p>
+                        <h2 className="font-display text-2xl font-bold">Create your account</h2>
+                        <p className="text-xs text-[var(--dm-text-muted)] mt-1">Start organizing your daily rhythm in seconds.</p>
+                      </div>
+
+                      <Button type="button" variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
+                        <ShieldCheck className="w-4 h-4" />
+                        Sign up with Google
+                      </Button>
+
+                      <div className="flex items-center gap-3 text-xs text-[var(--dm-text-soft)]">
+                        <span className="h-px flex-1 bg-[var(--dm-border)]" />
+                        <span>or register with email</span>
+                        <span className="h-px flex-1 bg-[var(--dm-border)]" />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Full name</label>
+                        <div className="relative">
+                          <UserIcon className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+                          <Input
+                            type="text"
+                            required
+                            maxLength={100}
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Alex Morgan"
+                            className="pl-9"
+                          />
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block text-xs font-medium mb-1">Email address</label>
                         <div className="relative">
@@ -944,250 +1040,145 @@ export const AuthFlow: React.FC = () => {
                         </div>
                       </div>
 
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label className="text-xs font-medium">Password</label>
-                          <button
-                            type="button"
-                            onClick={() => setScreen('forgot')}
-                            className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer"
-                          >
-                            Forgot password?
-                          </button>
-                        </div>
-                        <div className="relative">
-                          <Lock className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium mb-1">Password</label>
                           <Input
                             type={showPassword ? 'text' : 'password'}
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="pl-9 pr-10"
+                            placeholder="8+ chars, letter & num"
                           />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            className="absolute right-3 top-2.5 text-[var(--dm-text-soft)] hover:text-[var(--dm-text)] cursor-pointer"
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium mb-1">Confirm password</label>
+                          <Input
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            placeholder="Repeat password"
+                          />
                         </div>
                       </div>
-                    </div>
 
-                    {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-                    {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
-                    {providerHelp && (
-                      <div className="rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-bg-subtle)] p-3 text-xs text-[var(--dm-text-muted)] space-y-1">
-                        <p className="font-medium text-[var(--dm-text)]">Enable Email/Password in Firebase Console:</p>
-                        <p>Open Firebase Console → Authentication → Sign-in method → Enable Email/Password.</p>
-                      </div>
-                    )}
-
-                    <Button type="submit" className="w-full" disabled={busy}>
-                      {busy ? 'Signing in...' : 'Log In'}
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-
-                    <p className="text-xs text-center text-[var(--dm-text-muted)]">
-                      New to DayMate?{' '}
-                      <button type="button" onClick={() => setScreen('signup')} className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer">
-                        Create an account
-                      </button>
-                    </p>
-                  </form>
-                )}
-
-                {screen === 'signup' && (
-                  <form onSubmit={handleSignUp} className="space-y-3.5 relative z-10">
-                    <div>
-                      <h2 className="font-display text-2xl font-bold">Create your account</h2>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">Start organizing your daily rhythm in seconds.</p>
-                    </div>
-
-                    <Button type="button" variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={busy}>
-                      <ShieldCheck className="w-4 h-4" />
-                      Sign up with Google
-                    </Button>
-
-                    <div className="flex items-center gap-3 text-xs text-[var(--dm-text-soft)]">
-                      <span className="h-px flex-1 bg-[var(--dm-border)]" />
-                      <span>or register with email</span>
-                      <span className="h-px flex-1 bg-[var(--dm-border)]" />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Full name</label>
-                      <div className="relative">
-                        <UserIcon className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
-                        <Input
-                          type="text"
-                          required
-                          maxLength={100}
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Alex Morgan"
-                          className="pl-9"
+                      <label className="inline-flex items-center gap-2 text-xs text-[var(--dm-text-muted)] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={showPassword}
+                          onChange={(e) => setShowPassword(e.target.checked)}
+                          className="rounded"
                         />
-                      </div>
-                    </div>
+                        Show passwords
+                      </label>
 
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Email address</label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 absolute left-3 top-3 text-[var(--dm-text-soft)]" />
+                      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                      {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
+                      {providerHelp && (
+                        <div className="rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-bg-subtle)] p-3 text-xs text-[var(--dm-text-muted)] space-y-1">
+                          <p className="font-medium text-[var(--dm-text)]">Enable Email/Password in Firebase Console:</p>
+                          <p>Open Firebase Console → Authentication → Sign-in method → Enable Email/Password.</p>
+                        </div>
+                      )}
+
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy ? 'Creating account...' : 'Create Account'}
+                      </Button>
+
+                      <p className="text-xs text-center text-[var(--dm-text-muted)]">
+                        Already have an account?{' '}
+                        <button type="button" onClick={() => setScreen('login')} className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer">
+                          Log in
+                        </button>
+                      </p>
+                    </form>
+                  )}
+
+                  {screen === 'forgot' && (
+                    <form onSubmit={handleForgotPassword} className="space-y-4 relative z-10">
+                      <div>
+                        <h2 className="font-display text-2xl font-bold">Recover password</h2>
+                        <p className="text-xs text-[var(--dm-text-muted)] mt-1">
+                          Enter your registered email and we&apos;ll send a secure reset link.
+                        </p>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Email address</label>
                         <Input
                           type="email"
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="you@example.com"
-                          className="pl-9"
                         />
                       </div>
-                    </div>
+                      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                      {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy ? 'Sending link...' : 'Send Reset Email'}
+                      </Button>
+                      <div className="flex items-center justify-between text-xs">
+                        <button type="button" onClick={() => setScreen('login')} className="text-[var(--dm-accent)] hover:underline cursor-pointer">
+                          Back to Login
+                        </button>
+                        <button type="button" onClick={() => setScreen('reset')} className="text-[var(--dm-text-muted)] hover:underline cursor-pointer">
+                          Have a reset code?
+                        </button>
+                      </div>
+                    </form>
+                  )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {screen === 'reset' && (
+                    <form onSubmit={handleConfirmReset} className="space-y-4 relative z-10">
                       <div>
-                        <label className="block text-xs font-medium mb-1">Password</label>
+                        <h2 className="font-display text-2xl font-bold">Set a new password</h2>
+                        <p className="text-xs text-[var(--dm-text-muted)] mt-1">
+                          Enter the verification code from your reset link and choose a new password.
+                        </p>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Reset code</label>
                         <Input
-                          type={showPassword ? 'text' : 'password'}
+                          type="text"
+                          required
+                          value={resetCode}
+                          onChange={(e) => setResetCode(e.target.value)}
+                          placeholder="Paste reset code from email link"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium mb-1">New password</label>
+                        <Input
+                          type="password"
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="8+ chars, letter & num"
+                          placeholder="8+ chars, letter & number"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium mb-1">Confirm password</label>
+                        <label className="block text-xs font-medium mb-1">Confirm new password</label>
                         <Input
-                          type={showPassword ? 'text' : 'password'}
+                          type="password"
                           required
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Repeat password"
+                          placeholder="Repeat new password"
                         />
                       </div>
-                    </div>
-
-                    <label className="inline-flex items-center gap-2 text-xs text-[var(--dm-text-muted)] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={showPassword}
-                        onChange={(e) => setShowPassword(e.target.checked)}
-                        className="rounded"
-                      />
-                      Show passwords
-                    </label>
-
-                    {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-                    {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
-                    {providerHelp && (
-                      <div className="rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-bg-subtle)] p-3 text-xs text-[var(--dm-text-muted)] space-y-1">
-                        <p className="font-medium text-[var(--dm-text)]">Enable Email/Password in Firebase Console:</p>
-                        <p>Open Firebase Console → Authentication → Sign-in method → Enable Email/Password.</p>
-                      </div>
-                    )}
-
-                    <Button type="submit" className="w-full" disabled={busy}>
-                      {busy ? 'Creating account...' : 'Create Account'}
-                    </Button>
-
-                    <p className="text-xs text-center text-[var(--dm-text-muted)]">
-                      Already have an account?{' '}
-                      <button type="button" onClick={() => setScreen('login')} className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer">
-                        Log in
-                      </button>
-                    </p>
-                  </form>
-                )}
-
-                {screen === 'forgot' && (
-                  <form onSubmit={handleForgotPassword} className="space-y-4 relative z-10">
-                    <div>
-                      <h2 className="font-display text-2xl font-bold">Recover password</h2>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
-                        Enter your registered email and we&apos;ll send a secure reset link.
-                      </p>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Email address</label>
-                      <Input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                      />
-                    </div>
-                    {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-                    {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
-                    <Button type="submit" className="w-full" disabled={busy}>
-                      {busy ? 'Sending link...' : 'Send Reset Email'}
-                    </Button>
-                    <div className="flex items-center justify-between text-xs">
-                      <button type="button" onClick={() => setScreen('login')} className="text-[var(--dm-accent)] hover:underline cursor-pointer">
+                      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                      {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy ? 'Updating...' : 'Reset Password'}
+                      </Button>
+                      <button type="button" onClick={() => setScreen('login')} className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer">
                         Back to Login
                       </button>
-                      <button type="button" onClick={() => setScreen('reset')} className="text-[var(--dm-text-muted)] hover:underline cursor-pointer">
-                        Have a reset code?
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {screen === 'reset' && (
-                  <form onSubmit={handleConfirmReset} className="space-y-4 relative z-10">
-                    <div>
-                      <h2 className="font-display text-2xl font-bold">Set a new password</h2>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
-                        Enter the verification code from your reset link and choose a new password.
-                      </p>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Reset code</label>
-                      <Input
-                        type="text"
-                        required
-                        value={resetCode}
-                        onChange={(e) => setResetCode(e.target.value)}
-                        placeholder="Paste reset code from email link"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1">New password</label>
-                      <Input
-                        type="password"
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="8+ chars, letter & number"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Confirm new password</label>
-                      <Input
-                        type="password"
-                        required
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Repeat new password"
-                      />
-                    </div>
-                    {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-                    {notice && <p className="text-xs text-emerald-600 dark:text-emerald-400">{notice}</p>}
-                    <Button type="submit" className="w-full" disabled={busy}>
-                      {busy ? 'Updating...' : 'Reset Password'}
-                    </Button>
-                    <button type="button" onClick={() => setScreen('login')} className="text-xs text-[var(--dm-accent)] hover:underline cursor-pointer">
-                      Back to Login
-                    </button>
-                  </form>
-                )}
-              </Card>
-            </div>
+                    </form>
+                  )}
+                </Card>
+              </div>
             </div>
           </div>
         </main>

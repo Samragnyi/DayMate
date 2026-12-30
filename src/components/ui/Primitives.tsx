@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, children, ...props }) => (
   <div
     className={cn(
-      'dm-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-[var(--dm-text)]',
+      'dm-card rounded-3xl p-5 sm:p-6 text-[var(--dm-text)]',
       className
     )}
     {...props}
@@ -14,7 +14,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className
 );
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'blush' | 'sage';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -27,21 +27,25 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const variants: Record<string, string> = {
     primary:
-      'bg-[var(--dm-accent)] hover:bg-[var(--dm-accent-hover)] text-white shadow-sm',
+      'bg-[var(--dm-accent)] hover:bg-[var(--dm-accent-hover)] text-white shadow-sm hover:-translate-y-0.5 active:translate-y-0',
     secondary:
-      'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] hover:opacity-90',
+      'bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] hover:opacity-90 border border-[var(--dm-border)]',
+    blush:
+      'bg-[var(--dm-blush-soft)] text-[var(--dm-blush)] border border-[#f5c7dc] dark:border-[#f59bc4]/30 hover:opacity-90',
+    sage:
+      'bg-[var(--dm-sage-soft)] text-[var(--dm-sage)] border border-[#c3e6d3] dark:border-[#86cead]/30 hover:opacity-90',
     outline:
       'border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)]',
     ghost:
       'bg-transparent text-[var(--dm-text-muted)] hover:text-[var(--dm-text)] hover:bg-[var(--dm-bg-subtle)]',
     danger:
-      'bg-red-600 hover:bg-red-700 text-white',
+      'bg-[#dc4c64] hover:bg-[#c63b52] text-white',
   };
 
   const sizes: Record<string, string> = {
-    sm: 'h-9 px-3.5 text-xs font-medium rounded-xl',
-    md: 'h-10 px-4 text-sm font-medium rounded-xl',
-    lg: 'h-11 px-6 text-sm font-semibold rounded-xl',
+    sm: 'h-9 px-3.5 text-xs font-medium rounded-2xl',
+    md: 'h-10 px-4.5 text-sm font-medium rounded-2xl',
+    lg: 'h-11 px-6 text-sm font-semibold rounded-2xl',
   };
 
   return (
@@ -62,7 +66,7 @@ export const Button: React.FC<ButtonProps> = ({
 export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
   <input
     className={cn(
-      'w-full h-10 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3.5 text-sm text-[var(--dm-text)] placeholder:text-[var(--dm-text-soft)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/40 focus:border-[var(--dm-accent)] transition-colors',
+      'w-full h-10 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3.5 text-sm text-[var(--dm-text)] placeholder:text-[var(--dm-text-soft)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/35 focus:border-[var(--dm-accent)] transition-colors',
       className
     )}
     {...props}
@@ -72,7 +76,7 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ c
 export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
   <textarea
     className={cn(
-      'w-full rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3.5 py-2.5 text-sm text-[var(--dm-text)] placeholder:text-[var(--dm-text-soft)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/40 focus:border-[var(--dm-accent)] transition-colors',
+      'w-full rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3.5 py-2.5 text-sm text-[var(--dm-text)] placeholder:text-[var(--dm-text-soft)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/35 focus:border-[var(--dm-accent)] transition-colors',
       className
     )}
     {...props}
@@ -82,7 +86,7 @@ export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement
 export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className, children, ...props }) => (
   <select
     className={cn(
-      'w-full h-10 rounded-xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3 text-sm text-[var(--dm-text)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/40 focus:border-[var(--dm-accent)] transition-colors',
+      'w-full h-10 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] px-3.5 text-sm text-[var(--dm-text)] focus:outline-none focus:ring-2 focus:ring-[var(--dm-accent)]/35 focus:border-[var(--dm-accent)] transition-colors',
       className
     )}
     {...props}
@@ -112,8 +116,8 @@ export const CircularProgress: React.FC<{
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isHero ? '#8BE95B' : 'var(--dm-accent)'} />
-            <stop offset="100%" stopColor={isHero ? '#66D74C' : 'var(--dm-sky)'} />
+            <stop offset="0%" stopColor={isHero ? '#A7E8C3' : 'var(--dm-accent)'} />
+            <stop offset="100%" stopColor={isHero ? '#FBCFE8' : 'var(--dm-blush)'} />
           </linearGradient>
         </defs>
         <circle
@@ -121,7 +125,7 @@ export const CircularProgress: React.FC<{
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={isHero ? 'rgba(255, 255, 255, 0.22)' : 'var(--dm-border)'}
+          stroke={isHero ? 'rgba(255, 255, 255, 0.24)' : 'var(--dm-border)'}
           strokeWidth={strokeWidth}
         />
         <circle
@@ -152,7 +156,7 @@ export const CircularProgress: React.FC<{
               {clamped}%
             </span>
             {label && (
-              <span className={cn('text-[11px]', isHero ? 'text-white/80' : 'text-[var(--dm-text-muted)]')}>
+              <span className={cn('text-[11px]', isHero ? 'text-white/85' : 'text-[var(--dm-text-muted)]')}>
                 {label}
               </span>
             )}
@@ -173,19 +177,19 @@ export const Modal: React.FC<{
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#21153a]/45 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div className={cn('dm-card w-full rounded-3xl max-h-[90vh] flex flex-col overflow-hidden', maxWidthClass)}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--dm-border)]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]/50">
           <h3 className="font-display text-lg font-semibold text-[var(--dm-text)]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="h-9 w-9 rounded-xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-bg-subtle)] hover:text-[var(--dm-text)] cursor-pointer"
+            className="h-9 w-9 rounded-2xl flex items-center justify-center text-[var(--dm-text-muted)] hover:bg-[var(--dm-surface)] hover:text-[var(--dm-text)] cursor-pointer transition-colors"
           >
             ✕
           </button>
