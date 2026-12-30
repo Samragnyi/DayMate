@@ -18,21 +18,21 @@ const COMPANIONS: Record<CompanionMood, CompanionSpec> = {
     id: 'joy',
     label: 'Bright',
     src: '/src/assets/images/companion_joy_1798620772834.jpg',
-    alt: 'Miyu, your pastel lavender DayMate companion smiling with her tiny journal',
+    alt: 'Your pastel lavender DayMate companion smiling with a tiny journal',
     note: 'One gentle page at a time — your day is waiting for your brightest small wins.',
   },
   calm: {
     id: 'calm',
     label: 'Calm Tea',
     src: '/src/assets/images/companion_tea_calm_1798620774060.jpg',
-    alt: 'Miyu enjoying a peaceful warm chamomile cup with eucalyptus leaves',
+    alt: 'Your DayMate companion enjoying a peaceful warm chamomile cup with eucalyptus leaves',
     note: 'Breathe slowly, sip warm tea, and let calm focus unfold without rushing.',
   },
   sleepy: {
     id: 'sleepy',
     label: 'Cozy Rest',
     src: '/src/assets/images/companion_sleepy_cloud_1798620773912.jpg',
-    alt: 'Miyu hugging a fluffy lavender cloud pillow beneath pastel stars',
+    alt: 'Your DayMate companion hugging a fluffy lavender cloud pillow beneath pastel stars',
     note: 'Soft evenings build bright mornings. Wind down when your quiet hours call.',
   },
 };
@@ -77,13 +77,13 @@ export const CompanionMascot: React.FC<CompanionMascotProps> = ({
               className="w-full h-full object-cover object-top"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center font-hand text-xl text-[var(--dm-accent)]">
-              Miyu
+            <div className="w-full h-full flex items-center justify-center font-hand text-sm text-[var(--dm-accent)]">
+              DayMate
             </div>
           )}
         </div>
         <div className="min-w-0">
-          <p className="font-hand text-lg font-bold text-[var(--dm-text)] leading-none">Miyu&apos;s Daily Note</p>
+          <p className="font-hand text-lg font-bold text-[var(--dm-text)] leading-none">Daily Note</p>
           <p className="text-xs text-[var(--dm-text-muted)] line-clamp-2 mt-1">{customNote || spec.note}</p>
         </div>
       </div>
@@ -103,7 +103,7 @@ export const CompanionMascot: React.FC<CompanionMascotProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <SatinBow className="w-7 h-5 shrink-0" tone="blush" />
             <span className="font-hand text-xl font-bold text-[var(--dm-text)] truncate">
-              Your Journal Companion · Miyu
+              Your Journal Companion
             </span>
           </div>
           {interactive && (
@@ -148,7 +148,7 @@ export const CompanionMascot: React.FC<CompanionMascotProps> = ({
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center dm-lavender-tint">
               <SatinBow className="w-12 h-8 mb-2" />
-              <p className="font-hand text-2xl font-bold text-[var(--dm-text)]">Miyu · {spec.label}</p>
+              <p className="font-hand text-2xl font-bold text-[var(--dm-text)]">DayMate · {spec.label}</p>
             </div>
           )}
         </motion.div>
