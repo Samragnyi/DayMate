@@ -48,7 +48,6 @@ import { useDayMate } from '../../context/DayMateContext';
 import { DayMateLogo } from '../DayMateLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { PWAInstallButton } from '../PWAInstallButton';
-import { CompanionMascot, type CompanionMood } from '../stationery/CompanionMascot';
 import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
 import {
   DreamyCloudMoon,
@@ -85,7 +84,6 @@ export const AuthFlow: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [providerHelp, setProviderHelp] = useState(false);
 
-  const [heroMood, setHeroMood] = useState<CompanionMood>('joy');
   const [previewHabits, setPreviewHabits] = useState([
     { id: 'h1', title: 'Morning botanical walk', subtitle: '25 active minutes', done: true, kind: 'move' as const },
     { id: 'h2', title: 'Herbal tea & water carafe', subtitle: '8 glasses today', done: true, kind: 'water' as const },
@@ -476,7 +474,6 @@ export const AuthFlow: React.FC = () => {
                             setPreviewHabits((prev) =>
                               prev.map((item) => (item.id === h.id ? { ...item, done: nextDone } : item))
                             );
-                            if (nextDone && h.kind === 'mindful') setHeroMood('calm');
                           }}
                           className={`rounded-2xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                             h.done
@@ -511,10 +508,7 @@ export const AuthFlow: React.FC = () => {
                     </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setPreviewBreathing((b) => !b);
-                        setHeroMood('calm');
-                      }}
+                      onClick={() => setPreviewBreathing((b) => !b)}
                       className="inline-flex items-center gap-1.5 text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
                     >
                       <Wind className="w-3.5 h-3.5" />
@@ -524,14 +518,67 @@ export const AuthFlow: React.FC = () => {
                 </div>
               </motion.div>
 
-              {/* Right Column: Interactive Companion Showcase + Cozy Sticky Note */}
+              {/* Right Column: Lavender Schedule Preview + Cozy Sticky Note */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-6 space-y-5"
               >
-                <CompanionMascot mood={heroMood} onMoodChange={setHeroMood} />
+                <div className="relative dm-card rounded-[28px] p-5 sm:p-6 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] border-[var(--dm-border-strong)] overflow-visible space-y-4">
+                  <WashiTape tone="blush" className="absolute -top-2 left-8 -rotate-2 z-20" />
+                  <WashiTape tone="lavender" className="absolute -top-2 right-8 rotate-2 z-20" />
+                  <PressedLavenderSprig className="hidden sm:block absolute -right-5 -bottom-4 w-20 h-24 opacity-60 pointer-events-none" />
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <SatinBow className="w-7 h-5 shrink-0" tone="lavender" />
+                      <div>
+                        <p className="font-hand text-xl font-bold text-[var(--dm-text)] leading-none">
+                          Today&apos;s Calm Rhythm
+                        </p>
+                        <p className="text-[11px] text-[var(--dm-text-muted)] mt-1">
+                          Soft daily pacing with gentle reminders
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)] font-semibold">
+                      3 planned blocks
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {[
+                      { time: '07:30 AM', title: 'Morning Walk & Sunlight', tag: 'Wellness', done: true },
+                      { time: '02:00 PM', title: 'Focused Study & Notes', tag: 'Focus · 45m', done: true },
+                      { time: '09:30 PM', title: 'Herbal Tea & Sleep Prep', tag: 'Quiet Hours', done: false },
+                    ].map((block) => (
+                      <div
+                        key={block.title}
+                        className="rounded-2xl px-3.5 py-2.5 border border-[var(--dm-border)] bg-[var(--dm-surface)] flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)] shrink-0">
+                            {block.time}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[var(--dm-text)] truncate">{block.title}</p>
+                            <p className="text-[11px] text-[var(--dm-text-muted)]">{block.tag}</p>
+                          </div>
+                        </div>
+                        <span
+                          className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                            block.done
+                              ? 'bg-[var(--dm-sage)] text-white'
+                              : 'border border-[var(--dm-border-strong)] text-[var(--dm-text-soft)]'
+                          }`}
+                        >
+                          {block.done ? <Check className="w-3.5 h-3.5 stroke-[2.6]" /> : <Clock className="w-3 h-3" />}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <StickyNote title="Today's Gentle Reminder" tone="cream">
