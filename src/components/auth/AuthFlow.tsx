@@ -1280,29 +1280,29 @@ export const AuthFlow: React.FC = () => {
         </main>
       ) : (
         /* Focused Auth Forms (Login / Sign Up / Forgot / Reset) */
-        <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 lg:py-10">
-          <div className="max-w-lg w-full space-y-4">
-            <div className="flex items-center justify-start">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setError(null);
-                  setNotice(null);
-                  if (screen === 'forgot' || screen === 'reset') {
-                    setScreen('login');
-                  } else {
-                    setScreen('welcome');
-                  }
-                }}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {screen === 'forgot' || screen === 'reset' ? 'Back to Log In' : 'Back'}
-              </Button>
-            </div>
+        <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 lg:py-8">
+          <div className="w-full max-w-7xl mx-auto flex items-center justify-start">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                if (screen === 'forgot' || screen === 'reset') {
+                  setScreen('login');
+                } else {
+                  setScreen('welcome');
+                }
+              }}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              {screen === 'forgot' || screen === 'reset' ? 'Back to Log In' : 'Back'}
+            </Button>
+          </div>
 
-            <div className="w-full">
+          <div className="flex-1 flex items-center justify-center w-full py-6">
+            <div className="max-w-lg w-full">
               <Card className="relative overflow-visible flex flex-col justify-center p-6 sm:p-8 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
                   <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-2" />
                   <PressedLavenderSprig className="absolute -bottom-3 -right-2 w-20 h-24 opacity-40 pointer-events-none" />
