@@ -237,28 +237,54 @@ export const DreamyHeroBackdrop: React.FC = () => (
         </linearGradient>
       </defs>
 
-      {/* Corner drifting cloud puffs */}
+      {/* Corner & mid-right drifting cloud puffs */}
       <path
         d="M-30 90C12 90 38 66 48 44C68 58 98 54 114 34C130 16 146 8 175 10L-30 10Z"
         className="fill-[#e6d8fe]/60 dark:fill-[#7658c7]/35"
       />
       <path
-        d="M1470 155C1425 152 1405 130 1392 114C1368 122 1344 108 1338 86C1365 60 1408 56 1470 68Z"
+        d="M1470 168C1420 166 1396 144 1384 126C1356 134 1330 118 1324 94C1356 64 1404 58 1470 72Z"
         className="fill-[#e6d8fe]/65 dark:fill-[#8364d6]/45"
       />
       <path
-        d="M1470 250C1410 252 1365 232 1352 204C1322 208 1302 188 1308 164C1346 150 1388 164 1412 186C1432 178 1455 182 1470 194Z"
-        className="fill-[#f8d7ea]/55 dark:fill-[#7351ba]/35"
+        d="M1470 390C1410 392 1356 364 1342 330C1306 336 1280 308 1288 278C1322 252 1372 260 1406 286C1432 272 1456 276 1470 292Z"
+        className="fill-[#f3d9f8]/60 dark:fill-[#6f4eb8]/42"
       />
 
-      {/* Twinkling 4-point pastel stars */}
+      {/* Twinkling 4-point pastel stars & tiny fairy sparkles */}
       <g className="dm-twinkle">
         <path d="M645 96L648.5 106L658 109.5L648.5 113L645 123L641.5 113L632 109.5L641.5 106Z" fill="#FDE68A" />
         <path d="M775 210L780.5 224L794 229.5L780.5 235L775 249L769.5 235L756 229.5L769.5 224Z" fill="#FDE68A" />
         <path d="M1275 88L1278.5 97L1287 100.5L1278.5 104L1275 113L1271.5 104L1263 100.5L1271.5 97Z" fill="#FDE68A" />
-        <path d="M1345 316L1350.5 329L1363 334.5L1350.5 340L1345 353L1339.5 340L1327 334.5L1339.5 329Z" fill="#FDE68A" />
+        <path d="M1355 304L1361 318L1375 324L1361 330L1355 344L1349 330L1335 324L1349 318Z" fill="#FDE68A" />
+        <path d="M740 442L743 450L751 453L743 456L740 464L737 456L729 453L737 450Z" fill="#FDE68A" />
         <path d="M895 452L898 460L906 463L898 466L895 474L892 466L884 463L892 460Z" fill="#E9D5FF" />
       </g>
+
+      {/* Small floating 5-petal blossoms in the sky */}
+      {[
+        { x: 632, y: 274, scale: 0.56, petal: '#F3C6EB', center: '#FEF08A' },
+        { x: 668, y: 248, scale: 0.44, petal: '#DDD6FE', center: '#FEF08A' },
+        { x: 1332, y: 212, scale: 0.52, petal: '#E9B8F7', center: '#FEF08A' },
+      ].map((f, idx) => (
+        <g key={`sky-fl-${idx}`} transform={`translate(${f.x}, ${f.y}) scale(${f.scale})`} opacity="0.9">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-9"
+              rx="6.4"
+              ry="8.6"
+              fill={f.petal}
+              stroke="#8B74EB"
+              strokeOpacity="0.35"
+              strokeWidth="1.2"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="4.6" fill={f.center} />
+        </g>
+      ))}
 
       {/* Rolling back clouds across bottom of hero */}
       <path
@@ -296,17 +322,18 @@ export const DreamyHeroBackdrop: React.FC = () => (
         className="hidden dark:block"
       />
 
-      {/* Small pastel blossoms rising from the clouds */}
+      {/* Stemmed pastel flowers rising along the bottom clouds */}
       {[
         { x: 525, y: 552, scale: 1.0, petal: '#D8B4FE', center: '#FDE68A' },
         { x: 562, y: 584, scale: 0.78, petal: '#F9A8D4', center: '#FEF08A' },
-        { x: 918, y: 500, scale: 0.85, petal: '#FBCFE8', center: '#FDE68A' },
-        { x: 956, y: 545, scale: 0.72, petal: '#DDD6FE', center: '#FDE68A' },
-        { x: 1385, y: 552, scale: 0.95, petal: '#C084FC', center: '#FDE68A' },
+        { x: 702, y: 520, scale: 1.08, petal: '#D8B4FE', center: '#FDE68A' },
+        { x: 752, y: 564, scale: 0.74, petal: '#A78BFA', center: '#FEF08A' },
+        { x: 1385, y: 534, scale: 1.02, petal: '#C084FC', center: '#FDE68A' },
       ].map((f, idx) => (
         <g key={idx} transform={`translate(${f.x}, ${f.y}) scale(${f.scale})`}>
-          <path d="M0 10C0 28 2 48 0 68" stroke="#6EB594" strokeOpacity="0.65" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M0 36C-11 30 -16 20 -13 13C-5 17 0 25 0 36Z" fill="#7AC7A1" fillOpacity="0.65" />
+          <path d="M0 10C0 28 2 48 0 68" stroke="#6EB594" strokeOpacity="0.72" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M0 36C-11 30 -16 20 -13 13C-5 17 0 25 0 36Z" fill="#7AC7A1" fillOpacity="0.72" />
+          <path d="M1 44C11 38 16 29 13 22C6 26 1 34 1 44Z" fill="#6EB594" fillOpacity="0.68" />
           {[0, 72, 144, 216, 288].map((deg) => (
             <ellipse
               key={deg}
@@ -315,7 +342,10 @@ export const DreamyHeroBackdrop: React.FC = () => (
               rx="6.2"
               ry="8.5"
               fill={f.petal}
-              fillOpacity="0.92"
+              fillOpacity="0.94"
+              stroke="#7A5DA8"
+              strokeOpacity="0.35"
+              strokeWidth="1.1"
               transform={`rotate(${deg})`}
             />
           ))}
@@ -325,4 +355,73 @@ export const DreamyHeroBackdrop: React.FC = () => (
     </svg>
   </div>
 );
+
+export const BunnyCloudPedestal: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 420 140"
+    fill="none"
+    aria-hidden="true"
+    className={cn('pointer-events-none select-none', className)}
+  >
+    <defs>
+      <radialGradient id="dmPedestalGlowLight" cx="50%" cy="46%" r="50%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+        <stop offset="55%" stopColor="#F3E8FF" stopOpacity="0.88" />
+        <stop offset="100%" stopColor="#E9D5FF" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="dmPedestalGlowDark" cx="50%" cy="46%" r="50%">
+        <stop offset="0%" stopColor="#F9E8FF" stopOpacity="0.75" />
+        <stop offset="52%" stopColor="#B89BFF" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#5D42A6" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Soft glowing puff directly beneath bunny's feet */}
+    <ellipse cx="210" cy="86" rx="160" ry="44" fill="url(#dmPedestalGlowLight)" className="block dark:hidden" />
+    <ellipse cx="210" cy="86" rx="160" ry="44" fill="url(#dmPedestalGlowDark)" className="hidden dark:block" />
+
+    {/* Fluffy cloud billows */}
+    <path
+      d="M52 118C56 84 88 72 118 82C136 52 182 46 212 62C242 46 286 52 304 82C334 72 366 84 370 118Z"
+      className="fill-white/90 dark:fill-[#d7beff]/45"
+    />
+    <path
+      d="M24 128C32 96 68 88 94 98C120 74 166 76 190 92C216 74 264 76 288 98C318 86 364 94 396 128Z"
+      className="fill-[#f3e8ff]/90 dark:fill-[#9b7be8]/55"
+    />
+
+    {/* Flanking cute pastel flowers sprouting from the bunny's cloud cushion */}
+    {[
+      { x: 66, y: 48, scale: 0.95, petal: '#F5C4E8', center: '#FDE68A', stemH: 52 },
+      { x: 344, y: 58, scale: 0.88, petal: '#DFC7FF', center: '#FDE68A', stemH: 46 },
+    ].map((f, idx) => (
+      <g key={idx} transform={`translate(${f.x}, ${f.y}) scale(${f.scale})`}>
+        <path
+          d={`M0 8Q2 ${f.stemH * 0.55} 0 ${f.stemH}`}
+          stroke="#6EB594"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path d="M0 30C-11 24 -14 15 -10 10C-4 14 0 21 0 30Z" fill="#7AC7A1" />
+        <path d="M1 36C11 31 14 23 10 17C4 21 1 28 1 36Z" fill="#6EB594" />
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <ellipse
+            key={deg}
+            cx="0"
+            cy="-9"
+            rx="6.5"
+            ry="8.8"
+            fill={f.petal}
+            stroke="#7B5E7B"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        <circle cx="0" cy="0" r="4.8" fill={f.center} stroke="#D9A84E" strokeOpacity="0.45" strokeWidth="1" />
+      </g>
+    ))}
+  </svg>
+);
+
 

@@ -45,6 +45,7 @@ import { ThemeSwitcher } from '../ThemeSwitcher';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
 import {
+  BunnyCloudPedestal,
   DreamyCloudMoon,
   DreamyHeroBackdrop,
   PastelButterfly,
@@ -478,53 +479,135 @@ export const AuthFlow: React.FC = () => {
                   {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
                 </motion.div>
 
-                {/* Right Column: Dreamy Cloud Stage + Jumping Two-Legged Bunny */}
+                {/* Right Column: Dreamy Cloud Stage + Flowers + Sparkles + Butterflies + Jumping Bunny */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-6 relative min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center pt-2 pb-4 select-none"
+                  className="lg:col-span-6 relative min-h-[340px] sm:min-h-[395px] flex flex-col items-center justify-end pt-6 pb-2 select-none"
                 >
-                  {/* Delicate glowing ribbon trail around the bunny */}
+                  {/* Delicate glowing ribbon trails around the bunny */}
                   <svg
-                    viewBox="0 0 420 340"
+                    viewBox="0 0 460 360"
                     fill="none"
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 w-full h-full opacity-75"
+                    className="pointer-events-none absolute inset-0 w-full h-full opacity-85"
                   >
                     <defs>
-                      <linearGradient id="dmBunnyRibbon" x1="80" y1="60" x2="360" y2="280" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#F5D0FE" stopOpacity="0.85" />
-                        <stop offset="50%" stopColor="#C4B5FD" stopOpacity="0.45" />
-                        <stop offset="100%" stopColor="#FBCFE8" stopOpacity="0" />
+                      <linearGradient id="dmBunnyRibbon" x1="150" y1="68" x2="40" y2="310" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#F5D0FE" stopOpacity="0.95" />
+                        <stop offset="48%" stopColor="#C4B5FD" stopOpacity="0.6" />
+                        <stop offset="100%" stopColor="#E9D5FF" stopOpacity="0.1" />
+                      </linearGradient>
+                      <linearGradient id="dmBunnyRibbonRight" x1="330" y1="220" x2="395" y2="278" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#F5D0FE" stopOpacity="0.7" />
+                        <stop offset="100%" stopColor="#C4B5FD" stopOpacity="0" />
                       </linearGradient>
                     </defs>
                     <path
-                      d="M150 64C76 92 78 138 158 154C268 176 346 210 282 268C228 318 98 314 54 294"
+                      d="M168 72C94 96 86 154 176 172C280 194 140 242 28 312"
                       stroke="url(#dmBunnyRibbon)"
                       strokeWidth="2.2"
                       strokeLinecap="round"
                     />
+                    <path
+                      d="M326 226C364 234 388 254 374 274"
+                      stroke="url(#dmBunnyRibbonRight)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    {/* Diamond sparkle at the upper swoosh tip */}
+                    <path d="M170 64L172 70L178 72L172 74L170 80L168 74L162 72L168 70Z" fill="#F5D0FE" />
                   </svg>
 
-                  <PastelButterfly className="absolute left-[14%] sm:left-[22%] top-2 w-10 h-9 opacity-90 pointer-events-none" />
-                  <SparkleCluster className="absolute left-[12%] sm:left-[18%] top-20 w-10 h-10 opacity-85 pointer-events-none" />
+                  {/* Paired fluttering pastel butterflies */}
+                  <PastelButterfly className="absolute left-[14%] sm:left-[18%] top-2 w-11 h-10 opacity-95 pointer-events-none" />
+                  <PastelButterfly className="hidden sm:block absolute right-[10%] top-8 w-8 h-7 opacity-85 rotate-12 pointer-events-none" />
 
-                  {/* Subtle hand-drawn pastel heart */}
+                  {/* Plump golden 4-point star + sparkle cluster on left */}
+                  <svg
+                    viewBox="0 0 36 36"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[10%] sm:left-[13%] top-[24%] w-7 h-7 dm-twinkle"
+                  >
+                    <path
+                      d="M18 3C20.2 12 24 15.8 33 18C24 20.2 20.2 24 18 33C15.8 24 12 20.2 3 18C12 15.8 15.8 12 18 3Z"
+                      fill="#FDE68A"
+                    />
+                  </svg>
+                  <SparkleCluster className="absolute left-[8%] sm:left-[11%] bottom-[32%] w-10 h-10 opacity-85 pointer-events-none" />
+
+                  {/* Floating pastel 5-petal flowers beside the bunny's left side */}
+                  <svg
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[16%] sm:left-[21%] top-[38%] w-7 h-7 dm-float"
+                  >
+                    {[0, 72, 144, 216, 288].map((deg) => (
+                      <ellipse
+                        key={deg}
+                        cx="20"
+                        cy="10"
+                        rx="5.2"
+                        ry="7.4"
+                        fill="#EAB8F5"
+                        stroke="#7A5DA8"
+                        strokeOpacity="0.38"
+                        strokeWidth="1"
+                        transform={`rotate(${deg} 20 20)`}
+                      />
+                    ))}
+                    <circle cx="20" cy="20" r="4.2" fill="#FEF08A" />
+                  </svg>
+                  <svg
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[14%] sm:left-[18%] bottom-[26%] w-8 h-8 dm-float-slow"
+                  >
+                    {[0, 72, 144, 216, 288].map((deg) => (
+                      <ellipse
+                        key={deg}
+                        cx="20"
+                        cy="10"
+                        rx="5.4"
+                        ry="7.6"
+                        fill="#F8D2EC"
+                        stroke="#7B5E7B"
+                        strokeOpacity="0.4"
+                        strokeWidth="1"
+                        transform={`rotate(${deg} 20 20)`}
+                      />
+                    ))}
+                    <circle cx="20" cy="20" r="4.4" fill="#FDE68A" />
+                  </svg>
+
+                  {/* Top-right golden star & hand-drawn pastel heart */}
+                  <svg
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-[16%] sm:right-[20%] top-[10%] w-5 h-5 dm-twinkle"
+                  >
+                    <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5Z" fill="#FDE68A" />
+                  </svg>
                   <svg
                     viewBox="0 0 36 32"
                     fill="none"
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-[12%] sm:right-[16%] top-[44%] w-7 h-7 opacity-80 dm-float"
+                    className="pointer-events-none absolute right-[12%] sm:right-[15%] top-[40%] w-7 h-7 opacity-85 dm-float"
                   >
                     <path
                       d="M18 28C18 28 5 19.5 5 11.2C5 7.4 8 4.5 11.6 4.5C14.1 4.5 16.4 6 18 8.2C19.6 6 21.9 4.5 24.4 4.5C28 4.5 31 7.4 31 11.2C31 19.5 18 28 18 28Z"
-                      className="stroke-[#8b74eb]/75 dark:stroke-[#f5e8ff]/85"
+                      className="stroke-[#8b74eb]/80 dark:stroke-[#f5e8ff]/90"
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </svg>
+                  <SparkleCluster className="absolute right-[6%] sm:right-[9%] top-[48%] w-10 h-10 opacity-85 pointer-events-none" />
 
                   <motion.div
                     animate={{
@@ -586,15 +669,18 @@ export const AuthFlow: React.FC = () => {
                     aria-hidden="true"
                     animate={{
                       scaleX: [1, 0.72, 1, 0.84, 1],
-                      opacity: [0.32, 0.14, 0.32, 0.2, 0.32],
+                      opacity: [0.34, 0.14, 0.34, 0.2, 0.34],
                     }}
                     transition={{
                       duration: 1.8,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
-                    className="w-32 h-3.5 rounded-full bg-[#7c5ce0]/40 dark:bg-[#2a1959]/60 blur-[5px] -mt-2"
+                    className="relative z-10 w-32 h-3.5 rounded-full bg-[#7c5ce0]/45 dark:bg-[#2a1959]/65 blur-[5px] -mt-2"
                   />
+
+                  {/* Glowing pastel cloud pedestal with stemmed flowers right under the bunny */}
+                  <BunnyCloudPedestal className="w-[340px] sm:w-[400px] -mt-20 relative z-0" />
                 </motion.div>
               </div>
 
