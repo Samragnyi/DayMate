@@ -611,12 +611,15 @@ export const AuthFlow: React.FC = () => {
 
                   <motion.div
                     animate={{
-                      y: [0, -24, 0, -14, 0],
-                      scaleY: [0.95, 1.05, 0.94, 1.03, 0.95],
-                      scaleX: [1.03, 0.97, 1.04, 0.98, 1.03],
+                      y: [0, -26, 0, -26, 0],
+                      x: [-5, 0, 5, 0, -5],
+                      rotate: [-3.5, 0, 3.5, 0, -3.5],
+                      scaleY: [0.95, 1.05, 0.95, 1.05, 0.95],
+                      scaleX: [1.03, 0.97, 1.03, 0.97, 1.03],
                     }}
                     transition={{
-                      duration: 1.8,
+                      duration: 1.6,
+                      times: [0, 0.25, 0.5, 0.75, 1],
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
@@ -624,39 +627,86 @@ export const AuthFlow: React.FC = () => {
                   >
                     <div
                       role="img"
-                      aria-label="Pastel white bunny standing and jumping joyfully on both legs while waving both paws"
+                      aria-label="Pastel white bunny hopping alternately from one leg to the other while waving the opposite paw"
                       className="relative aspect-[702/991] w-48 sm:w-56 md:w-60 drop-shadow-[0_14px_26px_rgba(139,116,235,0.28)]"
                     >
+                      {/* Left leg (viewer's left): planted at t=0, tucked up playfully at t=0.5 */}
+                      <motion.img
+                        src="/src/assets/images/bunny_leg_left.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        animate={{
+                          y: [0, -8, -19, -5, 0],
+                          rotate: [0, 8, 16, 4, 0],
+                        }}
+                        transition={{
+                          duration: 1.6,
+                          times: [0, 0.25, 0.5, 0.75, 1],
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }}
+                        style={{ transformOrigin: '40.81% 84.76%' }}
+                        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
+                      />
+                      {/* Right leg (viewer's right): tucked up playfully at t=0, planted at t=0.5 */}
+                      <motion.img
+                        src="/src/assets/images/bunny_leg_right.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        animate={{
+                          y: [-19, -5, 0, -8, -19],
+                          rotate: [-16, -4, 0, -8, -16],
+                        }}
+                        transition={{
+                          duration: 1.6,
+                          times: [0, 0.25, 0.5, 0.75, 1],
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }}
+                        style={{ transformOrigin: '60.54% 84.36%' }}
+                        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
+                      />
+                      {/* Left arm (viewer's left): relaxed at t=0 (left leg planted), waves wide UP at t=0.5 (right leg planted) */}
                       <motion.img
                         src="/src/assets/images/bunny_arm_left.png"
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"
-                        animate={{ rotate: [-12, 10, -12] }}
+                        animate={{
+                          rotate: [-14, 4, 22, -6, -14],
+                        }}
                         transition={{
-                          duration: 0.9,
+                          duration: 1.6,
+                          times: [0, 0.25, 0.5, 0.75, 1],
                           repeat: Infinity,
                           ease: 'easeInOut',
                         }}
                         style={{ transformOrigin: '20.94% 52.47%' }}
                         className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
                       />
+                      {/* Right arm (viewer's right): waves wide UP at t=0 (left leg planted), relaxed at t=0.5 (right leg planted) */}
                       <motion.img
                         src="/src/assets/images/bunny_arm_right.png"
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"
-                        animate={{ rotate: [12, -10, 12] }}
+                        animate={{
+                          rotate: [-22, 6, 14, -4, -22],
+                        }}
                         transition={{
-                          duration: 0.9,
+                          duration: 1.6,
+                          times: [0, 0.25, 0.5, 0.75, 1],
                           repeat: Infinity,
                           ease: 'easeInOut',
                         }}
                         style={{ transformOrigin: '78.21% 52.47%' }}
                         className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
                       />
+                      {/* Bunny torso / head / belly curve sitting cleanly in front of all limbs */}
                       <img
-                        src="/src/assets/images/bunny_body_jump.png"
+                        src="/src/assets/images/bunny_body_torso.png"
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"
@@ -668,11 +718,13 @@ export const AuthFlow: React.FC = () => {
                   <motion.div
                     aria-hidden="true"
                     animate={{
-                      scaleX: [1, 0.72, 1, 0.84, 1],
-                      opacity: [0.34, 0.14, 0.34, 0.2, 0.34],
+                      x: [-8, 0, 8, 0, -8],
+                      scaleX: [0.9, 0.66, 0.9, 0.66, 0.9],
+                      opacity: [0.36, 0.14, 0.36, 0.14, 0.36],
                     }}
                     transition={{
-                      duration: 1.8,
+                      duration: 1.6,
+                      times: [0, 0.25, 0.5, 0.75, 1],
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
