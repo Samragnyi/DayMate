@@ -60,7 +60,7 @@ import { Button, Card, CircularProgress, Input } from '../ui/Primitives';
 type AuthScreen = 'welcome' | 'login' | 'signup' | 'forgot' | 'reset';
 
 export const AuthFlow: React.FC = () => {
-  const { user, theme, setTheme, isDarkActive, logout, enterDemoMode } = useDayMate();
+  const { user, theme, setTheme, logout, enterDemoMode } = useDayMate();
 
   const [screen, setScreen] = useState<AuthScreen>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -295,10 +295,6 @@ export const AuthFlow: React.FC = () => {
   const doneCount = previewHabits.filter((h) => h.done).length;
   const bloomPercent = Math.round((doneCount / previewHabits.length) * 100);
   const liveScore = 58 + Math.round((doneCount / previewHabits.length) * 42);
-
-  const authArtwork = isDarkActive
-    ? '/src/assets/images/companion_sleepy_cloud_1798620773912.jpg'
-    : '/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg';
 
   return (
     <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col">
@@ -1285,7 +1281,7 @@ export const AuthFlow: React.FC = () => {
       ) : (
         /* Focused Auth Forms (Login / Sign Up / Forgot / Reset) */
         <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 lg:py-10">
-          <div className="max-w-6xl w-full space-y-4">
+          <div className="max-w-lg w-full space-y-4">
             <div className="flex items-center justify-start">
               <Button
                 type="button"
@@ -1306,40 +1302,8 @@ export const AuthFlow: React.FC = () => {
               </Button>
             </div>
 
-            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              {/* Left Stationery Showcase */}
-              <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-                <div className="relative flex-1 min-h-[280px] overflow-hidden rounded-3xl border border-[var(--dm-border)] bg-[var(--dm-surface)] shadow-sm">
-                  <img
-                    src={authArtwork}
-                    alt="DayMate lavender stationery journal"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1f1635]/85 via-[#1f1635]/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
-                    <p className="font-hand text-xl text-purple-200 mb-1">
-                      Routines · Habits · Wellness · Sleep
-                    </p>
-                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-lg" style={{ textWrap: 'balance' }}>
-                      Open your cozy daily diary and step gently into today.
-                    </h1>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-4 px-1 text-xs text-[var(--dm-text-muted)]">
-                  <button
-                    type="button"
-                    onClick={() => enterDemoMode(false)}
-                    className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                  >
-                    Explore Interactive Demo instead
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Auth Card */}
-              <div className="lg:col-span-6 flex flex-col">
-                <Card className="relative overflow-visible flex-1 flex flex-col justify-center p-6 sm:p-8 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
+            <div className="w-full">
+              <Card className="relative overflow-visible flex flex-col justify-center p-6 sm:p-8 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)]">
                   <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-2" />
                   <PressedLavenderSprig className="absolute -bottom-3 -right-2 w-20 h-24 opacity-40 pointer-events-none" />
 
@@ -1622,6 +1586,15 @@ export const AuthFlow: React.FC = () => {
                     </form>
                   )}
                 </Card>
+
+              <div className="flex items-center justify-center pt-3 text-xs text-[var(--dm-text-muted)]">
+                <button
+                  type="button"
+                  onClick={() => enterDemoMode(false)}
+                  className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                >
+                  Explore Interactive Demo instead
+                </button>
               </div>
             </div>
           </div>
