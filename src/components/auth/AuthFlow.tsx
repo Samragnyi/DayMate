@@ -8,7 +8,7 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -59,220 +59,261 @@ import { Button, Card, CircularProgress, Input } from '../ui/Primitives';
 
 type AuthScreen = 'welcome' | 'login' | 'signup' | 'forgot' | 'reset';
 
+type PeekSide = 'top' | 'right' | 'bottom' | 'left';
+const PEEK_SIDES: PeekSide[] = ['top', 'right', 'bottom', 'left'];
+
 /**
- * Animated bunny hiding behind the top-right edge of the auth card.
+ * Single edge-anchored transform frame per card border:
+ * origin sits right ON the edge with local -Y pointing OUTWARD from the card.
+ */
+const PEEK_SIDE_ANCHOR: Record<PeekSide, { className: string; rotation: number }> = {
+  top: { className: 'top-0 right-[92px] sm:right-[112px]', rotation: 0 },
+  right: { className: 'right-0 top-[44%]', rotation: 90 },
+  bottom: { className: 'bottom-0 left-[92px] sm:left-[112px]', rotation: 180 },
+  left: { className: 'left-0 top-[44%]', rotation: -90 },
+};
+
+/**
+ * Animated bunny hiding behind all four sides of the auth card.
  * Reuses the aligned 702x991 sprite torso + synced SVG blinking eyes and smile.
  */
-const PeekingLoginBunny: React.FC = () => (
-  <div
-    role="img"
-    aria-label="Pastel white bunny peeking shyly over the top edge of the login card while blinking and smiling"
-    className="pointer-events-none select-none absolute -top-[104px] sm:-top-[126px] right-4 sm:right-6 z-0 w-40 sm:w-48"
-  >
-    <motion.div
-      animate={{
-        y: [16, 0, 0, 10, 16],
-        rotate: [-2.5, 2, 2, -3.5, -2.5],
-      }}
-      transition={{
-        duration: 4.4,
-        times: [0, 0.22, 0.62, 0.84, 1],
-        repeat: Infinity,
-        ease: 'easeInOut',
-      }}
-      className="relative aspect-[702/991] w-full origin-bottom drop-shadow-[0_10px_22px_rgba(139,116,235,0.24)]"
-    >
-      {/* Torso / head / ears / hair clip / rosy cheeks */}
-      <img
-        src="/src/assets/images/bunny_body_torso.png"
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        className="relative z-10 w-full h-full object-contain"
-      />
-
-      {/* Aligned animated SVG eyes & smile */}
-      <svg
-        viewBox="0 0 702 991"
-        fill="none"
-        aria-hidden="true"
-        className="absolute inset-0 z-20 w-full h-full"
+const PeekingLoginBunny: React.FC<{ side: PeekSide }> = ({ side }) => {
+  const { className, rotation } = PEEK_SIDE_ANCHOR[side];
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={side}
+        exit={{ transition: { duration: 0.36 } }}
+        className={`pointer-events-none select-none absolute ${className} z-0 w-0 h-0`}
+        style={{ transform: `rotate(${rotation}deg)` }}
       >
-        <defs>
-          <clipPath id="bunny-peek-open-smile-clip">
-            <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" />
-          </clipPath>
-        </defs>
+        <motion.div
+          role="img"
+          aria-label="Pastel white bunny peeking shyly around every side of the login card while blinking and smiling"
+          initial={{ y: 120, rotate: 0 }}
+          animate={{
+            y: [120, 0, 0, 12, 0],
+            rotate: [0, -2.5, 2.5, -3, 0],
+          }}
+          exit={{
+            y: 120,
+            rotate: 0,
+            transition: { duration: 0.36, ease: 'easeIn' },
+          }}
+          transition={{
+            duration: 2.6,
+            times: [0, 0.18, 0.56, 0.78, 1],
+            ease: 'easeInOut',
+          }}
+          className="relative -top-[96px] sm:-top-[108px] -ml-[72px] sm:-ml-[80px] aspect-[702/991] w-36 sm:w-40 origin-bottom drop-shadow-[0_10px_22px_rgba(139,116,235,0.24)]"
+        >
+          {/* Torso / head / ears / hair clip / rosy cheeks */}
+          <img
+            src="/src/assets/images/bunny_body_torso.png"
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="relative z-10 w-full h-full object-contain"
+          />
 
-        {/* Left eye */}
-        <g transform="translate(241 377.5) rotate(6.96)">
-          <motion.g
-            animate={{
-              scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1, 1],
-              opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.28, 0.31, 0.39, 0.42, 0.68, 0.71, 0.76, 0.79, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
-            <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.65" />
-          </motion.g>
-          <motion.path
-            d="M -18 5 Q 0 -14 18 5"
-            stroke="#795144"
-            strokeWidth="7.5"
-            strokeLinecap="round"
+          {/* Aligned animated SVG eyes & smile */}
+          <svg
+            viewBox="0 0 702 991"
             fill="none"
-            animate={{
-              opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0],
-              scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6, 0.6],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.28, 0.31, 0.39, 0.42, 0.68, 0.71, 0.76, 0.79, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        </g>
-
-        {/* Right eye */}
-        <g transform="translate(413 398.5) rotate(6.96)">
-          <motion.g
-            animate={{
-              scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1, 1],
-              opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.28, 0.31, 0.39, 0.42, 0.68, 0.71, 0.76, 0.79, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
+            aria-hidden="true"
+            className="absolute inset-0 z-20 w-full h-full"
           >
-            <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
-            <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.65" />
-          </motion.g>
-          <motion.path
-            d="M -18 5 Q 0 -14 18 5"
-            stroke="#795144"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-            fill="none"
-            animate={{
-              opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0],
-              scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6, 0.6],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.28, 0.31, 0.39, 0.42, 0.68, 0.71, 0.76, 0.79, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        </g>
+            <defs>
+              <clipPath id="bunny-peek-open-smile-clip">
+                <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" />
+              </clipPath>
+            </defs>
 
-        {/* Nose & shy-to-happy smile */}
-        <g transform="translate(318 408) rotate(6.96)">
-          <path
-            d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z"
-            fill="#7b5147"
-          />
-          <line x1="0" y1="-4" x2="0" y2="3" stroke="#795144" strokeWidth="5.5" strokeLinecap="round" />
-
-          {/* Sweet :3 smile */}
-          <motion.path
-            d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
-            stroke="#795144"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            animate={{
-              opacity: [1, 1, 0, 0, 1, 1],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.24, 0.3, 0.56, 0.62, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-
-          {/* Cheerful open smile while peeking happily */}
-          <motion.g
-            animate={{
-              opacity: [0, 0, 1, 1, 0, 0],
-              scaleY: [0.2, 0.2, 1.02, 1.02, 0.2, 0.2],
-              scaleX: [0.85, 0.85, 1.02, 1.02, 0.85, 0.85],
-            }}
-            transition={{
-              duration: 4.4,
-              times: [0, 0.24, 0.3, 0.56, 0.62, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            <path
-              d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
-              fill="#c96f80"
-            />
-            <g clipPath="url(#bunny-peek-open-smile-clip)">
-              <ellipse cx="0" cy="23" rx="15" ry="9" fill="#f7b2c1" />
+            {/* Left eye */}
+            <g transform="translate(241 377.5) rotate(6.96)">
+              <motion.g
+                animate={{
+                  scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1],
+                  opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1],
+                }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.28, 0.32, 0.41, 0.45, 0.68, 0.72, 0.77, 0.81],
+                  ease: 'easeInOut',
+                }}
+              >
+                <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.65" />
+              </motion.g>
+              <motion.path
+                d="M -18 5 Q 0 -14 18 5"
+                stroke="#795144"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+                fill="none"
+                animate={{
+                  opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0],
+                  scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6],
+                }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.28, 0.32, 0.41, 0.45, 0.68, 0.72, 0.77, 0.81],
+                  ease: 'easeInOut',
+                }}
+              />
             </g>
-            <path
-              d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
-              stroke="#795144"
-              strokeWidth="5.5"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </motion.g>
-        </g>
-      </svg>
-    </motion.div>
-  </div>
-);
+
+            {/* Right eye */}
+            <g transform="translate(413 398.5) rotate(6.96)">
+              <motion.g
+                animate={{
+                  scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1],
+                  opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1],
+                }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.28, 0.32, 0.41, 0.45, 0.68, 0.72, 0.77, 0.81],
+                  ease: 'easeInOut',
+                }}
+              >
+                <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.65" />
+              </motion.g>
+              <motion.path
+                d="M -18 5 Q 0 -14 18 5"
+                stroke="#795144"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+                fill="none"
+                animate={{
+                  opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0],
+                  scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6],
+                }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.28, 0.32, 0.41, 0.45, 0.68, 0.72, 0.77, 0.81],
+                  ease: 'easeInOut',
+                }}
+              />
+            </g>
+
+            {/* Nose & shy-to-happy smile */}
+            <g transform="translate(318 408) rotate(6.96)">
+              <path
+                d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z"
+                fill="#7b5147"
+              />
+              <line x1="0" y1="-4" x2="0" y2="3" stroke="#795144" strokeWidth="5.5" strokeLinecap="round" />
+
+              {/* Sweet :3 smile */}
+              <motion.path
+                d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
+                stroke="#795144"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+                animate={{ opacity: [1, 1, 0, 0, 1, 1] }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.24, 0.32, 0.66, 0.74, 1],
+                  ease: 'easeInOut',
+                }}
+              />
+
+              {/* Cheerful open smile while peeking happily */}
+              <motion.g
+                animate={{
+                  opacity: [0, 0, 1, 1, 0, 0],
+                  scaleY: [0.2, 0.2, 1.02, 1.02, 0.2, 0.2],
+                  scaleX: [0.85, 0.85, 1.02, 1.02, 0.85, 0.85],
+                }}
+                transition={{
+                  duration: 2.6,
+                  times: [0, 0.24, 0.32, 0.66, 0.74, 1],
+                  ease: 'easeInOut',
+                }}
+              >
+                <path
+                  d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+                  fill="#c96f80"
+                />
+                <g clipPath="url(#bunny-peek-open-smile-clip)">
+                  <ellipse cx="0" cy="23" rx="15" ry="9" fill="#f7b2c1" />
+                </g>
+                <path
+                  d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+                  stroke="#795144"
+                  strokeWidth="5.5"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </motion.g>
+            </g>
+          </svg>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 /**
- * Little curled bunny paws gripping the top border of the login card.
+ * Little curled bunny paws gripping whichever border of the login card she is peeking over.
  */
-const PeekingBunnyPaws: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none select-none absolute -top-[11px] right-[58px] sm:right-[72px] z-20 flex items-end gap-6 sm:gap-7"
-  >
-    {[0, 1].map((idx) => (
-      <motion.svg
-        key={idx}
-        viewBox="0 0 38 24"
-        fill="none"
-        className="w-8 sm:w-9 h-auto drop-shadow-[0_3px_4px_rgba(44,34,66,0.22)]"
-        animate={{ y: [1.5, 0, 0, 1, 1.5] }}
-        transition={{
-          duration: 4.4,
-          times: [0, 0.22, 0.62, 0.84, 1],
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+const PeekingBunnyPaws: React.FC<{ side: PeekSide }> = ({ side }) => {
+  const { className, rotation } = PEEK_SIDE_ANCHOR[side];
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={side}
+        aria-hidden="true"
+        exit={{ transition: { duration: 0.25 } }}
+        className={`pointer-events-none select-none absolute ${className} z-20 w-0 h-0`}
+        style={{ transform: `rotate(${rotation}deg)` }}
       >
-        <path
-          d="M 4 14 C 4 6, 11 2.5, 19 2.5 C 27 2.5, 34 6, 34 14 C 34 19, 29.5 21.5, 19 21.5 C 8.5 21.5, 4 19, 4 14 Z"
-          fill="#fbeae2"
-          stroke="#795144"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <path d="M 14 14.5 C 14 16.5, 14 18.5, 14.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-        <path d="M 24 14.5 C 24 16.5, 24 18.5, 23.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-      </motion.svg>
-    ))}
-  </div>
-);
+        <motion.div
+          initial={{ opacity: 0, scaleY: 0.4, y: 6 }}
+          animate={{
+            opacity: [0, 1, 1, 1, 1],
+            scaleY: [0.4, 1, 1, 1, 1],
+            y: [6, 0, 0, 1.5, 0],
+          }}
+          exit={{
+            opacity: 0,
+            scaleY: 0.4,
+            y: 6,
+            transition: { duration: 0.25, ease: 'easeIn' },
+          }}
+          transition={{
+            duration: 2.6,
+            times: [0, 0.18, 0.56, 0.78, 1],
+            ease: 'easeInOut',
+          }}
+          className="relative -top-[10px] -ml-[42px] sm:-ml-[48px] w-[84px] sm:w-[96px] flex items-end justify-between"
+        >
+          {[0, 1].map((idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 38 24"
+              fill="none"
+              className="w-7 sm:w-8 h-auto drop-shadow-[0_3px_4px_rgba(44,34,66,0.22)]"
+            >
+              <path
+                d="M 4 14 C 4 6, 11 2.5, 19 2.5 C 27 2.5, 34 6, 34 14 C 34 19, 29.5 21.5, 19 21.5 C 8.5 21.5, 4 19, 4 14 Z"
+                fill="#fbeae2"
+                stroke="#795144"
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              <path d="M 14 14.5 C 14 16.5, 14 18.5, 14.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+              <path d="M 24 14.5 C 24 16.5, 24 18.5, 23.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+            </svg>
+          ))}
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 export const AuthFlow: React.FC = () => {
   const { user, theme, setTheme, logout, enterDemoMode } = useDayMate();
@@ -284,6 +325,15 @@ export const AuthFlow: React.FC = () => {
     }
     return 'welcome';
   });
+  const [peekSide, setPeekSide] = useState<PeekSide>('top');
+
+  useEffect(() => {
+    if (screen === 'welcome') return;
+    const timer = window.setInterval(() => {
+      setPeekSide((prev) => PEEK_SIDES[(PEEK_SIDES.indexOf(prev) + 1) % PEEK_SIDES.length]);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [screen]);
 
   const [selectedTemplateId, setSelectedTemplateId] = useState(ROUTINE_TEMPLATES[0].id);
   const [name, setName] = useState('');
@@ -1495,8 +1545,8 @@ export const AuthFlow: React.FC = () => {
         </main>
       ) : (
         /* Focused Auth Forms (Login / Sign Up / Forgot / Reset) */
-        <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 lg:py-8">
-          <div className="w-full max-w-7xl mx-auto flex items-center justify-start">
+        <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 lg:py-8 overflow-x-clip">
+          <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
             <Button
               type="button"
               variant="outline"
@@ -1514,12 +1564,20 @@ export const AuthFlow: React.FC = () => {
               <ArrowLeft className="w-4 h-4" />
               {screen === 'forgot' || screen === 'reset' ? 'Back to Log In' : 'Back'}
             </Button>
+
+            <button
+              type="button"
+              onClick={() => enterDemoMode(false)}
+              className="text-xs font-medium text-[var(--dm-accent)] hover:underline cursor-pointer"
+            >
+              Explore Interactive Demo instead
+            </button>
           </div>
 
-          <div className="flex-1 flex items-center justify-center w-full pt-24 sm:pt-28 pb-6">
+          <div className="flex-1 flex items-center justify-center w-full py-24 sm:py-28">
             <div className="relative max-w-lg w-full">
-              <PeekingLoginBunny />
-              <PeekingBunnyPaws />
+              <PeekingLoginBunny side={peekSide} />
+              <PeekingBunnyPaws side={peekSide} />
               <Card className="relative z-10 overflow-visible flex flex-col justify-center p-6 sm:p-8 bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)]">
                   <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-2" />
                   <PressedLavenderSprig className="absolute -bottom-3 -right-2 w-20 h-24 opacity-40 pointer-events-none" />
@@ -1803,16 +1861,6 @@ export const AuthFlow: React.FC = () => {
                     </form>
                   )}
                 </Card>
-
-              <div className="flex items-center justify-center pt-3 text-xs text-[var(--dm-text-muted)]">
-                <button
-                  type="button"
-                  onClick={() => enterDemoMode(false)}
-                  className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                >
-                  Explore Interactive Demo instead
-                </button>
-              </div>
             </div>
           </div>
         </main>
