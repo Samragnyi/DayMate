@@ -679,13 +679,13 @@ export const AuthFlow: React.FC = () => {
                     className="relative z-10 w-32 h-3.5 rounded-full bg-[#7c5ce0]/45 dark:bg-[#2a1959]/65 blur-[5px] -mt-2"
                   />
 
-                  {/* Glowing pastel cloud pedestal with stemmed flowers right under the bunny */}
-                  <BunnyCloudPedestal className="w-[340px] sm:w-[400px] -mt-20 relative z-0" />
+                  {/* Soft landing glow halo + flanking flowers resting seamlessly on the continuous cloud land */}
+                  <BunnyCloudPedestal className="w-[330px] sm:w-[390px] -mt-24 relative z-0" />
                 </motion.div>
               </div>
 
               {/* Bottom 3-Card Hero Strip: Interactive Diary, Gentle Reminder & Sleep Sanctuary */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-8 lg:mt-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-4 lg:mt-6">
                 {/* Interactive Try-Me Mini Diary Card */}
                 <div className="lg:col-span-6 dm-card rounded-3xl p-4 sm:p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md space-y-3 relative flex flex-col justify-between">
                   <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
