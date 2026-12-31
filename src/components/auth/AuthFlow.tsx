@@ -627,7 +627,7 @@ export const AuthFlow: React.FC = () => {
                   >
                     <div
                       role="img"
-                      aria-label="Pastel white bunny hopping alternately from one leg to the other while waving the opposite paw"
+                      aria-label="Pastel white bunny hopping alternately from one leg to the other while waving the opposite paw, blinking her eyes, and smiling happily"
                       className="relative aspect-[702/991] w-48 sm:w-56 md:w-60 drop-shadow-[0_14px_26px_rgba(139,116,235,0.28)]"
                     >
                       {/* Left leg (viewer's left): planted at t=0, tucked up playfully at t=0.5 */}
@@ -712,6 +712,159 @@ export const AuthFlow: React.FC = () => {
                         referrerPolicy="no-referrer"
                         className="relative z-10 w-full h-full object-contain pointer-events-none"
                       />
+                      {/* Animated SVG face overlay locked to exact 702x991 sprite coordinates */}
+                      <svg
+                        viewBox="0 0 702 991"
+                        fill="none"
+                        aria-hidden="true"
+                        className="absolute inset-0 z-20 w-full h-full pointer-events-none"
+                      >
+                        <defs>
+                          <clipPath id="bunny-open-smile-clip">
+                            <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" />
+                          </clipPath>
+                        </defs>
+
+                        {/* Left eye (center 241, 377.5) */}
+                        <g transform="translate(241 377.5) rotate(6.96)">
+                          <motion.g
+                            animate={{
+                              scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1, 1],
+                              opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
+                            }}
+                            transition={{
+                              duration: 3.2,
+                              times: [0, 0.17, 0.21, 0.34, 0.38, 0.65, 0.69, 0.75, 0.79, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          >
+                            <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                            <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.6" />
+                          </motion.g>
+                          <motion.path
+                            d="M -18 5 Q 0 -14 18 5"
+                            stroke="#795144"
+                            strokeWidth="7.5"
+                            strokeLinecap="round"
+                            fill="none"
+                            animate={{
+                              opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0],
+                              scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6, 0.6],
+                            }}
+                            transition={{
+                              duration: 3.2,
+                              times: [0, 0.17, 0.21, 0.34, 0.38, 0.65, 0.69, 0.75, 0.79, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          />
+                        </g>
+
+                        {/* Right eye (center 413, 398.5) */}
+                        <g transform="translate(413 398.5) rotate(6.96)">
+                          <motion.g
+                            animate={{
+                              scaleY: [1, 1, 0.08, 0.08, 1, 1, 0.08, 0.08, 1, 1],
+                              opacity: [1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
+                            }}
+                            transition={{
+                              duration: 3.2,
+                              times: [0, 0.17, 0.21, 0.34, 0.38, 0.65, 0.69, 0.75, 0.79, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          >
+                            <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                            <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.6" />
+                          </motion.g>
+                          <motion.path
+                            d="M -18 5 Q 0 -14 18 5"
+                            stroke="#795144"
+                            strokeWidth="7.5"
+                            strokeLinecap="round"
+                            fill="none"
+                            animate={{
+                              opacity: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0],
+                              scaleY: [0.6, 0.6, 1, 1, 0.6, 0.6, 1, 1, 0.6, 0.6],
+                            }}
+                            transition={{
+                              duration: 3.2,
+                              times: [0, 0.17, 0.21, 0.34, 0.38, 0.65, 0.69, 0.75, 0.79, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          />
+                        </g>
+
+                        {/* Nose & animated smile (center 318, 408) */}
+                        <g transform="translate(318 408) rotate(6.96)">
+                          {/* Cute soft brown nose */}
+                          <path
+                            d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z"
+                            fill="#7b5147"
+                          />
+                          <line
+                            x1="0"
+                            y1="-4"
+                            x2="0"
+                            y2="3"
+                            stroke="#795144"
+                            strokeWidth="5.5"
+                            strokeLinecap="round"
+                          />
+
+                          {/* Sweet closed :3 smile on landings */}
+                          <motion.path
+                            d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
+                            stroke="#795144"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            fill="none"
+                            animate={{
+                              opacity: [1, 0, 1, 0, 1],
+                              scaleX: [1, 0.92, 1, 0.92, 1],
+                            }}
+                            transition={{
+                              duration: 1.6,
+                              times: [0, 0.25, 0.5, 0.75, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          />
+
+                          {/* Cheerful open rosy smile on airborne hop peaks */}
+                          <motion.g
+                            animate={{
+                              opacity: [0, 1, 0, 1, 0],
+                              scaleY: [0.18, 1.05, 0.18, 1.05, 0.18],
+                              scaleX: [0.85, 1.04, 0.85, 1.04, 0.85],
+                            }}
+                            transition={{
+                              duration: 1.6,
+                              times: [0, 0.25, 0.5, 0.75, 1],
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                          >
+                            <path
+                              d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+                              fill="#c96f80"
+                            />
+                            <g clipPath="url(#bunny-open-smile-clip)">
+                              <ellipse cx="0" cy="23" rx="15" ry="9" fill="#f7b2c1" />
+                            </g>
+                            <path
+                              d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+                              stroke="#795144"
+                              strokeWidth="5.5"
+                              strokeLinejoin="round"
+                              fill="none"
+                            />
+                          </motion.g>
+                        </g>
+                      </svg>
                     </div>
                   </motion.div>
 
