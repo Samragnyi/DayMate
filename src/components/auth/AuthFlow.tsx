@@ -10,19 +10,16 @@ import {
 } from 'firebase/auth';
 import { motion } from 'motion/react';
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
   Bell,
   Calendar as CalendarIcon,
   Camera,
   Check,
-  ClipboardList,
   Compass,
   Droplets,
   Eye,
   EyeOff,
-  Flame,
   Flower2,
   Footprints,
   Heart,
@@ -36,7 +33,6 @@ import {
   Sparkles,
   Sun,
   User as UserIcon,
-  Users,
   Wind,
 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
@@ -50,6 +46,7 @@ import { PWAInstallButton } from '../PWAInstallButton';
 import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
 import {
   DreamyCloudMoon,
+  DreamyHeroBackdrop,
   PastelButterfly,
   PressedLavenderSprig,
   SatinBow,
@@ -319,7 +316,7 @@ export const AuthFlow: React.FC = () => {
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-7 lg:gap-9 px-7 h-12 rounded-full bg-white/95 dark:bg-[var(--dm-surface)]/95 border border-white/80 dark:border-[var(--dm-border-strong)] shadow-[0_8px_28px_-6px_rgba(139,116,235,0.2)]"
+            className="hidden md:flex items-center gap-7 lg:gap-9 px-7 h-11 rounded-full bg-white/95 dark:bg-[#19122e]/90 border border-[var(--dm-border)] shadow-[0_8px_28px_-6px_rgba(139,116,235,0.2)]"
             aria-label="Landing navigation"
           >
             <a
@@ -333,16 +330,16 @@ export const AuthFlow: React.FC = () => {
               }}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
-              <Home className="w-5 h-5 stroke-[1.8]" />
+              <Home className="w-[18px] h-[18px] stroke-[1.8]" />
             </a>
             <a
               href="#templates"
-              title="Routines & Features"
-              aria-label="Routines & Features"
+              title="Routines & Planner"
+              aria-label="Routines & Planner"
               onClick={() => setScreen('welcome')}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
-              <ClipboardList className="w-5 h-5 stroke-[1.8]" />
+              <CalendarIcon className="w-[18px] h-[18px] stroke-[1.8]" />
             </a>
             <button
               type="button"
@@ -351,7 +348,7 @@ export const AuthFlow: React.FC = () => {
               onClick={() => setScreen('login')}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
             >
-              <Users className="w-5 h-5 stroke-[1.8]" />
+              <UserIcon className="w-[18px] h-[18px] stroke-[1.8]" />
             </button>
             <a
               href="#themes"
@@ -360,7 +357,7 @@ export const AuthFlow: React.FC = () => {
               onClick={() => setScreen('welcome')}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
-              <Settings className="w-5 h-5 stroke-[1.8]" />
+              <Settings className="w-[18px] h-[18px] stroke-[1.8]" />
             </a>
           </nav>
 
@@ -368,6 +365,7 @@ export const AuthFlow: React.FC = () => {
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
             <Button
               size="sm"
+              className="rounded-full px-5"
               onClick={() => (screen === 'login' ? setScreen('signup') : setScreen('login'))}
             >
               {screen === 'login' ? 'Create Account' : 'Log In'}
@@ -379,155 +377,154 @@ export const AuthFlow: React.FC = () => {
       {screen === 'welcome' ? (
         <main className="flex-1">
           {/* Dreamy Lavender Hero Section */}
-          <section id="welcome" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16 lg:pt-12 lg:pb-20 relative">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-start">
-              {/* Left Copy, Sticky Note & Interactive Diary Preview */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-6 flex flex-col justify-center gap-6"
-              >
-                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--dm-accent)]">
-                  <Sparkles className="w-4 h-4 dm-twinkle" />
-                  <span>DayMate · Digital Lavender Diary &amp; Self-Care</span>
-                </div>
+          <section
+            id="welcome"
+            className="relative overflow-hidden border-b border-[var(--dm-border)]"
+          >
+            <DreamyHeroBackdrop />
 
-                <h1
-                  className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
-                  style={{ fontSize: 'clamp(2.25rem, 3.9vw, 3.4rem)', textWrap: 'balance' }}
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 lg:pt-12 lg:pb-12">
+              {/* Top 2-Column Hero Split */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+                {/* Left Copy & Actions */}
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className="lg:col-span-6 flex flex-col justify-center gap-5"
                 >
-                  A gentle lavender journal for your{' '}
-                  <span className="font-hand text-[var(--dm-accent)] font-bold text-[1.15em]">
-                    calmest
-                  </span>{' '}
-                  daily rhythm.
-                </h1>
-
-                <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
-                  Plan soothing routines, watch habit flowers bloom, track hydration &amp; moonlit sleep, and collect cozy photo memories inside one pastel self-care diary.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button size="lg" onClick={() => enterDemoMode(false)} className="shadow-md">
-                    <Compass className="w-4 h-4" />
-                    Explore Live Workspace
-                  </Button>
-                  <Button size="lg" variant="outline" onClick={handleGoogleSignIn} disabled={busy}>
-                    <ShieldCheck className="w-4 h-4" />
-                    Continue with Google
-                  </Button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--dm-text-muted)]">
-                  <button
-                    type="button"
-                    onClick={() => setScreen('signup')}
-                    className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                  >
-                    Sign up with email
-                  </button>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('login')}
-                    className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
-                  >
-                    Already have an account? Log in
-                  </button>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={() => enterDemoMode(true)}
-                    className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
-                  >
-                    Preview Onboarding
-                  </button>
-                </div>
-
-                {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-
-                {/* Interactive Try-Me Mini Diary Card */}
-                <div className="dm-card rounded-3xl p-4 sm:p-5 bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] space-y-4 relative mt-2">
-                  <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-hand text-xl font-bold text-[var(--dm-accent)] leading-none">
-                        Interactive Diary Card
-                      </p>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
-                        Tap a habit below to watch your flower bloom &amp; score rise
-                      </p>
-                    </div>
-                    <BloomingFlowerProgress percent={bloomPercent} size={74} />
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--dm-accent)]">
+                    <Sparkles className="w-4 h-4 dm-twinkle" />
+                    <span>DayMate · Digital Lavender Diary &amp; Self-Care</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {previewHabits.map((h) => {
-                      const IconEl = h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
-                      return (
-                        <button
-                          key={h.id}
-                          type="button"
-                          onClick={() => {
-                            const nextDone = !h.done;
-                            setPreviewHabits((prev) =>
-                              prev.map((item) => (item.id === h.id ? { ...item, done: nextDone } : item))
-                            );
-                          }}
-                          className={`rounded-2xl p-2.5 border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                            h.done
-                              ? 'dm-sage-tint border-[#b5dfc8] dark:border-[#86cead]/35'
-                              : 'bg-[var(--dm-surface)] border-[var(--dm-border)] hover:border-[var(--dm-accent)]/45'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-7 h-7 rounded-full bg-[var(--dm-surface)] flex items-center justify-center shrink-0 text-[var(--dm-accent)]">
-                              <IconEl className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="text-xs font-medium text-[var(--dm-text)] truncate">{h.title}</span>
-                          </div>
-                          <span
-                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                              h.done
-                                ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
-                                : 'border-[var(--dm-border-strong)]'
-                            }`}
-                          >
-                            {h.done && <Check className="w-3 h-3 stroke-[2.8]" />}
-                          </span>
-                        </button>
-                      );
-                    })}
+                  <h1
+                    className="font-display font-bold tracking-tight text-[var(--dm-text)] leading-[1.08]"
+                    style={{ fontSize: 'clamp(2.35rem, 4.1vw, 3.65rem)', textWrap: 'balance' }}
+                  >
+                    A gentle lavender journal for your{' '}
+                    <span className="relative inline-block font-hand text-[var(--dm-accent)] font-bold text-[1.18em] leading-none pr-1">
+                      calmest
+                      <svg
+                        viewBox="0 0 180 18"
+                        fill="none"
+                        aria-hidden="true"
+                        className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
+                      >
+                        <path
+                          d="M4 11C48 4 128 3 172 9"
+                          stroke="currentColor"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                          opacity="0.78"
+                        />
+                        <path
+                          d="M174 3L175.5 6.5L179 8L175.5 9.5L174 13L172.5 9.5L169 8L172.5 6.5Z"
+                          fill="currentColor"
+                          opacity="0.85"
+                        />
+                      </svg>
+                    </span>{' '}
+                    daily rhythm.
+                  </h1>
+
+                  <p className="text-base text-[var(--dm-text-muted)] leading-relaxed max-w-xl">
+                    Plan soothing routines, watch habit flowers bloom, track hydration &amp; moonlit sleep, and collect cozy photo memories inside one pastel self-care diary.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Button size="lg" onClick={() => enterDemoMode(false)} className="rounded-full px-6 shadow-md">
+                      <Compass className="w-4 h-4" />
+                      Explore Live Workspace
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      onClick={handleGoogleSignIn}
+                      disabled={busy}
+                      className="rounded-full px-6 bg-[var(--dm-surface)]/80 dark:bg-[#19122e]/75 backdrop-blur-sm"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      Continue with Google
+                    </Button>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--dm-border)] text-xs text-[var(--dm-text-muted)]">
-                    <span className="inline-flex items-center gap-1.5 font-medium">
-                      <Heart className="w-3.5 h-3.5 text-[var(--dm-blush)] fill-[var(--dm-blush)]" />
-                      Daily Rhythm: <strong className="tabular-nums text-[var(--dm-text)]">{liveScore}/100</strong>
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--dm-text-muted)]">
                     <button
                       type="button"
-                      onClick={() => setPreviewBreathing((b) => !b)}
-                      className="inline-flex items-center gap-1.5 text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                      onClick={() => setScreen('signup')}
+                      className="text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
                     >
-                      <Wind className="w-3.5 h-3.5" />
-                      {previewBreathing ? 'Breathing softly...' : 'Try 2-min Calm Breath'}
+                      Sign up with email
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => setScreen('login')}
+                      className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
+                    >
+                      Already have an account? Log in
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => enterDemoMode(true)}
+                      className="hover:text-[var(--dm-text)] hover:underline cursor-pointer"
+                    >
+                      Preview Onboarding
                     </button>
                   </div>
-                </div>
-              </motion.div>
 
-              {/* Right Column: Standalone Jumping & Waving Bunny + Cozy Sticky Note */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-6 space-y-5"
-              >
-                <div className="relative min-h-[340px] sm:min-h-[390px] flex flex-col items-center justify-center pt-4 pb-2 select-none">
-                  <SparkleCluster className="hidden sm:block absolute right-10 top-6 w-12 h-12 opacity-85 pointer-events-none" />
-                  <PastelButterfly className="hidden sm:block absolute left-10 top-14 w-9 h-8 opacity-85 pointer-events-none" />
+                  {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+                </motion.div>
+
+                {/* Right Column: Dreamy Cloud Stage + Jumping Two-Legged Bunny */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="lg:col-span-6 relative min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center pt-2 pb-4 select-none"
+                >
+                  {/* Delicate glowing ribbon trail around the bunny */}
+                  <svg
+                    viewBox="0 0 420 340"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 w-full h-full opacity-75"
+                  >
+                    <defs>
+                      <linearGradient id="dmBunnyRibbon" x1="80" y1="60" x2="360" y2="280" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#F5D0FE" stopOpacity="0.85" />
+                        <stop offset="50%" stopColor="#C4B5FD" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#FBCFE8" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M150 64C76 92 78 138 158 154C268 176 346 210 282 268C228 318 98 314 54 294"
+                      stroke="url(#dmBunnyRibbon)"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+
+                  <PastelButterfly className="absolute left-[14%] sm:left-[22%] top-2 w-10 h-9 opacity-90 pointer-events-none" />
+                  <SparkleCluster className="absolute left-[12%] sm:left-[18%] top-20 w-10 h-10 opacity-85 pointer-events-none" />
+
+                  {/* Subtle hand-drawn pastel heart */}
+                  <svg
+                    viewBox="0 0 36 32"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-[12%] sm:right-[16%] top-[44%] w-7 h-7 opacity-80 dm-float"
+                  >
+                    <path
+                      d="M18 28C18 28 5 19.5 5 11.2C5 7.4 8 4.5 11.6 4.5C14.1 4.5 16.4 6 18 8.2C19.6 6 21.9 4.5 24.4 4.5C28 4.5 31 7.4 31 11.2C31 19.5 18 28 18 28Z"
+                      className="stroke-[#8b74eb]/75 dark:stroke-[#f5e8ff]/85"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
 
                   <motion.div
                     animate={{
@@ -545,7 +542,7 @@ export const AuthFlow: React.FC = () => {
                     <div
                       role="img"
                       aria-label="Pastel white bunny standing and jumping joyfully on both legs while waving both paws"
-                      className="relative aspect-[702/991] w-52 sm:w-60 md:w-64 drop-shadow-[0_14px_24px_rgba(139,116,235,0.22)]"
+                      className="relative aspect-[702/991] w-48 sm:w-56 md:w-60 drop-shadow-[0_14px_26px_rgba(139,116,235,0.28)]"
                     >
                       <motion.img
                         src="/src/assets/images/bunny_arm_left.png"
@@ -589,42 +586,116 @@ export const AuthFlow: React.FC = () => {
                     aria-hidden="true"
                     animate={{
                       scaleX: [1, 0.72, 1, 0.84, 1],
-                      opacity: [0.3, 0.14, 0.3, 0.2, 0.3],
+                      opacity: [0.32, 0.14, 0.32, 0.2, 0.32],
                     }}
                     transition={{
                       duration: 1.8,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
-                    className="w-36 h-4 rounded-full bg-[var(--dm-accent)]/35 blur-[5px] -mt-2"
+                    className="w-32 h-3.5 rounded-full bg-[#7c5ce0]/40 dark:bg-[#2a1959]/60 blur-[5px] -mt-2"
                   />
-                </div>
+                </motion.div>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <StickyNote title="Today's Gentle Reminder" tone="cream">
-                    Small calm steps bloom into lasting habits. Brew warm tea, check off one block, and rest when night falls.
-                  </StickyNote>
-
-                  <div className="dm-card rounded-2xl p-4 dm-lavender-tint relative overflow-hidden flex items-center justify-between gap-3">
-                    <div className="space-y-1 min-w-0 relative z-10">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--dm-accent)]">
-                        <Moon className="w-3.5 h-3.5 dm-twinkle" />
-                        <span>Sleep Sanctuary</span>
-                      </div>
-                      <p className="font-display text-xl font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
-                      <p className="text-[11px] text-[var(--dm-sage)] font-medium">
-                        85% calm consistency
+              {/* Bottom 3-Card Hero Strip: Interactive Diary, Gentle Reminder & Sleep Sanctuary */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-8 lg:mt-10">
+                {/* Interactive Try-Me Mini Diary Card */}
+                <div className="lg:col-span-6 dm-card rounded-3xl p-4 sm:p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md space-y-3 relative flex flex-col justify-between">
+                  <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-hand text-2xl font-bold text-[var(--dm-accent)] leading-none">
+                        Interactive Diary Card
+                      </p>
+                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
+                        Tap a habit below to watch your flower bloom &amp; score rise
                       </p>
                     </div>
-                    <DreamyCloudMoon className="w-28 h-20 shrink-0 opacity-90" />
+                    <BloomingFlowerProgress percent={bloomPercent} size={64} className="shrink-0" />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {previewHabits.map((h) => {
+                      const IconEl = h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
+                      return (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => {
+                            const nextDone = !h.done;
+                            setPreviewHabits((prev) =>
+                              prev.map((item) => (item.id === h.id ? { ...item, done: nextDone } : item))
+                            );
+                          }}
+                          className={`rounded-2xl px-2.5 py-2 border text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                            h.done
+                              ? 'dm-sage-tint border-[#b5dfc8] dark:border-[#86cead]/35'
+                              : 'bg-[var(--dm-surface)]/80 border-[var(--dm-border)] hover:border-[var(--dm-accent)]/45'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="w-6 h-6 rounded-full bg-[var(--dm-surface)] flex items-center justify-center shrink-0 text-[var(--dm-accent)]">
+                              <IconEl className="w-3 h-3" />
+                            </span>
+                            <span className="text-[11px] font-medium text-[var(--dm-text)] truncate">{h.title}</span>
+                          </div>
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                              h.done
+                                ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
+                                : 'border-[var(--dm-border-strong)]'
+                            }`}
+                          >
+                            {h.done && <Check className="w-2.5 h-2.5 stroke-[2.8]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--dm-border)] text-xs text-[var(--dm-text-muted)]">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <Heart className="w-3.5 h-3.5 text-[var(--dm-blush)] fill-[var(--dm-blush)]" />
+                      Daily Rhythm: <strong className="tabular-nums text-[var(--dm-text)]">{liveScore}/100</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewBreathing((b) => !b)}
+                      className="inline-flex items-center gap-1.5 text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
+                    >
+                      <Wind className="w-3.5 h-3.5" />
+                      {previewBreathing ? 'Breathing softly...' : 'Try 2-min Calm Breath'}
+                    </button>
                   </div>
                 </div>
-              </motion.div>
+
+                {/* Today's Gentle Reminder */}
+                <StickyNote
+                  title="Today's Gentle Reminder"
+                  tone="cream"
+                  className="lg:col-span-3 rounded-3xl p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md border border-[var(--dm-border)] flex flex-col justify-center"
+                >
+                  Small calm steps bloom into lasting habits. Brew warm tea, check off one block, and rest when night falls.
+                </StickyNote>
+
+                {/* Sleep Sanctuary */}
+                <div className="lg:col-span-3 dm-card rounded-3xl p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md relative overflow-hidden flex items-center justify-between gap-2">
+                  <div className="space-y-1.5 min-w-0 relative z-10">
+                    <p className="text-xs font-semibold text-[var(--dm-accent)]">Sleep Sanctuary</p>
+                    <p className="font-display text-2xl font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
+                    <p className="text-xs text-[var(--dm-sage)] font-medium">
+                      85% sleep consistency
+                    </p>
+                  </div>
+                  <DreamyCloudMoon className="w-24 h-20 shrink-0 opacity-95 -mr-1" />
+                </div>
+              </div>
             </div>
           </section>
 
           {/* 01. Theme & Personalization Gallery */}
-          <section id="themes" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/55">
+          <section id="themes" className="bg-[var(--dm-surface)]/55">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
@@ -1271,7 +1342,7 @@ export const AuthFlow: React.FC = () => {
         className="md:hidden fixed bottom-4 inset-x-4 z-30 flex justify-center pointer-events-none"
         aria-label="Mobile landing navigation"
       >
-        <div className="pointer-events-auto h-14 px-7 rounded-full bg-white/96 dark:bg-[var(--dm-surface)]/95 border border-white/80 dark:border-[var(--dm-border-strong)] shadow-[0_10px_30px_-6px_rgba(139,116,235,0.28)] flex items-center gap-7">
+        <div className="pointer-events-auto h-14 px-7 rounded-full bg-white/96 dark:bg-[#19122e]/95 border border-[var(--dm-border)] shadow-[0_10px_30px_-6px_rgba(139,116,235,0.28)] flex items-center gap-7">
           <a
             href="#welcome"
             title="Home"
@@ -1287,12 +1358,12 @@ export const AuthFlow: React.FC = () => {
           </a>
           <a
             href="#templates"
-            title="Routines & Features"
-            aria-label="Routines & Features"
+            title="Routines & Planner"
+            aria-label="Routines & Planner"
             onClick={() => setScreen('welcome')}
             className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
           >
-            <ClipboardList className="w-5 h-5 stroke-[1.8]" />
+            <CalendarIcon className="w-5 h-5 stroke-[1.8]" />
           </a>
           <button
             type="button"
@@ -1301,7 +1372,7 @@ export const AuthFlow: React.FC = () => {
             onClick={() => setScreen('login')}
             className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
           >
-            <Users className="w-5 h-5 stroke-[1.8]" />
+            <UserIcon className="w-5 h-5 stroke-[1.8]" />
           </button>
           <a
             href="#themes"

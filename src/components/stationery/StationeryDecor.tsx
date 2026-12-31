@@ -182,3 +182,147 @@ export const StickyNote: React.FC<{
     </div>
   );
 };
+
+export const DreamyHeroBackdrop: React.FC = () => (
+  <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden">
+    {/* Soft atmospheric aura behind hero sky & bunny */}
+    <div
+      className="absolute -top-16 right-[6%] w-[460px] h-[460px] rounded-full blur-3xl opacity-55 dark:opacity-45"
+      style={{
+        background:
+          'radial-gradient(circle, rgba(192,166,255,0.45) 0%, rgba(244,184,218,0.22) 48%, transparent 74%)',
+      }}
+    />
+    <div
+      className="absolute bottom-0 left-[4%] w-[420px] h-[240px] rounded-full blur-3xl opacity-45 dark:opacity-35"
+      style={{
+        background: 'radial-gradient(circle, rgba(183,156,252,0.42) 0%, transparent 72%)',
+      }}
+    />
+
+    {/* Top subtle clouds & twinkling stars */}
+    <svg
+      viewBox="0 0 1440 760"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      className="absolute inset-0 w-full h-full"
+    >
+      <defs>
+        <linearGradient id="dmCloudBackLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E6DAFE" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#F5EEFF" stopOpacity="0.92" />
+        </linearGradient>
+        <linearGradient id="dmCloudFrontLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#EDE2FF" stopOpacity="0.96" />
+        </linearGradient>
+        <linearGradient id="dmCloudBackDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#5D42A6" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#2B1D52" stopOpacity="0.88" />
+        </linearGradient>
+        <linearGradient id="dmCloudFrontDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#B89BFF" stopOpacity="0.52" />
+          <stop offset="55%" stopColor="#6D4EC0" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#261948" stopOpacity="0.95" />
+        </linearGradient>
+        <linearGradient id="dmBunnyMoundDark" x1="1060" y1="450" x2="1060" y2="690" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E8D8FF" stopOpacity="0.85" />
+          <stop offset="55%" stopColor="#9D7EEB" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#3B2770" stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id="dmBunnyMoundLight" x1="1060" y1="450" x2="1060" y2="690" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="60%" stopColor="#EFE4FF" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="#E2D1FE" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+
+      {/* Corner drifting cloud puffs */}
+      <path
+        d="M-30 90C12 90 38 66 48 44C68 58 98 54 114 34C130 16 146 8 175 10L-30 10Z"
+        className="fill-[#e6d8fe]/60 dark:fill-[#7658c7]/35"
+      />
+      <path
+        d="M1470 155C1425 152 1405 130 1392 114C1368 122 1344 108 1338 86C1365 60 1408 56 1470 68Z"
+        className="fill-[#e6d8fe]/65 dark:fill-[#8364d6]/45"
+      />
+      <path
+        d="M1470 250C1410 252 1365 232 1352 204C1322 208 1302 188 1308 164C1346 150 1388 164 1412 186C1432 178 1455 182 1470 194Z"
+        className="fill-[#f8d7ea]/55 dark:fill-[#7351ba]/35"
+      />
+
+      {/* Twinkling 4-point pastel stars */}
+      <g className="dm-twinkle">
+        <path d="M645 96L648.5 106L658 109.5L648.5 113L645 123L641.5 113L632 109.5L641.5 106Z" fill="#FDE68A" />
+        <path d="M775 210L780.5 224L794 229.5L780.5 235L775 249L769.5 235L756 229.5L769.5 224Z" fill="#FDE68A" />
+        <path d="M1275 88L1278.5 97L1287 100.5L1278.5 104L1275 113L1271.5 104L1263 100.5L1271.5 97Z" fill="#FDE68A" />
+        <path d="M1345 316L1350.5 329L1363 334.5L1350.5 340L1345 353L1339.5 340L1327 334.5L1339.5 329Z" fill="#FDE68A" />
+        <path d="M895 452L898 460L906 463L898 466L895 474L892 466L884 463L892 460Z" fill="#E9D5FF" />
+      </g>
+
+      {/* Rolling back clouds across bottom of hero */}
+      <path
+        d="M-40 610C30 565 115 572 175 618C235 555 340 562 405 620C475 568 575 578 640 622C710 538 835 524 915 565C975 485 1110 470 1195 520C1255 445 1375 448 1480 518V760H-40Z"
+        fill="url(#dmCloudBackLight)"
+        className="block dark:hidden"
+      />
+      <path
+        d="M-40 610C30 565 115 572 175 618C235 555 340 562 405 620C475 568 575 578 640 622C710 538 835 524 915 565C975 485 1110 470 1195 520C1255 445 1375 448 1480 518V760H-40Z"
+        fill="url(#dmCloudBackDark)"
+        className="hidden dark:block"
+      />
+
+      {/* Fluffy glowing mound right under the jumping bunny */}
+      <path
+        d="M785 605C808 552 868 538 912 560C952 504 1038 492 1102 526C1162 496 1236 520 1258 578C1302 574 1344 598 1352 634H780Z"
+        fill="url(#dmBunnyMoundLight)"
+        className="block dark:hidden"
+      />
+      <path
+        d="M785 605C808 552 868 538 912 560C952 504 1038 492 1102 526C1162 496 1236 520 1258 578C1302 574 1344 598 1352 634H780Z"
+        fill="url(#dmBunnyMoundDark)"
+        className="hidden dark:block"
+      />
+
+      {/* Front misty clouds */}
+      <path
+        d="M-40 665C45 620 140 632 205 676C275 636 372 642 432 686C520 636 632 645 698 690C775 625 892 618 965 654C1045 616 1150 618 1222 652C1292 608 1396 610 1480 658V760H-40Z"
+        fill="url(#dmCloudFrontLight)"
+        className="block dark:hidden"
+      />
+      <path
+        d="M-40 665C45 620 140 632 205 676C275 636 372 642 432 686C520 636 632 645 698 690C775 625 892 618 965 654C1045 616 1150 618 1222 652C1292 608 1396 610 1480 658V760H-40Z"
+        fill="url(#dmCloudFrontDark)"
+        className="hidden dark:block"
+      />
+
+      {/* Small pastel blossoms rising from the clouds */}
+      {[
+        { x: 525, y: 552, scale: 1.0, petal: '#D8B4FE', center: '#FDE68A' },
+        { x: 562, y: 584, scale: 0.78, petal: '#F9A8D4', center: '#FEF08A' },
+        { x: 918, y: 500, scale: 0.85, petal: '#FBCFE8', center: '#FDE68A' },
+        { x: 956, y: 545, scale: 0.72, petal: '#DDD6FE', center: '#FDE68A' },
+        { x: 1385, y: 552, scale: 0.95, petal: '#C084FC', center: '#FDE68A' },
+      ].map((f, idx) => (
+        <g key={idx} transform={`translate(${f.x}, ${f.y}) scale(${f.scale})`}>
+          <path d="M0 10C0 28 2 48 0 68" stroke="#6EB594" strokeOpacity="0.65" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M0 36C-11 30 -16 20 -13 13C-5 17 0 25 0 36Z" fill="#7AC7A1" fillOpacity="0.65" />
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-9"
+              rx="6.2"
+              ry="8.5"
+              fill={f.petal}
+              fillOpacity="0.92"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="4.8" fill={f.center} />
+        </g>
+      ))}
+    </svg>
+  </div>
+);
+

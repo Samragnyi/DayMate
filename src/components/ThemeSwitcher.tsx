@@ -35,7 +35,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange, c
         onClick={() => onChange(nextMode)}
         title={`Theme: ${current.label} (click to switch)`}
         aria-label={`Switch theme (currently ${current.label})`}
-        className="h-9 w-9 rounded-2xl border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-[var(--dm-text)] hover:bg-[var(--dm-accent-soft)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+        className="h-9 w-9 rounded-full border border-[var(--dm-border-strong)] bg-[var(--dm-surface)] text-[var(--dm-text)] hover:bg-[var(--dm-accent-soft)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
       >
         {current.icon}
       </button>
