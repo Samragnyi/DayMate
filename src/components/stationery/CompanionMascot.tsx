@@ -49,157 +49,170 @@ interface CompanionMascotProps {
 const WavingBunnyAvatar: React.FC = () => (
   <div
     role="img"
-    aria-label="Pastel white bunny waving her paw cheerfully with blinking eyes and a warm smile"
-    className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#e3d5fb] dark:border-[#493a7a] bg-gradient-to-b from-[#f3ebff] via-[#fce7f3] to-[#e9d5ff] dark:from-[#2d2154] dark:via-[#3f2964] dark:to-[#221840] shrink-0 shadow-sm"
+    aria-label="Pastel white bunny resting one paw on the lower border and waving her other paw with blinking eyes and a warm smile"
+    className="relative w-14 h-14 shrink-0"
   >
-    <motion.div
-      animate={{ y: [0, -2, 0] }}
-      transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-      className="absolute -left-[8%] -top-[4px] w-[120%] aspect-[702/991]"
-    >
-      {/* Left arm gentle sway */}
-      <motion.img
-        src="/src/assets/images/bunny_arm_left.png"
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        animate={{ rotate: [10, -8, 10] }}
+    {/* Clipped rounded portrait box */}
+    <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-[#e3d5fb] dark:border-[#493a7a] bg-gradient-to-b from-[#f3ebff] via-[#fce7f3] to-[#e9d5ff] dark:from-[#2d2154] dark:via-[#3f2964] dark:to-[#221840] shadow-sm">
+      <motion.div
+        animate={{ y: [0, -2, 0] }}
         transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ transformOrigin: '20.94% 52.47%' }}
-        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
-      />
-      {/* Right arm cheerful waving */}
-      <motion.img
-        src="/src/assets/images/bunny_arm_right.png"
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        animate={{ rotate: [-30, 8, -30] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ transformOrigin: '78.21% 52.47%' }}
-        className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
-      />
-      {/* Torso / head / ears / hair clip / rosy cheeks */}
-      <img
-        src="/src/assets/images/bunny_body_torso.png"
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        className="relative z-10 w-full h-full object-contain pointer-events-none"
-      />
-      {/* Animated SVG blinking eyes & smile locked to 702x991 coordinates */}
-      <svg
-        viewBox="0 0 702 991"
-        fill="none"
-        aria-hidden="true"
-        className="absolute inset-0 z-20 w-full h-full pointer-events-none"
+        className="absolute -left-[8%] -top-[4px] w-[120%] aspect-[702/991]"
       >
-        <defs>
-          <clipPath id="dm-daily-bunny-smile-clip">
-            <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" />
-          </clipPath>
-        </defs>
+        {/* Right arm cheerful waving (left arm rests on the lower border instead) */}
+        <motion.img
+          src="/src/assets/images/bunny_arm_right.png"
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          animate={{ rotate: [-34, 12, -34] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '78.21% 52.47%' }}
+          className="absolute inset-0 z-0 w-full h-full object-contain pointer-events-none"
+        />
+        {/* Torso / head / ears / hair clip / rosy cheeks */}
+        <img
+          src="/src/assets/images/bunny_body_torso.png"
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="relative z-10 w-full h-full object-contain pointer-events-none"
+        />
+        {/* Animated SVG blinking eyes & smile locked to 702x991 coordinates */}
+        <svg
+          viewBox="0 0 702 991"
+          fill="none"
+          aria-hidden="true"
+          className="absolute inset-0 z-20 w-full h-full pointer-events-none"
+        >
+          <defs>
+            <clipPath id="dm-daily-bunny-smile-clip">
+              <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" />
+            </clipPath>
+          </defs>
 
-        {/* Left eye */}
-        <g transform="translate(241 377.5) rotate(6.96)">
-          <motion.g
-            animate={{
-              scaleY: [1, 1, 0.08, 0.08, 1, 1],
-              opacity: [1, 1, 0, 0, 1, 1],
-            }}
-            transition={{
-              duration: 3.0,
-              times: [0, 0.62, 0.66, 0.74, 0.78, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
-            <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.65" />
-          </motion.g>
-          <motion.path
-            d="M -18 5 Q 0 -14 18 5"
-            stroke="#795144"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-            fill="none"
-            animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
-            transition={{
-              duration: 3.0,
-              times: [0, 0.62, 0.66, 0.74, 0.78, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        </g>
-
-        {/* Right eye */}
-        <g transform="translate(413 398.5) rotate(6.96)">
-          <motion.g
-            animate={{
-              scaleY: [1, 1, 0.08, 0.08, 1, 1],
-              opacity: [1, 1, 0, 0, 1, 1],
-            }}
-            transition={{
-              duration: 3.0,
-              times: [0, 0.62, 0.66, 0.74, 0.78, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
-            <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.65" />
-          </motion.g>
-          <motion.path
-            d="M -18 5 Q 0 -14 18 5"
-            stroke="#795144"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-            fill="none"
-            animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
-            transition={{
-              duration: 3.0,
-              times: [0, 0.62, 0.66, 0.74, 0.78, 1],
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        </g>
-
-        {/* Nose & animated smile */}
-        <g transform="translate(318 408) rotate(6.96)">
-          <path d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z" fill="#7b5147" />
-          <line x1="0" y1="-4" x2="0" y2="3" stroke="#795144" strokeWidth="5.5" strokeLinecap="round" />
-
-          <motion.path
-            d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
-            stroke="#795144"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            animate={{ opacity: [1, 0, 1] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.g
-            animate={{ opacity: [0, 1, 0], scaleY: [0.2, 1.02, 0.2] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" fill="#c96f80" />
-            <g clipPath="url(#dm-daily-bunny-smile-clip)">
-              <ellipse cx="0" cy="23" rx="15" ry="9" fill="#f7b2c1" />
-            </g>
-            <path
-              d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+          {/* Left eye */}
+          <g transform="translate(241 377.5) rotate(6.96)">
+            <motion.g
+              animate={{
+                scaleY: [1, 1, 0.08, 0.08, 1, 1],
+                opacity: [1, 1, 0, 0, 1, 1],
+              }}
+              transition={{
+                duration: 3.0,
+                times: [0, 0.62, 0.66, 0.74, 0.78, 1],
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
+              <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.65" />
+            </motion.g>
+            <motion.path
+              d="M -18 5 Q 0 -14 18 5"
               stroke="#795144"
-              strokeWidth="5.5"
+              strokeWidth="7.5"
+              strokeLinecap="round"
+              fill="none"
+              animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
+              transition={{
+                duration: 3.0,
+                times: [0, 0.62, 0.66, 0.74, 0.78, 1],
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          </g>
+
+          {/* Right eye */}
+          <g transform="translate(413 398.5) rotate(6.96)">
+            <motion.g
+              animate={{
+                scaleY: [1, 1, 0.08, 0.08, 1, 1],
+                opacity: [1, 1, 0, 0, 1, 1],
+              }}
+              transition={{
+                duration: 3.0,
+                times: [0, 0.62, 0.66, 0.74, 0.78, 1],
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
+              <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.65" />
+            </motion.g>
+            <motion.path
+              d="M -18 5 Q 0 -14 18 5"
+              stroke="#795144"
+              strokeWidth="7.5"
+              strokeLinecap="round"
+              fill="none"
+              animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
+              transition={{
+                duration: 3.0,
+                times: [0, 0.62, 0.66, 0.74, 0.78, 1],
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          </g>
+
+          {/* Nose & animated smile */}
+          <g transform="translate(318 408) rotate(6.96)">
+            <path d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z" fill="#7b5147" />
+            <line x1="0" y1="-4" x2="0" y2="3" stroke="#795144" strokeWidth="5.5" strokeLinecap="round" />
+
+            <motion.path
+              d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
+              stroke="#795144"
+              strokeWidth="6"
+              strokeLinecap="round"
               strokeLinejoin="round"
               fill="none"
+              animate={{ opacity: [1, 0, 1] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
             />
-          </motion.g>
-        </g>
-      </svg>
-    </motion.div>
+            <motion.g
+              animate={{ opacity: [0, 1, 0], scaleY: [0.2, 1.02, 0.2] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <path d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z" fill="#c96f80" />
+              <g clipPath="url(#dm-daily-bunny-smile-clip)">
+                <ellipse cx="0" cy="23" rx="15" ry="9" fill="#f7b2c1" />
+              </g>
+              <path
+                d="M -23 3 Q 0 0.5 23 3 Q 21.5 25.5 0 25.5 Q -21.5 25.5 -23 3 Z"
+                stroke="#795144"
+                strokeWidth="5.5"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </motion.g>
+          </g>
+        </svg>
+      </motion.div>
+    </div>
+
+    {/* Left paw resting gently over the lower border of the box */}
+    <motion.svg
+      viewBox="0 0 38 24"
+      fill="none"
+      aria-hidden="true"
+      animate={{ rotate: -4, scaleY: [1, 0.94, 1], y: [0, -0.5, 0] }}
+      transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+      style={{ transformOrigin: 'center bottom' }}
+      className="pointer-events-none select-none absolute -bottom-[3px] left-[10px] z-30 w-[20px] h-auto drop-shadow-[0_2px_3px_rgba(44,34,66,0.28)]"
+    >
+      <path
+        d="M 4 14 C 4 6, 11 2.5, 19 2.5 C 27 2.5, 34 6, 34 14 C 34 19, 29.5 21.5, 19 21.5 C 8.5 21.5, 4 19, 4 14 Z"
+        fill="#fbeae2"
+        stroke="#795144"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+      <path d="M 14 14.5 C 14 16.5, 14 18.5, 14.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+      <path d="M 24 14.5 C 24 16.5, 24 18.5, 23.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+    </motion.svg>
   </div>
 );
 
