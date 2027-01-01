@@ -193,25 +193,25 @@ const WavingBunnyAvatar: React.FC = () => (
       </motion.div>
     </div>
 
-    {/* Left paw resting gently over the lower border of the box */}
+    {/* Left paw resting gently over the lower border, scaled to match her waving paw */}
     <motion.svg
       viewBox="0 0 38 24"
       fill="none"
       aria-hidden="true"
-      animate={{ rotate: -4, scaleY: [1, 0.94, 1], y: [0, -0.5, 0] }}
+      animate={{ rotate: -4, scaleY: [1, 0.94, 1], y: [0, -0.4, 0] }}
       transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
       style={{ transformOrigin: 'center bottom' }}
-      className="pointer-events-none select-none absolute -bottom-[3px] left-[10px] z-30 w-[20px] h-auto drop-shadow-[0_2px_3px_rgba(44,34,66,0.28)]"
+      className="pointer-events-none select-none absolute -bottom-[2px] left-[11px] z-30 w-[13px] h-auto drop-shadow-[0_1.5px_2px_rgba(44,34,66,0.22)]"
     >
       <path
-        d="M 4 14 C 4 6, 11 2.5, 19 2.5 C 27 2.5, 34 6, 34 14 C 34 19, 29.5 21.5, 19 21.5 C 8.5 21.5, 4 19, 4 14 Z"
-        fill="#fbeae2"
+        d="M 4.5 14 C 4.5 6.5, 11 2.8, 19 2.8 C 27 2.8, 33.5 6.5, 33.5 14 C 33.5 19, 29 21.2, 19 21.2 C 9 21.2, 4.5 19, 4.5 14 Z"
+        fill="#fdf2eb"
         stroke="#795144"
         strokeWidth="2.8"
         strokeLinejoin="round"
       />
-      <path d="M 14 14.5 C 14 16.5, 14 18.5, 14.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-      <path d="M 24 14.5 C 24 16.5, 24 18.5, 23.5 20" stroke="#795144" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+      <path d="M 14.5 14.5 C 14.5 16.5, 14.5 18.2, 14.8 19.6" stroke="#795144" strokeWidth="1.9" strokeLinecap="round" opacity="0.65" />
+      <path d="M 23.5 14.5 C 23.5 16.5, 23.5 18.2, 23.2 19.6" stroke="#795144" strokeWidth="1.9" strokeLinecap="round" opacity="0.65" />
     </motion.svg>
   </div>
 );
