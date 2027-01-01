@@ -273,17 +273,17 @@ export const DreamyHeroBackdrop: React.FC = () => (
       }}
     />
     <div
-      className="absolute bottom-[16%] left-[10%] w-[640px] h-[280px] rounded-full blur-3xl opacity-50 dark:opacity-45"
+      className="absolute -bottom-16 left-[8%] w-[620px] h-[220px] rounded-full blur-3xl opacity-45 dark:opacity-38"
       style={{
         background:
-          'radial-gradient(ellipse, rgba(183,156,252,0.5) 0%, rgba(235,190,255,0.24) 50%, transparent 74%)',
+          'radial-gradient(ellipse, rgba(183,156,252,0.48) 0%, rgba(235,190,255,0.22) 50%, transparent 74%)',
       }}
     />
     <div
-      className="absolute bottom-[18%] right-[4%] w-[580px] h-[300px] rounded-full blur-3xl opacity-55 dark:opacity-58"
+      className="absolute -bottom-10 right-[4%] w-[560px] h-[240px] rounded-full blur-3xl opacity-52 dark:opacity-50"
       style={{
         background:
-          'radial-gradient(ellipse, rgba(224,192,255,0.62) 0%, rgba(167,139,250,0.34) 52%, transparent 76%)',
+          'radial-gradient(ellipse, rgba(224,192,255,0.6) 0%, rgba(167,139,250,0.32) 52%, transparent 76%)',
       }}
     />
 
@@ -291,7 +291,7 @@ export const DreamyHeroBackdrop: React.FC = () => (
     <svg
       viewBox="0 0 220 90"
       fill="none"
-      className="absolute top-0 left-0 w-44 sm:w-56 h-auto opacity-85"
+      className="absolute top-0 left-0 w-44 sm:w-56 h-auto opacity-80"
     >
       <path
         d="M-10 68C26 68 50 48 60 28C78 40 108 38 122 18C136 4 156 -4 186 -4H-10Z"
@@ -311,7 +311,7 @@ export const DreamyHeroBackdrop: React.FC = () => (
     <svg
       viewBox="0 0 220 130"
       fill="none"
-      className="hidden md:block absolute top-[22%] right-0 w-40 lg:w-52 h-auto opacity-85"
+      className="hidden md:block absolute top-[20%] right-0 w-40 lg:w-52 h-auto opacity-85"
     >
       <path
         d="M230 118C174 120 124 94 110 64C76 70 52 46 60 20C92 -2 142 6 174 30C196 18 218 22 230 36Z"
@@ -319,12 +319,12 @@ export const DreamyHeroBackdrop: React.FC = () => (
       />
     </svg>
 
-    {/* Full-width continuous rolling cloud sea — lifted so the bunny stands squarely on top of the glowing clouds */}
+    {/* Full-width continuous rolling cloud sea lowered below the headline so text stays crisp while bunny stands on the clouds */}
     <svg
       viewBox="0 0 1440 460"
       preserveAspectRatio="none"
       fill="none"
-      className="absolute inset-x-0 bottom-0 w-full h-[380px] sm:h-[420px] lg:h-[475px]"
+      className="absolute inset-x-0 bottom-0 w-full h-[185px] sm:h-[210px] lg:h-[235px]"
     >
       <defs>
         {/* Light pastel cloud gradients */}
@@ -346,136 +346,121 @@ export const DreamyHeroBackdrop: React.FC = () => (
 
         {/* Lavender Night glowing cloud gradients (matches bunny cushion) */}
         <linearGradient id="dmSeaBackDark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8460D4" stopOpacity="0.62" />
-          <stop offset="46%" stopColor="#583B9E" stopOpacity="0.76" />
+          <stop offset="0%" stopColor="#8460D4" stopOpacity="0.58" />
+          <stop offset="46%" stopColor="#583B9E" stopOpacity="0.72" />
           <stop offset="100%" stopColor="#261948" stopOpacity="0.98" />
         </linearGradient>
         <linearGradient id="dmSeaMidDark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DEC7FF" stopOpacity="0.64" />
-          <stop offset="30%" stopColor="#A181EC" stopOpacity="0.66" />
-          <stop offset="70%" stopColor="#5E3FA8" stopOpacity="0.82" />
+          <stop offset="0%" stopColor="#DEC7FF" stopOpacity="0.6" />
+          <stop offset="30%" stopColor="#A181EC" stopOpacity="0.62" />
+          <stop offset="70%" stopColor="#5E3FA8" stopOpacity="0.8" />
           <stop offset="100%" stopColor="#2A1C50" stopOpacity="0.98" />
         </linearGradient>
         <linearGradient id="dmSeaFrontDark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F2E6FF" stopOpacity="0.7" />
-          <stop offset="26%" stopColor="#BC9FFF" stopOpacity="0.64" />
-          <stop offset="65%" stopColor="#6E4EC2" stopOpacity="0.82" />
+          <stop offset="0%" stopColor="#F2E6FF" stopOpacity="0.68" />
+          <stop offset="26%" stopColor="#BC9FFF" stopOpacity="0.62" />
+          <stop offset="65%" stopColor="#6E4EC2" stopOpacity="0.8" />
           <stop offset="100%" stopColor="#231643" stopOpacity="0.99" />
         </linearGradient>
       </defs>
 
-      {/* Back rolling lavender cloud layer (gentle dip on left behind links, fuller ridge behind bunny) */}
+      {/* Back rolling lavender cloud layer (gentle low dip on left behind buttons, fuller ridge behind bunny) */}
       <path
-        d="M0 156C54 128 128 130 182 158C236 122 326 124 388 162C448 118 548 120 612 158C676 92 778 86 848 120C918 46 1044 30 1138 66C1214 34 1302 48 1356 88C1394 74 1422 76 1440 92V460H0Z"
+        d="M0 240C68 212 150 218 212 246C282 204 388 210 462 246C534 196 632 192 706 226C782 138 892 110 968 140C1044 68 1152 60 1236 102C1308 72 1382 88 1440 124V460H0Z"
         fill="url(#dmSeaBackLight)"
         className="block dark:hidden"
       />
       <path
-        d="M0 156C54 128 128 130 182 158C236 122 326 124 388 162C448 118 548 120 612 158C676 92 778 86 848 120C918 46 1044 30 1138 66C1214 34 1302 48 1356 88C1394 74 1422 76 1440 92V460H0Z"
+        d="M0 240C68 212 150 218 212 246C282 204 388 210 462 246C534 196 632 192 706 226C782 138 892 110 968 140C1044 68 1152 60 1236 102C1308 72 1382 88 1440 124V460H0Z"
         fill="url(#dmSeaBackDark)"
         className="hidden dark:block"
       />
 
-      {/* Mid pillowy glowing cloud wave — rises right under the bunny's feet */}
+      {/* Mid pillowy glowing cloud wave */}
       <path
-        d="M0 198C64 162 156 164 218 198C278 156 382 154 448 196C516 150 622 150 690 188C764 124 880 104 972 132C1052 82 1172 84 1238 130C1302 96 1388 102 1440 142V460H0Z"
+        d="M0 282C76 248 168 250 238 282C312 238 418 242 492 280C562 232 664 230 738 264C816 178 926 150 1012 178C1092 120 1200 122 1272 168C1334 134 1396 142 1440 176V460H0Z"
         fill="url(#dmSeaMidLight)"
         className="block dark:hidden"
       />
       <path
-        d="M0 198C64 162 156 164 218 198C278 156 382 154 448 196C516 150 622 150 690 188C764 124 880 104 972 132C1052 82 1172 84 1238 130C1302 96 1388 102 1440 142V460H0Z"
+        d="M0 282C76 248 168 250 238 282C312 238 418 242 492 280C562 232 664 230 738 264C816 178 926 150 1012 178C1092 120 1200 122 1272 168C1334 134 1396 142 1440 176V460H0Z"
         fill="url(#dmSeaMidDark)"
         className="hidden dark:block"
       />
 
       {/* Front luminous cloud cushion billowing seamlessly from left edge through the bunny mound to right edge */}
       <path
-        d="M0 236C72 192 178 194 248 232C318 186 432 186 504 228C578 182 694 180 768 218C848 148 982 138 1072 178C1152 140 1262 144 1332 184C1378 164 1416 166 1440 184V460H0Z"
+        d="M0 322C84 282 188 284 264 318C338 274 446 276 520 314C592 268 706 268 784 302C864 222 986 206 1076 242C1156 196 1264 198 1336 236C1382 216 1418 220 1440 236V460H0Z"
         fill="url(#dmSeaFrontLight)"
         className="block dark:hidden"
       />
       <path
-        d="M0 236C72 192 178 194 248 232C318 186 432 186 504 228C578 182 694 180 768 218C848 148 982 138 1072 178C1152 140 1262 144 1332 184C1378 164 1416 166 1440 184V460H0Z"
+        d="M0 322C84 282 188 284 264 318C338 274 446 276 520 314C592 268 706 268 784 302C864 222 986 206 1076 242C1156 196 1264 198 1336 236C1382 216 1418 220 1440 236V460H0Z"
         fill="url(#dmSeaFrontDark)"
         className="hidden dark:block"
       />
     </svg>
 
-    {/* Non-stretched garden of flowers sprouting clearly ABOVE the bottom cards across the raised cloud land */}
+    {/* Non-stretched garden of flowers sprouting neatly along the lowered cloud horizon */}
     <HeroBlossom
       petal="#DFC7FF"
-      stemHeight={52}
-      className="hidden sm:block absolute left-[1.5%] bottom-[245px] lg:bottom-[262px] w-11 h-auto dm-float-slow"
+      stemHeight={38}
+      className="hidden sm:block absolute left-[1.5%] bottom-[16px] w-9 h-auto dm-float-slow"
     />
     <HeroBlossom
       petal="#F8C8E6"
-      stemHeight={40}
-      className="hidden md:block absolute left-[7%] bottom-[236px] lg:bottom-[252px] w-9 h-auto"
+      stemHeight={32}
+      className="hidden md:block absolute left-[39%] bottom-[26px] w-9 h-auto"
     />
     <HeroBlossom
       petal="#D8B4FE"
-      stemHeight={54}
-      className="hidden lg:block absolute left-[38%] bottom-[248px] w-12 h-auto dm-float-slow"
-    />
-    <HeroBlossom
-      petal="#F5C4E8"
-      stemHeight={42}
-      className="hidden lg:block absolute left-[43.5%] bottom-[238px] w-9 h-auto"
+      stemHeight={44}
+      className="hidden lg:block absolute left-[45%] bottom-[38px] w-10 h-auto dm-float-slow"
     />
     <HeroBlossom
       petal="#C4B5FD"
-      stemHeight={50}
-      className="hidden md:block absolute left-[50.5%] bottom-[242px] lg:bottom-[264px] w-11 h-auto"
+      stemHeight={42}
+      className="hidden md:block absolute left-[51%] bottom-[44px] w-10 h-auto"
     />
     <HeroBlossom
       petal="#F9C6E0"
-      stemHeight={54}
-      className="hidden lg:block absolute right-[6.5%] bottom-[268px] w-11 h-auto dm-float-slow"
+      stemHeight={48}
+      className="hidden lg:block absolute right-[6.5%] bottom-[54px] w-11 h-auto dm-float-slow"
     />
     <HeroBlossom
       petal="#A78BFA"
-      stemHeight={40}
-      className="hidden sm:block absolute right-[1.5%] bottom-[248px] lg:bottom-[264px] w-9 h-auto"
+      stemHeight={38}
+      className="hidden sm:block absolute right-[1.5%] bottom-[42px] w-9 h-auto"
     />
 
-    {/* Floating sky blossoms positioned strictly in clear zones (never over headline text) */}
+    {/* Floating sky blossoms positioned strictly in clear sky zones */}
     <HeroTinyFlower
       petal="#F3C6EB"
-      className="hidden sm:block absolute left-[45%] top-[30%] w-6 h-6 opacity-85 dm-float"
+      className="hidden sm:block absolute left-[46%] top-[28%] w-5 h-5 opacity-85 dm-float"
     />
     <HeroTinyFlower
       petal="#DDD6FE"
-      className="hidden md:block absolute left-[50%] top-[20%] w-5 h-5 opacity-80 dm-float-slow"
+      className="hidden md:block absolute left-[51%] top-[18%] w-5 h-5 opacity-80 dm-float-slow"
     />
     <HeroTinyFlower
       petal="#F5C4E8"
       className="hidden md:block absolute right-[4.5%] top-[26%] w-6 h-6 opacity-85 dm-float"
     />
     <HeroTinyFlower
-      petal="#C4B5FD"
-      className="absolute left-[21%] bottom-[266px] lg:bottom-[288px] w-6 h-6 opacity-90 dm-float"
-    />
-    <HeroTinyFlower
-      petal="#F8D2EC"
-      className="hidden sm:block absolute left-[32%] bottom-[256px] lg:bottom-[274px] w-5 h-5 opacity-85 dm-float-slow"
-    />
-    <HeroTinyFlower
       petal="#EAB8F5"
-      className="hidden sm:block absolute right-[13%] bottom-[254px] lg:bottom-[276px] w-6 h-6 opacity-90 dm-float-slow"
+      className="hidden sm:block absolute right-[13%] bottom-[110px] w-5 h-5 opacity-90 dm-float-slow"
     />
 
-    {/* Fluttering butterfly gliding over the left-center cloud meadow */}
-    <PastelButterfly className="hidden md:block absolute left-[34%] bottom-[296px] lg:bottom-[322px] w-9 h-8 opacity-95" />
+    {/* Fluttering butterfly gliding over the center cloud meadow */}
+    <PastelButterfly className="hidden md:block absolute left-[41%] bottom-[126px] w-9 h-8 opacity-95" />
 
-    {/* Twinkling stars & sparkle clusters in safe sky & cloud gaps */}
-    <HeroFourStar className="hidden sm:block absolute left-[46%] top-[10%] w-6 h-6 dm-twinkle" />
-    <HeroFourStar className="hidden md:block absolute left-[52%] top-[36%] w-4 h-4 dm-twinkle" color="#E9D5FF" />
-    <HeroFourStar className="hidden md:block absolute right-[4%] top-[13%] w-5 h-5 dm-twinkle" />
-    <HeroFourStar className="hidden sm:block absolute left-[16%] bottom-[274px] lg:bottom-[296px] w-5 h-5 dm-twinkle" />
-    <HeroFourStar className="hidden lg:block absolute left-[41%] bottom-[312px] w-4 h-4 dm-twinkle" />
-    <SparkleCluster className="hidden sm:block absolute left-[3.5%] bottom-[284px] lg:bottom-[312px] w-9 h-9 opacity-90" />
-    <SparkleCluster className="hidden lg:block absolute left-[47%] bottom-[284px] w-9 h-9 opacity-85" />
-    <SparkleCluster className="hidden md:block absolute right-[2%] bottom-[310px] w-10 h-10 opacity-90" />
+    {/* Twinkling stars & sparkle clusters in safe sky gaps */}
+    <HeroFourStar className="hidden sm:block absolute left-[46%] top-[12%] w-6 h-6 dm-twinkle" />
+    <HeroFourStar className="hidden md:block absolute left-[52%] top-[38%] w-4 h-4 dm-twinkle" color="#E9D5FF" />
+    <HeroFourStar className="hidden md:block absolute right-[4%] top-[14%] w-5 h-5 dm-twinkle" />
+    <HeroFourStar className="hidden lg:block absolute left-[42%] bottom-[164px] w-4 h-4 dm-twinkle" />
+    <SparkleCluster className="hidden lg:block absolute left-[47%] bottom-[112px] w-8 h-8 opacity-85" />
+    <SparkleCluster className="hidden md:block absolute right-[2%] bottom-[132px] w-9 h-9 opacity-90" />
   </div>
 );
 
