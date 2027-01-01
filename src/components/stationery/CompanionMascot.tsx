@@ -55,7 +55,7 @@ const WavingBunnyAvatar: React.FC = () => (
     <motion.div
       animate={{ y: [0, -2, 0] }}
       transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-      className="absolute -left-[6%] -bottom-[26%] w-[112%] aspect-[702/991]"
+      className="absolute -left-[8%] -top-[4px] w-[120%] aspect-[702/991]"
     >
       {/* Left arm gentle sway */}
       <motion.img
