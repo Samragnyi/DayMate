@@ -10,52 +10,45 @@ import {
 } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Activity,
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   Bell,
   Calendar as CalendarIcon,
   Camera,
-  Check,
+  CheckSquare,
+  Clock,
   Compass,
-  Droplets,
   Eye,
   EyeOff,
-  Flower2,
-  Footprints,
-  Heart,
+  HeartHandshake,
   Home,
   Lock,
   Mail,
-  Moon,
   RefreshCw,
   Settings,
   ShieldCheck,
   Sparkles,
-  Sun,
+  Target,
+  Timer,
   User as UserIcon,
-  Wind,
 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
 import { isValidEmail, validatePassword } from '../../lib/validation';
-import { ROUTINE_TEMPLATES } from '../../lib/templates';
-import { formatTime12 } from '../../lib/utils';
 import { useDayMate } from '../../context/DayMateContext';
 import { DayMateLogo } from '../DayMateLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { PWAInstallButton } from '../PWAInstallButton';
-import { BloomingFlowerProgress } from '../stationery/BloomingFlowerProgress';
 import {
   BunnyCloudPedestal,
-  DreamyCloudMoon,
   DreamyHeroBackdrop,
   PastelButterfly,
   PressedLavenderSprig,
-  SatinBow,
   SparkleCluster,
-  StickyNote,
   WashiTape,
 } from '../stationery/StationeryDecor';
-import { Button, Card, CircularProgress, Input } from '../ui/Primitives';
+import { Button, Card, Input } from '../ui/Primitives';
 
 type AuthScreen = 'welcome' | 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -315,6 +308,276 @@ const PeekingBunnyPaws: React.FC<{ side: PeekSide }> = ({ side }) => {
   );
 };
 
+/**
+ * Compact circular rabbit avatar medallion using the patched bunny illustration + blinking eyes & smile.
+ */
+const RabbitAvatarBadge: React.FC<{ size?: number; className?: string }> = ({ size = 48, className = '' }) => (
+  <div
+    aria-hidden="true"
+    style={{ width: size, height: size }}
+    className={`relative shrink-0 rounded-full overflow-hidden border border-[var(--dm-border)] bg-gradient-to-b from-[#f3ebff] via-[#fce7f3] to-[#e9d5ff] dark:from-[#2d2154] dark:via-[#3f2964] dark:to-[#221840] shadow-xs ${className}`}
+  >
+    <div className="absolute left-1/2 -translate-x-1/2 top-[2%] w-[150%] aspect-[702/991]">
+      <img
+        src="/src/assets/images/bunny_body_torso.png"
+        alt=""
+        referrerPolicy="no-referrer"
+        className="w-full h-full object-contain"
+      />
+      <svg viewBox="0 0 702 991" fill="none" className="absolute inset-0 w-full h-full">
+        <g transform="translate(241 377.5) rotate(6.96)">
+          <motion.g
+            animate={{ scaleY: [1, 1, 0.08, 1, 1] }}
+            transition={{ duration: 3.4, times: [0, 0.72, 0.77, 0.82, 1], repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
+            <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.7" />
+          </motion.g>
+        </g>
+        <g transform="translate(413 398.5) rotate(6.96)">
+          <motion.g
+            animate={{ scaleY: [1, 1, 0.08, 1, 1] }}
+            transition={{ duration: 3.4, times: [0, 0.72, 0.77, 0.82, 1], repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="0" cy="0" rx="18" ry="18.5" fill="#805347" />
+            <ellipse cx="-5" cy="-6" rx="5" ry="4.5" fill="#fff6f0" opacity="0.7" />
+          </motion.g>
+        </g>
+        <g transform="translate(318 408) rotate(6.96)">
+          <path d="M -10 -12 Q 0 -15 10 -12 Q 11 -6 0 -2 Q -11 -6 -10 -12 Z" fill="#7b5147" />
+          <line x1="0" y1="-4" x2="0" y2="3" stroke="#795144" strokeWidth="5.5" strokeLinecap="round" />
+          <path
+            d="M -30 4 Q -15 21 0 3 Q 15 21 30 4"
+            stroke="#795144"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </g>
+      </svg>
+    </div>
+  </div>
+);
+
+/**
+ * Custom pastel cloud & rising-bloom chart illustration featuring our bunny avatar for Insights & Trends.
+ */
+const InsightsTrendsIllustration: React.FC = () => (
+  <div className="relative w-full h-full bg-gradient-to-br from-[#ede4ff] via-[#f7ecff] to-[#fdebf5] dark:from-[#261b47] dark:via-[#2e1f56] dark:to-[#3b2254] overflow-hidden">
+    <svg viewBox="0 0 400 300" fill="none" aria-hidden="true" className="w-full h-full">
+      {/* Soft floating stars */}
+      <path d="M58 54L61 63L70 66L61 69L58 78L55 69L46 66L55 63Z" fill="#FDE68A" />
+      <path d="M336 46L339 54L347 57L339 60L336 68L333 60L325 57L333 54Z" fill="#FDE68A" />
+      <circle cx="118" cy="48" r="4" fill="#FFFFFF" opacity="0.8" />
+      <circle cx="284" cy="74" r="3.5" fill="#F9A8D4" opacity="0.8" />
+      <circle cx="88" cy="112" r="3" fill="#C4B5FD" opacity="0.85" />
+
+      {/* Gentle trend ribbon */}
+      <path
+        d="M52 196 C104 166, 134 178, 178 142 C218 110, 260 120, 314 78"
+        stroke="#A78BFA"
+        strokeWidth="3.5"
+        strokeDasharray="6 6"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
+      <circle cx="114" cy="172" r="6" fill="#FDE68A" stroke="#795144" strokeWidth="2" />
+      <circle cx="178" cy="142" r="6" fill="#F9A8D4" stroke="#795144" strokeWidth="2" />
+      <circle cx="246" cy="116" r="6" fill="#C4B5FD" stroke="#795144" strokeWidth="2" />
+      <circle cx="314" cy="78" r="7" fill="#86EFAC" stroke="#795144" strokeWidth="2" />
+
+      {/* Rounded pastel bloom bars */}
+      <rect x="64" y="182" width="38" height="72" rx="14" fill="#DDD6FE" stroke="#795144" strokeWidth="2.5" />
+      <rect x="120" y="154" width="38" height="100" rx="14" fill="#FBCFE8" stroke="#795144" strokeWidth="2.5" />
+      <rect x="176" y="128" width="38" height="126" rx="14" fill="#C4B5FD" stroke="#795144" strokeWidth="2.5" />
+      <rect x="232" y="106" width="38" height="148" rx="14" fill="#BBF7D0" stroke="#795144" strokeWidth="2.5" />
+      <rect x="288" y="88" width="38" height="166" rx="14" fill="#FDE68A" stroke="#795144" strokeWidth="2.5" />
+
+      {/* Fluffy cloud base */}
+      <path
+        d="M-10 250 C20 226, 60 228, 86 244 C112 222, 160 224, 186 242 C214 218, 266 222, 294 244 C324 224, 372 228, 412 252 L412 310 L-10 310 Z"
+        fill="#FFFFFF"
+        fillOpacity="0.88"
+        stroke="#C4B5FD"
+        strokeWidth="2"
+      />
+      {/* Tiny pastel flowers on clouds */}
+      <g transform="translate(56 246)">
+        <circle cx="-6" cy="0" r="5" fill="#F9A8D4" />
+        <circle cx="6" cy="0" r="5" fill="#F9A8D4" />
+        <circle cx="0" cy="-6" r="5" fill="#F9A8D4" />
+        <circle cx="0" cy="6" r="5" fill="#F9A8D4" />
+        <circle cx="0" cy="0" r="4" fill="#FEF08A" />
+      </g>
+      <g transform="translate(346 250)">
+        <circle cx="-6" cy="0" r="5" fill="#DDD6FE" />
+        <circle cx="6" cy="0" r="5" fill="#DDD6FE" />
+        <circle cx="0" cy="-6" r="5" fill="#DDD6FE" />
+        <circle cx="0" cy="6" r="5" fill="#DDD6FE" />
+        <circle cx="0" cy="0" r="4" fill="#FEF08A" />
+      </g>
+    </svg>
+
+    {/* Peeking mini rabbit avatar perched cheerfully on the cloud */}
+    <div className="absolute right-4 bottom-2 pointer-events-none">
+      <RabbitAvatarBadge size={74} className="border-2 border-white shadow-md" />
+    </div>
+  </div>
+);
+
+interface FacilityItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  image?: string;
+  alt?: string;
+  customVisual?: React.ReactNode;
+  fallbackGradient: string;
+  note?: string;
+}
+
+const DAILY_FACILITIES: FacilityItem[] = [
+  {
+    id: 'routine',
+    title: 'My Routine',
+    description: 'Plan gentle morning-to-night blocks with soft overlap checks and calm daily pacing.',
+    icon: <Clock className="w-4 h-4" />,
+    image: '/src/assets/images/facility_my_routine_1798794037936.jpg',
+    alt: 'Cute cream bunny sitting on clouds with a lavender alarm clock and daily routine notebook',
+    fallbackGradient: 'from-[#e9ddff] to-[#fce7f3]',
+  },
+  {
+    id: 'calendar',
+    title: 'Planner Calendar',
+    description: 'Switch smoothly between daily, weekly, and monthly pastel scrapbook calendar views.',
+    icon: <CalendarIcon className="w-4 h-4" />,
+    image: '/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg',
+    alt: 'Lavender grid-paper scrapbook planner with pressed flowers and butterflies',
+    fallbackGradient: 'from-[#f3e8ff] to-[#fef3c7]',
+  },
+  {
+    id: 'tasks',
+    title: 'To-Do Notes',
+    description: 'Capture small errands, checklist tasks, and cozy reminders on pastel sticky notes.',
+    icon: <CheckSquare className="w-4 h-4" />,
+    image: '/src/assets/images/facility_todo_notes_1798794038014.jpg',
+    alt: 'Cute cream bunny holding a lilac pen beside pastel sticky notes and a checklist pad',
+    fallbackGradient: 'from-[#fce7f3] to-[#f3e8ff]',
+  },
+  {
+    id: 'reminders',
+    title: 'Reminders',
+    description: 'Receive soft chimes and gentle nudges with quiet hours protection whenever you rest.',
+    icon: <Bell className="w-4 h-4" />,
+    image: '/src/assets/images/facility_reminders_1798794039729.jpg',
+    alt: 'Cute cream bunny holding a golden pastel bell surrounded by floating sparkles and clouds',
+    fallbackGradient: 'from-[#fef3c7] to-[#e9ddff]',
+    note: 'Quiet hours included',
+  },
+];
+
+const BLOOMS_FACILITIES: FacilityItem[] = [
+  {
+    id: 'goals',
+    title: 'Goals & Habits',
+    description: 'Watch flowers unfold with every habit check-in and personal milestone you nurture.',
+    icon: <Target className="w-4 h-4" />,
+    image: '/src/assets/images/facility_goals_habits_1798794039113.jpg',
+    alt: 'Cute cream bunny watering blooming lavender and pink flowers on fluffy clouds',
+    fallbackGradient: 'from-[#dcfce7] to-[#ede9fe]',
+  },
+  {
+    id: 'wellness',
+    title: 'Wellness & Sleep',
+    description: 'Track hydration, mood check-ins, and peaceful moonlit rest beneath drifting clouds.',
+    icon: <Activity className="w-4 h-4" />,
+    image: '/src/assets/images/sleep_rest_lavender_1798534658742.jpg',
+    alt: 'Cozy lavender starry sleep illustration with crescent moon and clouds',
+    fallbackGradient: 'from-[#e0e7ff] to-[#f3e8ff]',
+  },
+  {
+    id: 'womens-wellness',
+    title: "Women's Wellness",
+    description: 'An optional private self-care space for gentle cycle tracking and comfort notes.',
+    icon: <HeartHandshake className="w-4 h-4" />,
+    image: '/src/assets/images/facility_womens_wellness_1798794038805.jpg',
+    alt: 'Cute cream bunny wrapped in a soft lilac blanket sipping herbal tea among blush lotus petals',
+    fallbackGradient: 'from-[#fce7f3] to-[#f5d0fe]',
+  },
+  {
+    id: 'achievements',
+    title: 'Scrapbook Proofs',
+    description: 'Keep Polaroid-style photo memories of quiet walks, tidy desks, and warm tea breaks.',
+    icon: <Camera className="w-4 h-4" />,
+    image: '/src/assets/images/facility_scrapbook_proofs_1798794038975.jpg',
+    alt: 'Cute cream bunny holding a lilac instant camera beside Polaroid frames and pressed flowers',
+    fallbackGradient: 'from-[#fce7f3] to-[#e9ddff]',
+  },
+  {
+    id: 'analytics',
+    title: 'Insights & Trends',
+    description: 'See gentle 7-day charts showing your focus hours, sleep consistency, and daily blooms.',
+    icon: <BarChart3 className="w-4 h-4" />,
+    customVisual: <InsightsTrendsIllustration />,
+    fallbackGradient: 'from-[#ede9fe] to-[#fce7f3]',
+  },
+  {
+    id: 'focus',
+    title: 'Focus Sanctuary',
+    description: 'Sink into calm Pomodoro study blocks with soft desk lighting and gentle session logs.',
+    icon: <Timer className="w-4 h-4" />,
+    image: '/src/assets/images/daymate_focus_sanctuary_1796657484597.jpg',
+    alt: 'Calm wooden desk with brass lamp, hourglass, open notebook, and warm tea',
+    fallbackGradient: 'from-[#fef3c7] to-[#dcfce7]',
+  },
+];
+
+const FacilityCard: React.FC<{ item: FacilityItem; onOpen: () => void }> = ({ item, onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className="group text-left w-full dm-card rounded-3xl overflow-hidden bg-[var(--dm-cream)]/95 dark:bg-[var(--dm-surface)] dm-card-lift flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dm-accent)]"
+  >
+    <div
+      className={`relative w-full aspect-[4/3] overflow-hidden border-b border-[var(--dm-border)] bg-gradient-to-br ${item.fallbackGradient}`}
+    >
+      {item.customVisual ? (
+        item.customVisual
+      ) : (
+        <img
+          src={item.image}
+          alt={item.alt || item.title}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      )}
+    </div>
+
+    <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3 w-full">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center shrink-0">
+            {item.icon}
+          </span>
+          <h3 className="font-display text-base font-semibold text-[var(--dm-text)] leading-snug">
+            {item.title}
+          </h3>
+        </div>
+        <p className="text-xs sm:text-sm text-[var(--dm-text-muted)] leading-relaxed">
+          {item.description}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--dm-border)] text-xs">
+        <span className="text-[var(--dm-text-soft)]">{item.note || 'Open in workspace'}</span>
+        <ArrowRight className="w-3.5 h-3.5 text-[var(--dm-accent)] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+      </div>
+    </div>
+  </button>
+);
+
 export const AuthFlow: React.FC = () => {
   const { user, theme, setTheme, logout, enterDemoMode } = useDayMate();
 
@@ -335,7 +598,6 @@ export const AuthFlow: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [screen]);
 
-  const [selectedTemplateId, setSelectedTemplateId] = useState(ROUTINE_TEMPLATES[0].id);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -346,13 +608,6 @@ export const AuthFlow: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [providerHelp, setProviderHelp] = useState(false);
-
-  const [previewHabits, setPreviewHabits] = useState([
-    { id: 'h1', title: 'Morning botanical walk', subtitle: '25 active minutes', done: true, kind: 'move' as const },
-    { id: 'h2', title: 'Herbal tea & water carafe', subtitle: '8 glasses today', done: true, kind: 'water' as const },
-    { id: 'h3', title: 'Evening lavender wind-down', subtitle: '5 calm minutes', done: false, kind: 'mindful' as const },
-  ]);
-  const [previewBreathing, setPreviewBreathing] = useState(false);
 
   useEffect(() => {
     setError(null);
@@ -556,11 +811,6 @@ export const AuthFlow: React.FC = () => {
     );
   }
 
-  const activeTemplate = ROUTINE_TEMPLATES.find((t) => t.id === selectedTemplateId) || ROUTINE_TEMPLATES[0];
-  const doneCount = previewHabits.filter((h) => h.done).length;
-  const bloomPercent = Math.round((doneCount / previewHabits.length) * 100);
-  const liveScore = 58 + Math.round((doneCount / previewHabits.length) * 42);
-
   return (
     <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col">
       {/* 3-Zone Top Bar */}
@@ -595,9 +845,9 @@ export const AuthFlow: React.FC = () => {
               <Home className="w-[18px] h-[18px] stroke-[1.8]" />
             </a>
             <a
-              href="#templates"
-              title="Routines & Planner"
-              aria-label="Routines & Planner"
+              href="#daily-planning"
+              title="Daily Planning"
+              aria-label="Daily Planning"
               onClick={() => setScreen('welcome')}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
@@ -613,9 +863,9 @@ export const AuthFlow: React.FC = () => {
               <UserIcon className="w-[18px] h-[18px] stroke-[1.8]" />
             </button>
             <a
-              href="#themes"
-              title="Themes"
-              aria-label="Themes"
+              href="#blooms-wellness"
+              title="Blooms & Wellness"
+              aria-label="Blooms & Wellness"
               onClick={() => setScreen('welcome')}
               className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
             >
@@ -1149,373 +1399,58 @@ export const AuthFlow: React.FC = () => {
                   <BunnyCloudPedestal className="w-[330px] sm:w-[390px] -mt-24 relative z-0" />
                 </motion.div>
               </div>
-
-              {/* Bottom 3-Card Hero Strip: Interactive Diary, Gentle Reminder & Sleep Sanctuary */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mt-4 lg:mt-6">
-                {/* Interactive Try-Me Mini Diary Card */}
-                <div className="lg:col-span-6 dm-card rounded-3xl p-4 sm:p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md space-y-3 relative flex flex-col justify-between">
-                  <WashiTape tone="sage" className="absolute -top-2 right-8 rotate-2" />
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-hand text-2xl font-bold text-[var(--dm-accent)] leading-none">
-                        Interactive Diary Card
-                      </p>
-                      <p className="text-xs text-[var(--dm-text-muted)] mt-1">
-                        Tap a habit below to watch your flower bloom &amp; score rise
-                      </p>
-                    </div>
-                    <BloomingFlowerProgress percent={bloomPercent} size={64} className="shrink-0" />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {previewHabits.map((h) => {
-                      const IconEl = h.kind === 'move' ? Footprints : h.kind === 'water' ? Droplets : Flower2;
-                      return (
-                        <button
-                          key={h.id}
-                          type="button"
-                          onClick={() => {
-                            const nextDone = !h.done;
-                            setPreviewHabits((prev) =>
-                              prev.map((item) => (item.id === h.id ? { ...item, done: nextDone } : item))
-                            );
-                          }}
-                          className={`rounded-2xl px-2.5 py-2 border text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
-                            h.done
-                              ? 'dm-sage-tint border-[#b5dfc8] dark:border-[#86cead]/35'
-                              : 'bg-[var(--dm-surface)]/80 border-[var(--dm-border)] hover:border-[var(--dm-accent)]/45'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="w-6 h-6 rounded-full bg-[var(--dm-surface)] flex items-center justify-center shrink-0 text-[var(--dm-accent)]">
-                              <IconEl className="w-3 h-3" />
-                            </span>
-                            <span className="text-[11px] font-medium text-[var(--dm-text)] truncate">{h.title}</span>
-                          </div>
-                          <span
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                              h.done
-                                ? 'bg-[var(--dm-sage)] border-[var(--dm-sage)] text-white'
-                                : 'border-[var(--dm-border-strong)]'
-                            }`}
-                          >
-                            {h.done && <Check className="w-2.5 h-2.5 stroke-[2.8]" />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--dm-border)] text-xs text-[var(--dm-text-muted)]">
-                    <span className="inline-flex items-center gap-1.5 font-medium">
-                      <Heart className="w-3.5 h-3.5 text-[var(--dm-blush)] fill-[var(--dm-blush)]" />
-                      Daily Rhythm: <strong className="tabular-nums text-[var(--dm-text)]">{liveScore}/100</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewBreathing((b) => !b)}
-                      className="inline-flex items-center gap-1.5 text-[var(--dm-accent)] font-medium hover:underline cursor-pointer"
-                    >
-                      <Wind className="w-3.5 h-3.5" />
-                      {previewBreathing ? 'Breathing softly...' : 'Try 2-min Calm Breath'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Today's Gentle Reminder */}
-                <StickyNote
-                  title="Today's Gentle Reminder"
-                  tone="cream"
-                  className="lg:col-span-3 rounded-3xl p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md border border-[var(--dm-border)] flex flex-col justify-center"
-                >
-                  Small calm steps bloom into lasting habits. Brew warm tea, check off one block, and rest when night falls.
-                </StickyNote>
-
-                {/* Sleep Sanctuary */}
-                <div className="lg:col-span-3 dm-card rounded-3xl p-5 bg-[var(--dm-cream)]/92 dark:bg-[#231942]/82 backdrop-blur-md relative overflow-hidden flex items-center justify-between gap-2">
-                  <div className="space-y-1.5 min-w-0 relative z-10">
-                    <p className="text-xs font-semibold text-[var(--dm-accent)]">Sleep Sanctuary</p>
-                    <p className="font-display text-2xl font-bold tabular-nums text-[var(--dm-text)]">7h 32m</p>
-                    <p className="text-xs text-[var(--dm-sage)] font-medium">
-                      85% sleep consistency
-                    </p>
-                  </div>
-                  <DreamyCloudMoon className="w-24 h-20 shrink-0 opacity-95 -mr-1" />
-                </div>
-              </div>
             </div>
           </section>
 
-          {/* 01. Theme & Personalization Gallery */}
-          <section id="themes" className="bg-[var(--dm-surface)]/55">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div className="space-y-1.5 max-w-2xl">
-                  <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">01. Themes &amp; Journal Moods</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold" style={{ textWrap: 'balance' }}>
-                    Pastel lavender daylight &amp; cozy starry night theme.
-                  </h2>
-                  <p className="text-sm text-[var(--dm-text-muted)]">
-                    DayMate opens in airy cream-lavender stationery tones and lets you switch anytime to a soothing plum-lavender night journal.
-                  </p>
-                </div>
-                <ThemeSwitcher theme={theme} onChange={setTheme} />
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                {/* Editorial Palette Illustration */}
-                <div className="lg:col-span-5 dm-card rounded-3xl overflow-hidden flex flex-col bg-[var(--dm-cream)] dark:bg-[var(--dm-surface)]">
-                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-[var(--dm-border)]">
-                    <img
-                      src="/src/assets/images/themes_stationery_palette_1798620774448.jpg"
-                      alt="Side by side comparison of pastel lavender daylight journal and dark lavender night journal"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="p-5 space-y-1.5">
-                    <p className="font-hand text-xl font-bold text-[var(--dm-text)]">Two Crafted Journal Editions</p>
-                    <p className="text-xs text-[var(--dm-text-muted)] leading-relaxed">
-                      Every card, paper grid, button, and chart adapts automatically so reading stays crisp both morning and midnight.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Light & Dark Interactive Theme Gallery Cards */}
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="rounded-3xl border border-[#e3d7fb] bg-[#fcf9ff] text-[#2c2242] p-6 space-y-5 relative overflow-hidden shadow-sm flex flex-col justify-between">
-                    <WashiTape tone="lavender" className="absolute -top-2 right-8 rotate-2" />
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Sun className="w-4 h-4 text-amber-500" />
-                          <span className="font-display font-semibold text-sm">Pastel Daylight</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setTheme('light')}
-                          className="text-xs font-semibold text-[#8b74eb] hover:underline cursor-pointer"
-                        >
-                          Use Pastel Day
-                        </button>
-                      </div>
-                      <p className="font-hand text-xl text-[#695d84]">
-                        Soft lilac, baby pink, warm cream grid paper, and gentle sage leaves.
-                      </p>
-                    </div>
-                    <div className="rounded-2xl dm-hero-gradient text-white p-4 flex items-center justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <p className="text-xs text-white/85">Morning Bloom</p>
-                        <p className="font-display font-bold text-2xl tabular-nums">85%</p>
-                        <p className="text-[11px] text-white/85">5 habits blossomed</p>
-                      </div>
-                      <CircularProgress percent={85} size={74} strokeWidth={8} variant="hero" />
-                    </div>
-                  </div>
-
-                  <div className="rounded-3xl border border-[#3a2d62] bg-[#130f22] text-[#f5f0ff] p-6 space-y-5 relative overflow-hidden shadow-lg flex flex-col justify-between">
-                    <WashiTape tone="blush" className="absolute -top-2 right-8 -rotate-2" />
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Moon className="w-4 h-4 text-[#a792ff]" />
-                          <span className="font-display font-semibold text-sm">Lavender Night</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setTheme('dark')}
-                          className="text-xs font-semibold text-[#a792ff] hover:underline cursor-pointer"
-                        >
-                          Use Lavender Night
-                        </button>
-                      </div>
-                      <p className="font-hand text-xl text-[#beb3dc]">
-                        Twilight plum-violet paper with softly glowing pastel stars and crescent moon.
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-[#3a2d62] bg-[#1d1734] p-4 flex items-center justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <p className="text-xs text-[#beb3dc]">Night Wind-Down</p>
-                        <p className="font-display font-semibold text-base text-white">7h 45m Rest</p>
-                        <p className="text-[11px] text-[#86cead]">Quiet hours at 10:30 PM</p>
-                      </div>
-                      <DreamyCloudMoon className="w-24 h-16 shrink-0" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 02. Cozy Journal & Self-Care Spaces Bento */}
-          <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8 relative">
-            <div className="flex items-end justify-between gap-4">
-              <div className="space-y-1.5 max-w-2xl">
-                <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">02. Every Page in Your Diary</p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold" style={{ textWrap: 'balance' }}>
-                  Crafted like your favorite stationery planner
-                </h2>
-              </div>
-              <PressedLavenderSprig className="hidden md:block w-16 h-20 opacity-80" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-              {/* Planner Scrapbook Feature Card */}
-              <Card className="md:col-span-7 p-0 overflow-hidden dm-card-lift flex flex-col sm:flex-row">
-                <div className="sm:w-5/12 aspect-[4/3] sm:aspect-auto overflow-hidden border-b sm:border-b-0 sm:border-r border-[var(--dm-border)] bg-[var(--dm-bg-subtle)]">
-                  <img
-                    src="/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg"
-                    alt="Overhead flat-lay of lavender grid-paper scrapbook planner"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="sm:w-7/12 p-5 sm:p-6 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <span className="w-10 h-10 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center">
-                      <CalendarIcon className="w-5 h-5" />
-                    </span>
-                    <h3 className="font-display text-lg font-semibold">Scrapbook Planner &amp; Routines</h3>
-                    <p className="text-sm text-[var(--dm-text-muted)]">
-                      Daily timelines, pastel monthly calendars, washi-tape notes, and gentle schedule overlap checks with one-tap tomorrow recovery.
-                    </p>
-                  </div>
-                  <p className="text-xs text-[var(--dm-text-soft)]">
-                    Daily Grid · Weekly View · Monthly Lavender Calendar
-                  </p>
-                </div>
-              </Card>
-
-              {/* Flower-Based Habit Progress */}
-              <Card className="md:col-span-5 dm-lavender-tint dm-card-lift flex items-center justify-between gap-4">
-                <div className="space-y-2.5">
-                  <SatinBow className="w-8 h-5" tone="lavender" />
-                  <h3 className="font-display text-lg font-semibold">Blooming Routine &amp; Habits</h3>
-                  <p className="text-sm text-[var(--dm-text-muted)]">
-                    Watch petals unfold with every finished routine block and daily habit check—warm encouragement without harsh streak guilt.
-                  </p>
-                </div>
-                <BloomingFlowerProgress percent={100} size={108} label="Full Bloom" className="shrink-0" />
-              </Card>
-
-              {/* Wellness Botanicals Card */}
-              <Card className="md:col-span-4 p-0 overflow-hidden dm-card-lift flex flex-col">
-                <div className="aspect-[4/3] w-full overflow-hidden border-b border-[var(--dm-border)] bg-[var(--dm-sage-soft)]">
-                  <img
-                    src="/src/assets/images/wellness_pastel_botanical_1798620774961.jpg"
-                    alt="Pastel glass water carafe, lotus blossom, and herbal tea on dot paper"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="p-5 space-y-2">
-                  <h3 className="font-display text-base font-semibold">Botanical Wellness &amp; Cycle Care</h3>
-                  <p className="text-xs text-[var(--dm-text-muted)] leading-relaxed">
-                    Track hydration glasses, mood check-ins, workouts, skincare, and an optional private Women&apos;s Wellness corner.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Reminders & Scrapbook Photos */}
-              <Card className="md:col-span-4 space-y-4 dm-card-lift dm-blush-tint">
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-2xl bg-[var(--dm-surface)] text-[var(--dm-blush)] flex items-center justify-center shadow-xs">
-                    <Camera className="w-5 h-5" />
-                  </span>
-                  <PastelButterfly className="w-8 h-7" />
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-display text-lg font-semibold">Scrapbook Photo Memories</h3>
-                  <p className="text-sm text-[var(--dm-text-muted)]">
-                    Snap Polaroid-style completion photos of peaceful walks, tidy desks, or cozy tea breaks with handwritten captions.
-                  </p>
-                </div>
-                <div className="pt-2 border-t border-[#f3cde0] dark:border-[#f59bc4]/20 flex items-center gap-2 text-xs text-[var(--dm-text-muted)]">
-                  <Bell className="w-3.5 h-3.5 text-[var(--dm-blush)]" />
-                  <span>Soft audio chimes · Quiet hours protection</span>
-                </div>
-              </Card>
-
-              {/* Sleep Sanctuary Card */}
-              <Card className="md:col-span-4 space-y-4 dm-card-lift relative overflow-hidden">
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-2xl bg-[var(--dm-accent-soft)] text-[var(--dm-accent)] flex items-center justify-center">
-                    <Moon className="w-5 h-5" />
-                  </span>
-                  <DreamyCloudMoon className="w-28 h-16 -mr-2 -mt-2" />
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-display text-lg font-semibold">Moonlit Sleep &amp; Focus Timer</h3>
-                  <p className="text-sm text-[var(--dm-text-muted)]">
-                    Log evening rest beside drifting clouds and twinkling stars, plus serene Pomodoro study blocks with gentle 7-day charts.
-                  </p>
-                </div>
-              </Card>
-            </div>
-          </section>
-
-          {/* 03. Starter Routine Explorer */}
-          <section id="templates" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/45">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-6">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          {/* Daily Planning Facilities */}
+          <section id="daily-planning" className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-10 space-y-7">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <RabbitAvatarBadge size={54} />
                 <div>
-                  <p className="font-hand text-xl font-bold text-[var(--dm-accent)]">03. Cozy Starter Pages</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold mt-0.5">
-                    Pick a gentle rhythm that fits your day
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--dm-text)]">
+                    Your Daily Space
                   </h2>
+                  <p className="text-sm text-[var(--dm-text-muted)] mt-0.5">
+                    Routines, calendars, sticky notes, and gentle reminders in one calm place.
+                  </p>
                 </div>
-                <Button onClick={() => enterDemoMode(false)}>
-                  Try Workspace Live
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
               </div>
+              <Button variant="outline" size="sm" className="rounded-full shrink-0" onClick={() => enterDemoMode(false)}>
+                Open Workspace
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
 
-              <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl border border-[var(--dm-border)] bg-[var(--dm-bg-subtle)] w-fit max-w-full">
-                {ROUTINE_TEMPLATES.map((tpl) => {
-                  const active = tpl.id === selectedTemplateId;
-                  return (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() => setSelectedTemplateId(tpl.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-[var(--dm-surface)] text-[var(--dm-text)] shadow-xs'
-                          : 'text-[var(--dm-text-muted)] hover:text-[var(--dm-text)]'
-                      }`}
-                    >
-                      {tpl.audience}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {DAILY_FACILITIES.map((item) => (
+                <FacilityCard key={item.id} item={item} onOpen={() => enterDemoMode(false)} />
+              ))}
+            </div>
+          </section>
 
-              <Card className="space-y-4 bg-[var(--dm-cream)]/90 dark:bg-[var(--dm-surface)] relative">
-                <WashiTape tone="lavender" className="absolute -top-2 left-8 -rotate-1" />
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--dm-border)]">
+          {/* Blooms & Wellness Facilities */}
+          <section id="blooms-wellness" className="border-t border-[var(--dm-border)] bg-[var(--dm-surface)]/45">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-7">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <RabbitAvatarBadge size={54} />
                   <div>
-                    <h3 className="font-display text-lg font-semibold">{activeTemplate.name}</h3>
-                    <p className="text-xs text-[var(--dm-text-muted)]">{activeTemplate.summary}</p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--dm-accent)]">
+                      Blooms &amp; Wellness
+                    </h2>
+                    <p className="text-sm text-[var(--dm-text-muted)] mt-0.5">
+                      Habits, rest, private wellness care, photo memories, insights, and focused study blocks.
+                    </p>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
-                    {activeTemplate.activities.length} gentle blocks
-                  </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {activeTemplate.activities.map((item) => (
-                    <div
-                      key={`${activeTemplate.id}_${item.title}`}
-                      className="p-3.5 rounded-2xl bg-[var(--dm-surface)] border border-[var(--dm-border)] space-y-1"
-                    >
-                      <p className="text-xs font-mono tabular-nums text-[var(--dm-accent)]">
-                        {formatTime12(item.startTime)} – {formatTime12(item.endTime)}
-                      </p>
-                      <p className="font-medium text-sm text-[var(--dm-text)]">{item.title}</p>
-                      <p className="text-xs text-[var(--dm-text-muted)]">{item.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {BLOOMS_FACILITIES.map((item) => (
+                  <FacilityCard key={item.id} item={item} onOpen={() => enterDemoMode(false)} />
+                ))}
+              </div>
             </div>
           </section>
 
@@ -1886,9 +1821,9 @@ export const AuthFlow: React.FC = () => {
             <Home className="w-5 h-5 stroke-[1.8]" />
           </a>
           <a
-            href="#templates"
-            title="Routines & Planner"
-            aria-label="Routines & Planner"
+            href="#daily-planning"
+            title="Daily Planning"
+            aria-label="Daily Planning"
             onClick={() => setScreen('welcome')}
             className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
           >
@@ -1904,9 +1839,9 @@ export const AuthFlow: React.FC = () => {
             <UserIcon className="w-5 h-5 stroke-[1.8]" />
           </button>
           <a
-            href="#themes"
-            title="Themes"
-            aria-label="Themes"
+            href="#blooms-wellness"
+            title="Blooms & Wellness"
+            aria-label="Blooms & Wellness"
             onClick={() => setScreen('welcome')}
             className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
           >
