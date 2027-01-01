@@ -55,11 +55,11 @@ const WavingBunnyAvatar: React.FC = () => (
     {/* Clipped rounded portrait box */}
     <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-[#e3d5fb] dark:border-[#493a7a] bg-gradient-to-b from-[#f3ebff] via-[#fce7f3] to-[#e9d5ff] dark:from-[#2d2154] dark:via-[#3f2964] dark:to-[#221840] shadow-sm">
       <motion.div
-        animate={{ y: [0, -2, 0] }}
+        animate={{ y: [0, -1.2, 0] }}
         transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute -left-[8%] -top-[4px] w-[120%] aspect-[702/991]"
       >
-        {/* Right arm cheerful waving (left arm rests on the lower border instead) */}
+        {/* Right arm cheerful waving (left arm rests connected to the lower border) */}
         <motion.img
           src="/src/assets/images/bunny_arm_right.png"
           alt=""
@@ -193,25 +193,68 @@ const WavingBunnyAvatar: React.FC = () => (
       </motion.div>
     </div>
 
-    {/* Left paw resting gently over the lower border, scaled to match her waving paw */}
+    {/* Continuous left arm growing straight from her shoulder into the paw resting on the lower border */}
     <motion.svg
-      viewBox="0 0 38 24"
+      viewBox="0 0 702 991"
       fill="none"
       aria-hidden="true"
-      animate={{ rotate: -4, scaleY: [1, 0.94, 1], y: [0, -0.4, 0] }}
+      animate={{ scaleY: [1, 1.012, 1] }}
       transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-      style={{ transformOrigin: 'center bottom' }}
-      className="pointer-events-none select-none absolute -bottom-[2px] left-[11px] z-30 w-[13px] h-auto drop-shadow-[0_1.5px_2px_rgba(44,34,66,0.22)]"
+      style={{
+        left: '-2.16px',
+        top: '-2px',
+        width: '62.4px',
+        height: '88.08px',
+        transformOrigin: '28% 66%',
+      }}
+      className="pointer-events-none select-none absolute z-30"
     >
+      <defs>
+        <linearGradient id="dm-daily-bunny-arm-fade" x1="0" y1="506" x2="0" y2="552" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fbeae2" stopOpacity="0" />
+          <stop offset="100%" stopColor="#fbeae2" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+
+      {/* Seamless arm fill blending directly out of her left shoulder */}
       <path
-        d="M 4.5 14 C 4.5 6.5, 11 2.8, 19 2.8 C 27 2.8, 33.5 6.5, 33.5 14 C 33.5 19, 29 21.2, 19 21.2 C 9 21.2, 4.5 19, 4.5 14 Z"
-        fill="#fdf2eb"
+        d="M 130 510 C 118 558, 112 606, 120 638 C 130 664, 156 670, 194 670 C 232 670, 256 664, 266 636 C 274 608, 262 566, 238 524 L 130 510 Z"
+        fill="url(#dm-daily-bunny-arm-fade)"
+      />
+
+      {/* Continuous outer left arm contour -> curled resting paw -> inner forearm crease */}
+      <path
+        d="M 130 546 C 119 576, 114 608, 120 638 C 130 664, 156 670, 194 670 C 232 670, 256 664, 266 636 C 274 608, 262 572, 238 544"
         stroke="#795144"
-        strokeWidth="2.8"
+        strokeWidth="10.5"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M 14.5 14.5 C 14.5 16.5, 14.5 18.2, 14.8 19.6" stroke="#795144" strokeWidth="1.9" strokeLinecap="round" opacity="0.65" />
-      <path d="M 23.5 14.5 C 23.5 16.5, 23.5 18.2, 23.2 19.6" stroke="#795144" strokeWidth="1.9" strokeLinecap="round" opacity="0.65" />
+
+      {/* Subtle wrist fold separating her forearm from her curled fingers resting over the border */}
+      <path
+        d="M 142 612 C 168 598, 218 598, 242 612"
+        stroke="#795144"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* Dainty curled paw toe lines */}
+      <path
+        d="M 171 638 C 170 650, 171 660, 173 668"
+        stroke="#795144"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+      <path
+        d="M 215 638 C 216 650, 215 660, 213 668"
+        stroke="#795144"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
     </motion.svg>
   </div>
 );
