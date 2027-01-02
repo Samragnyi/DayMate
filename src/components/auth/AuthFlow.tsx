@@ -845,8 +845,8 @@ const DAILY_FACILITIES: FacilityItem[] = [
     title: 'Planner Calendar',
     description: 'Switch smoothly between daily, weekly, and monthly pastel scrapbook calendar views.',
     icon: <CalendarIcon className="w-4 h-4" />,
-    image: '/src/assets/images/planner_lavender_scrapbook_1798620773396.jpg',
-    alt: 'Lavender grid-paper scrapbook planner with pressed flowers and butterflies',
+    image: '/src/assets/images/facility_planner_calendar_1798900160658.jpg',
+    alt: 'Pastel watercolor bunny placing a golden star sticker onto a monthly desk calendar on a lavender cloud',
     fallbackGradient: 'from-[#f3e8ff] to-[#fef3c7]',
   },
   {
