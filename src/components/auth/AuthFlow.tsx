@@ -23,11 +23,9 @@ import {
   Eye,
   EyeOff,
   HeartHandshake,
-  Home,
   Lock,
   Mail,
   RefreshCw,
-  Settings,
   ShieldCheck,
   Sparkles,
   Target,
@@ -1221,52 +1219,6 @@ export const AuthFlow: React.FC = () => {
             <DayMateLogo />
           </a>
 
-          <nav
-            className="hidden md:flex items-center gap-7 lg:gap-9 px-7 h-11 rounded-full bg-white/95 dark:bg-[#19122e]/90 border border-[var(--dm-border)] shadow-[0_8px_28px_-6px_rgba(139,116,235,0.2)]"
-            aria-label="Landing navigation"
-          >
-            <a
-              href="#welcome"
-              title="Home"
-              aria-label="Home"
-              onClick={(e) => {
-                e.preventDefault();
-                setScreen('welcome');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-            >
-              <Home className="w-[18px] h-[18px] stroke-[1.8]" />
-            </a>
-            <a
-              href="#daily-planning"
-              title="Daily Planning"
-              aria-label="Daily Planning"
-              onClick={() => setScreen('welcome')}
-              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-            >
-              <CalendarIcon className="w-[18px] h-[18px] stroke-[1.8]" />
-            </a>
-            <button
-              type="button"
-              title="Log In"
-              aria-label="Log In"
-              onClick={() => setScreen('login')}
-              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
-            >
-              <UserIcon className="w-[18px] h-[18px] stroke-[1.8]" />
-            </button>
-            <a
-              href="#blooms-wellness"
-              title="Blooms & Wellness"
-              aria-label="Blooms & Wellness"
-              onClick={() => setScreen('welcome')}
-              className="p-1.5 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-            >
-              <Settings className="w-[18px] h-[18px] stroke-[1.8]" />
-            </a>
-          </nav>
-
           <div className="flex items-center gap-2.5 shrink-0">
             <ThemeSwitcher theme={theme} onChange={setTheme} compact />
             <Button
@@ -2181,54 +2133,6 @@ export const AuthFlow: React.FC = () => {
         </main>
       )}
 
-      {/* Mobile Floating Icon-Only Navigation Pill */}
-      <nav
-        className="md:hidden fixed bottom-4 inset-x-4 z-30 flex justify-center pointer-events-none"
-        aria-label="Mobile landing navigation"
-      >
-        <div className="pointer-events-auto h-14 px-7 rounded-full bg-white/96 dark:bg-[#19122e]/95 border border-[var(--dm-border)] shadow-[0_10px_30px_-6px_rgba(139,116,235,0.28)] flex items-center gap-7">
-          <a
-            href="#welcome"
-            title="Home"
-            aria-label="Home"
-            onClick={(e) => {
-              e.preventDefault();
-              setScreen('welcome');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-          >
-            <Home className="w-5 h-5 stroke-[1.8]" />
-          </a>
-          <a
-            href="#daily-planning"
-            title="Daily Planning"
-            aria-label="Daily Planning"
-            onClick={() => setScreen('welcome')}
-            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-          >
-            <CalendarIcon className="w-5 h-5 stroke-[1.8]" />
-          </a>
-          <button
-            type="button"
-            title="Log In"
-            aria-label="Log In"
-            onClick={() => setScreen('login')}
-            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors cursor-pointer"
-          >
-            <UserIcon className="w-5 h-5 stroke-[1.8]" />
-          </button>
-          <a
-            href="#blooms-wellness"
-            title="Blooms & Wellness"
-            aria-label="Blooms & Wellness"
-            onClick={() => setScreen('welcome')}
-            className="p-2 rounded-full text-[#1f1a2e] dark:text-[var(--dm-text)] hover:text-[var(--dm-accent)] transition-colors"
-          >
-            <Settings className="w-5 h-5 stroke-[1.8]" />
-          </a>
-        </div>
-      </nav>
     </div>
   );
 };
