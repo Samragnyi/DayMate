@@ -83,21 +83,25 @@ const PeekingDailyBunny: React.FC = () => (
           aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
-          {/* Crisp outer cheek silhouette bridges where the arms used to join */}
+          {/* Seamless outer cheek silhouette bridges matching exact sprite edges */}
           <path
-            d="M 134 480 C 127 508, 127 532, 134 556 L 154 552 L 154 480 Z"
+            d="M 131 468 C 134 494, 136 524, 137 558 L 154 554 L 154 470 Z"
             fill="#fbeae2"
           />
           <path
-            d="M 134 480 C 127 508, 127 532, 134 556"
+            d="M 131 468 C 134 494, 136 524, 137 558"
             stroke="#795144"
-            strokeWidth="10.5"
+            strokeWidth="9.5"
             strokeLinecap="round"
           />
           <path
-            d="M 567 420 C 566 472, 570 536, 581 608"
+            d="M 568 386 C 566 446, 567 512, 577 604 L 558 602 L 556 388 Z"
+            fill="#fbeae2"
+          />
+          <path
+            d="M 568 386 C 566 446, 567 512, 577 604"
             stroke="#795144"
-            strokeWidth="10.5"
+            strokeWidth="9.5"
             strokeLinecap="round"
           />
 
