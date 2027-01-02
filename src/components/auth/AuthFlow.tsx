@@ -389,7 +389,7 @@ const TinyBlossom: React.FC<{ size?: number; className?: string }> = ({ size = 2
  * inspired by the pastel lavender cloud/horizon banner design.
  */
 const DailySpaceHeadingBanner: React.FC<{ onOpenWorkspace: () => void }> = ({ onOpenWorkspace }) => (
-  <div className="relative w-full">
+  <div className="relative isolate z-0 w-full">
     {/* Decorative full-bleed sky & peeking bunny ribbon */}
     <div className="relative w-full h-[160px] sm:h-[184px] pointer-events-none select-none">
       {/* Clipped backdrop + bunny layer so the belly hides cleanly behind the curved horizon */}
@@ -1208,7 +1208,7 @@ export const AuthFlow: React.FC = () => {
   return (
     <div className="min-h-screen bg-[var(--dm-bg)] dm-paper-grid dm-ambient-light dark:dm-ambient-dark flex flex-col">
       {/* 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--dm-border)] bg-[var(--dm-bg)]/88 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--dm-border)] bg-[var(--dm-bg)]/88 backdrop-blur-md">
         <div className="flex items-center justify-between gap-8 px-4 sm:px-6 py-3.5 max-w-7xl w-full mx-auto">
           <a
             href="#welcome"
