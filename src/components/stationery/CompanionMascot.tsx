@@ -71,7 +71,7 @@ const PeekingDailyBunny: React.FC = () => (
         className="relative mx-auto mt-[3px] w-[62px] aspect-[702/991]"
       >
         <img
-          src="/src/assets/images/bunny_body_torso.png"
+          src="/src/assets/images/bunny_peek_clean.png"
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
@@ -83,37 +83,19 @@ const PeekingDailyBunny: React.FC = () => (
           aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
-          {/* Mask the two inner arm-crease lines visible above her paws in the close-up box */}
+          {/* Crisp outer cheek silhouette bridges where the arms used to join */}
           <path
-            d="M 139 484 Q 152 506 164 518"
-            stroke="#fbeae2"
-            strokeWidth="16"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 133 476 C 126 506, 126 532, 134 556 L 152 552 L 152 478 Z"
+            d="M 134 480 C 127 508, 127 532, 134 556 L 154 552 L 154 480 Z"
             fill="#fbeae2"
           />
           <path
-            d="M 133 476 C 126 506, 126 532, 134 556"
+            d="M 134 480 C 127 508, 127 532, 134 556"
             stroke="#795144"
             strokeWidth="10.5"
             strokeLinecap="round"
           />
           <path
-            d="M 559 428 L 499 514"
-            stroke="#fbeae2"
-            strokeWidth="15"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 573 576 L 556 596"
-            stroke="#fbeae2"
-            strokeWidth="16"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 567 420 C 566 472, 570 536, 578 604"
+            d="M 567 420 C 566 472, 570 536, 581 608"
             stroke="#795144"
             strokeWidth="10.5"
             strokeLinecap="round"
