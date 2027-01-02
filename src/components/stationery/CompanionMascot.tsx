@@ -68,7 +68,7 @@ const PeekingDailyBunny: React.FC = () => (
         animate={{ y: [0, -1.5, 0], rotate: [-1.2, 1.2, -1.2] }}
         transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
         style={{ transformOrigin: 'center bottom' }}
-        className="relative mx-auto mt-[3px] w-[62px] aspect-[702/991]"
+        className="absolute -left-[2px] -top-[2px] w-[72px] aspect-[702/991]"
       >
         <img
           src="/src/assets/images/bunny_peek_clean.png"
