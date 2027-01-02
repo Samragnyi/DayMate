@@ -83,6 +83,42 @@ const PeekingDailyBunny: React.FC = () => (
           aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
+          {/* Mask the two inner arm-crease lines visible above her paws in the close-up box */}
+          <path
+            d="M 139 484 Q 152 506 164 518"
+            stroke="#fbeae2"
+            strokeWidth="16"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 133 476 C 126 506, 126 532, 134 556 L 152 552 L 152 478 Z"
+            fill="#fbeae2"
+          />
+          <path
+            d="M 133 476 C 126 506, 126 532, 134 556"
+            stroke="#795144"
+            strokeWidth="10.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 559 428 L 499 514"
+            stroke="#fbeae2"
+            strokeWidth="15"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 573 576 L 556 596"
+            stroke="#fbeae2"
+            strokeWidth="16"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 567 420 C 566 472, 570 536, 578 604"
+            stroke="#795144"
+            strokeWidth="10.5"
+            strokeLinecap="round"
+          />
+
           {/* Happy curved smiling eyes (with a sweet occasional blink open) */}
           <g transform="translate(241 377.5) rotate(6.96)">
             <motion.path
