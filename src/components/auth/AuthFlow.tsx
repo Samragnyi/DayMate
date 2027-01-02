@@ -361,6 +361,400 @@ const RabbitAvatarBadge: React.FC<{ size?: number; className?: string }> = ({ si
 );
 
 /**
+ * Cute 5-petal lavender blossom SVG matching the reference banner aesthetic.
+ */
+const TinyBlossom: React.FC<{ size?: number; className?: string }> = ({ size = 24, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
+    <g transform="translate(16 16)">
+      {[0, 72, 144, 216, 288].map((deg) => (
+        <ellipse
+          key={deg}
+          cx="0"
+          cy="-7.2"
+          rx="4.4"
+          ry="6.6"
+          fill="#c49df8"
+          stroke="#9d6fe6"
+          strokeWidth="0.9"
+          transform={`rotate(${deg})`}
+        />
+      ))}
+      <circle cx="0" cy="0" r="3.4" fill="#fde68a" />
+    </g>
+  </svg>
+);
+
+/**
+ * Full-width peeking-bunny decorative heading banner for "Your Daily Space"
+ * inspired by the pastel lavender cloud/horizon banner design.
+ */
+const DailySpaceHeadingBanner: React.FC<{ onOpenWorkspace: () => void }> = ({ onOpenWorkspace }) => (
+  <div className="relative w-full">
+    {/* Decorative full-bleed sky & peeking bunny ribbon */}
+    <div className="relative w-full h-[160px] sm:h-[184px] pointer-events-none select-none">
+      {/* Clipped backdrop + bunny layer so the belly hides cleanly behind the curved horizon */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Sweeping dashed lavender trail across the middle */}
+        <svg
+          viewBox="0 0 1440 160"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-[16px] w-full h-[118px] z-0"
+        >
+          <defs>
+            <linearGradient id="dm-daily-ribbon-grad" x1="260" y1="0" x2="1080" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.15" />
+              <stop offset="20%" stopColor="#c4b5fd" stopOpacity="0.72" />
+              <stop offset="68%" stopColor="#a78bfa" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 410 120 C 510 144, 598 118, 686 90 C 770 64, 868 78, 956 106"
+            stroke="url(#dm-daily-ribbon-grad)"
+            strokeWidth="2.4"
+            strokeDasharray="7 8"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Left pastel cloud puff */}
+        <svg
+          viewBox="0 0 220 120"
+          fill="none"
+          aria-hidden="true"
+          className="absolute -left-6 sm:left-0 bottom-[16px] w-[145px] sm:w-[195px] h-auto z-0 opacity-95"
+        >
+          <defs>
+            <linearGradient id="dm-daily-cloud-l" x1="0" y1="0" x2="180" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#e5c8ff" />
+              <stop offset="55%" stopColor="#b084f5" />
+              <stop offset="100%" stopColor="#7b52c9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M -10 120 L -10 20 C 16 14, 42 28, 48 54 C 70 46, 98 60, 102 82 C 122 80, 142 94, 144 120 Z"
+            fill="url(#dm-daily-cloud-l)"
+          />
+        </svg>
+
+        {/* Right pastel cloud puff */}
+        <svg
+          viewBox="0 0 240 130"
+          fill="none"
+          aria-hidden="true"
+          className="absolute -right-6 sm:right-0 bottom-[10px] w-[155px] sm:w-[215px] h-auto z-0 opacity-95"
+        >
+          <defs>
+            <linearGradient id="dm-daily-cloud-r" x1="220" y1="0" x2="40" y2="130" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#f0d9ff" />
+              <stop offset="55%" stopColor="#b084f5" />
+              <stop offset="100%" stopColor="#7b52c9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 250 130 L 250 12 C 214 8, 178 30, 172 64 C 144 58, 118 76, 114 98 C 86 98, 60 112, 50 130 Z"
+            fill="url(#dm-daily-cloud-r)"
+          />
+        </svg>
+
+        {/* Non-stretched blossoms, mini butterfly, sparkles, and peeking bunny */}
+        <div className="max-w-7xl mx-auto relative w-full h-full px-4 sm:px-6 z-10">
+          {/* Blossom near left cloud */}
+          <motion.div
+            animate={{ y: [0, -3, 0], rotate: [-6, 4, -6] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="hidden sm:block absolute left-[12%] md:left-[13%] bottom-[52px]"
+          >
+            <TinyBlossom size={26} className="drop-shadow-[0_2px_8px_rgba(167,139,250,0.45)]" />
+          </motion.div>
+
+          {/* Small blossom along dashed curve */}
+          <motion.div
+            animate={{ y: [0, -2.5, 0], rotate: [4, -4, 4] }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+            className="hidden md:block absolute left-[41%] bottom-[26px]"
+          >
+            <TinyBlossom size={20} className="drop-shadow-[0_2px_6px_rgba(167,139,250,0.4)]" />
+          </motion.div>
+
+          {/* Blossom at peak of dashed wave */}
+          <motion.div
+            animate={{ y: [0, -4, 0], rotate: [-5, 6, -5] }}
+            transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+            className="hidden sm:block absolute left-[62%] bottom-[44px]"
+          >
+            <TinyBlossom size={29} className="drop-shadow-[0_3px_10px_rgba(196,157,248,0.55)]" />
+          </motion.div>
+
+          {/* Dainty butterfly */}
+          <motion.svg
+            viewBox="0 0 28 24"
+            fill="none"
+            aria-hidden="true"
+            animate={{ y: [0, -5, 0], x: [0, 3, 0], rotate: [-12, 8, -12] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="hidden lg:block absolute left-[73%] bottom-[38px] w-5 h-auto opacity-85"
+          >
+            <ellipse cx="9" cy="10" rx="6" ry="4.5" transform="rotate(-24 9 10)" fill="#c49df8" />
+            <ellipse cx="18.5" cy="10" rx="5.5" ry="4.2" transform="rotate(24 18.5 10)" fill="#d8b4fe" />
+            <ellipse cx="10.5" cy="15.5" rx="3.8" ry="2.8" transform="rotate(-12 10.5 15.5)" fill="#a78bfa" />
+            <ellipse cx="17" cy="15.5" rx="3.5" ry="2.6" transform="rotate(14 17 15.5)" fill="#c4b5fd" />
+          </motion.svg>
+
+          {/* Right blossom */}
+          <motion.div
+            animate={{ y: [0, -3.5, 0], rotate: [5, -5, 5] }}
+            transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+            className="hidden md:block absolute left-[78%] bottom-[54px]"
+          >
+            <TinyBlossom size={25} className="drop-shadow-[0_2px_8px_rgba(167,139,250,0.45)]" />
+          </motion.div>
+
+          {/* Soft twinkling 4-point sparkles */}
+          <motion.svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            animate={{ scale: [0.85, 1.15, 0.85], opacity: [0.55, 1, 0.55] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="hidden sm:block absolute left-[67%] bottom-[16px] w-3.5 h-3.5"
+          >
+            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#c4b5fd" />
+          </motion.svg>
+          <motion.svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            animate={{ scale: [1, 0.78, 1], opacity: [0.9, 0.45, 0.9] }}
+            transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
+            className="hidden sm:block absolute right-[16%] bottom-[10px] w-4 h-4"
+          >
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" fill="#e9d5ff" />
+          </motion.svg>
+          <motion.svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.45, 0.9, 0.45] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+            className="hidden lg:block absolute right-[10%] bottom-[64px] w-3 h-3"
+          >
+            <path d="M12 1L14.4 9.6L23 12L14.4 14.4L12 23L9.6 14.4L1 12L9.6 9.6L12 1Z" fill="#f9a8d4" />
+          </motion.svg>
+
+          {/* Hero bunny peeking joyfully above the curved horizon line */}
+          <div className="absolute left-[14%] sm:left-[20%] md:left-[20%] bottom-0 w-[148px] sm:w-[172px]">
+            {/* Playful pink exclamation marks on the upper-left */}
+            <motion.svg
+              viewBox="0 0 58 58"
+              fill="none"
+              aria-hidden="true"
+              animate={{ scale: [0.94, 1.08, 0.94], rotate: [-4, 2, -4] }}
+              transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '80% 80%' }}
+              className="absolute -left-[22px] sm:-left-[28px] top-[14px] sm:top-[18px] w-10 sm:w-12 h-auto"
+            >
+              <path d="M 10 24 C 6 14, 14 8, 19 14 L 30 44 C 31 47, 27 49, 24 46 Z" fill="#fbcfe8" stroke="#f472b6" strokeWidth="1.2" strokeLinejoin="round" />
+              <path d="M 33 13 C 32 4, 41 3, 44 10 L 42 41 C 42 44, 38 44, 37 41 Z" fill="#f9a8d4" stroke="#ec4899" strokeWidth="1.1" strokeLinejoin="round" />
+            </motion.svg>
+
+            {/* Cute floating pink heart outline on the right */}
+            <motion.svg
+              viewBox="0 0 40 36"
+              fill="none"
+              aria-hidden="true"
+              animate={{ y: [0, -5, 0], scale: [0.94, 1.06, 0.94], rotate: [10, 16, 10] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -right-[24px] sm:-right-[32px] top-[62px] sm:top-[72px] w-8 sm:w-9 h-auto"
+            >
+              <path
+                d="M 20 31 C 20 31, 5 22, 5 11.5 C 5 6.8, 8.8 3.5, 13.2 3.5 C 16.4 3.5, 18.8 5.2, 20 7.6 C 21.2 5.2, 23.6 3.5, 26.8 3.5 C 31.2 3.5, 35 6.8, 35 11.5 C 35 22, 20 31, 20 31 Z"
+                stroke="#f9a8d4"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </motion.svg>
+
+            {/* Peeking bunny illustration + animated happy smiling eyes */}
+            <motion.div
+              animate={{ y: [0, -3.5, 0], rotate: [-1.5, 1.5, -1.5] }}
+              transition={{ duration: 3.0, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative w-full aspect-[702/991] translate-y-[40%] sm:translate-y-[39%] origin-bottom drop-shadow-[0_10px_24px_rgba(139,116,235,0.28)]"
+            >
+              <img
+                src="/src/assets/images/bunny_body_torso.png"
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+              <svg viewBox="0 0 702 991" fill="none" aria-hidden="true" className="absolute inset-0 w-full h-full">
+                {/* Happy curved closed eyes (briefly blink open sweetly) */}
+                <g transform="translate(241 377.5) rotate(6.96)">
+                  <motion.path
+                    d="M -20 7 Q 0 -16 20 7"
+                    stroke="#795144"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    fill="none"
+                    animate={{ opacity: [1, 1, 0, 1, 1] }}
+                    transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <motion.g
+                    animate={{ opacity: [0, 0, 1, 0, 0], scaleY: [0.2, 0.2, 1, 0.2, 0.2] }}
+                    transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                    <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.7" />
+                  </motion.g>
+                </g>
+                <g transform="translate(413 398.5) rotate(6.96)">
+                  <motion.path
+                    d="M -20 7 Q 0 -16 20 7"
+                    stroke="#795144"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    fill="none"
+                    animate={{ opacity: [1, 1, 0, 1, 1] }}
+                    transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <motion.g
+                    animate={{ opacity: [0, 0, 1, 0, 0], scaleY: [0.2, 0.2, 1, 0.2, 0.2] }}
+                    transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+                    <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.7" />
+                  </motion.g>
+                </g>
+                {/* Nose & sweet :3 smile */}
+                <g transform="translate(318 408) rotate(6.96)">
+                  <path d="M -11 -12 Q 0 -15 11 -12 Q 11.5 -5.5 0 -1 Q -11.5 -5.5 -11 -12 Z" fill="#7b5147" />
+                  <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke="#795144" strokeWidth="6.5" strokeLinecap="round" />
+                  <path
+                    d="M -32 4 Q -16 24 0 3 Q 16 24 32 4"
+                    stroke="#795144"
+                    strokeWidth="7.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </g>
+              </svg>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Right-cloud nestled blossom */}
+        <motion.div
+          animate={{ rotate: [-5, 5, -5], scale: [0.97, 1.04, 0.97] }}
+          transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden sm:block absolute right-[2%] sm:right-[3%] bottom-[8px] z-20"
+        >
+          <TinyBlossom size={38} className="drop-shadow-[0_4px_12px_rgba(167,139,250,0.5)]" />
+        </motion.div>
+
+        {/* Foreground wavy horizon curve masking the bottom half of the peeking bunny */}
+        <svg
+          viewBox="0 0 1440 54"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-[-1px] w-full h-[38px] sm:h-[44px] z-20"
+        >
+          <path
+            d="M 0 34 C 180 6, 360 12, 540 28 C 720 44, 980 42, 1200 22 C 1320 12, 1390 16, 1440 26 L 1440 54 L 0 54 Z"
+            className="fill-[var(--dm-bg)]"
+          />
+          <path
+            d="M 0 34 C 180 6, 360 12, 540 28 C 720 44, 980 42, 1200 22 C 1320 12, 1390 16, 1440 26"
+            stroke="#a78bfa"
+            strokeOpacity="0.45"
+            strokeWidth="1.6"
+          />
+        </svg>
+      </div>
+
+      {/* Two curled bunny paws resting right over the curved ledge (unclipped sibling) */}
+      <div className="absolute inset-x-0 bottom-0 z-30">
+        <div className="max-w-7xl mx-auto relative w-full px-4 sm:px-6">
+          <div className="absolute left-[14%] sm:left-[20%] md:left-[20%] bottom-[12px] sm:bottom-[15px] w-[148px] sm:w-[172px] flex items-end justify-between px-[8px] sm:px-[10px]">
+            {[0, 1].map((idx) => (
+              <motion.svg
+                key={idx}
+                viewBox="0 0 42 30"
+                fill="none"
+                aria-hidden="true"
+                animate={{ scaleY: [1, 0.96, 1] }}
+                transition={{ duration: 3.0, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformOrigin: 'center bottom' }}
+                className={`w-10 sm:w-12 h-auto drop-shadow-[0_3px_5px_rgba(44,34,66,0.28)] ${idx === 0 ? '-rotate-[6deg]' : 'rotate-[6deg]'}`}
+              >
+                <path
+                  d="M 4 17 C 4 7.5, 11.5 2.5, 21 2.5 C 30.5 2.5, 38 7.5, 38 17 C 38 23.5, 32.5 27, 21 27 C 9.5 27, 4 23.5, 4 17 Z"
+                  fill="#fbeae2"
+                  stroke="#795144"
+                  strokeWidth="2.9"
+                  strokeLinejoin="round"
+                />
+                <path d="M 15.5 17 C 15.2 20, 15.5 23, 16.2 25.2" stroke="#795144" strokeWidth="2.2" strokeLinecap="round" opacity="0.72" />
+                <path d="M 26.5 17 C 26.8 20, 26.5 23, 25.8 25.2" stroke="#795144" strokeWidth="2.2" strokeLinecap="round" opacity="0.72" />
+              </motion.svg>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Clean heading row tucked directly beneath the curved ledge */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-1 pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wide text-[var(--dm-accent)] mb-1.5">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="w-4 h-4 shrink-0">
+              <path
+                d="M10 2.5C11.4 2.5 12.4 3.6 12.4 5C12.4 6.4 11.4 7.5 10 7.5C8.6 7.5 7.6 6.4 7.6 5C7.6 3.6 8.6 2.5 10 2.5Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M10 12.5C11.4 12.5 12.4 13.6 12.4 15C12.4 16.4 11.4 17.5 10 17.5C8.6 17.5 7.6 16.4 7.6 15C7.6 13.6 8.6 12.5 10 12.5Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M2.5 10C2.5 8.6 3.6 7.6 5 7.6C6.4 7.6 7.5 8.6 7.5 10C7.5 11.4 6.4 12.4 5 12.4C3.6 12.4 2.5 11.4 2.5 10Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M12.5 10C12.5 8.6 13.6 7.6 15 7.6C16.4 7.6 17.5 8.6 17.5 10C17.5 11.4 16.4 12.4 15 12.4C13.6 12.4 12.5 11.4 12.5 10Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+            </svg>
+            <span>01. Daily Planning &amp; Calm</span>
+          </div>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--dm-text)] tracking-tight leading-[1.1]">
+            Your Daily Space
+          </h2>
+          <p className="text-sm text-[var(--dm-text-muted)] mt-1.5">
+            Routines, calendars, sticky notes, and gentle reminders in one calm place.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" className="rounded-full shrink-0 self-start sm:self-auto" onClick={onOpenWorkspace}>
+          Open Workspace
+          <ArrowRight className="w-4 h-4" />
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+
+/**
  * Custom pastel cloud & rising-bloom chart illustration featuring our bunny avatar for Insights & Trends.
  */
 const InsightsTrendsIllustration: React.FC = () => (
@@ -1403,29 +1797,15 @@ export const AuthFlow: React.FC = () => {
           </section>
 
           {/* Daily Planning Facilities */}
-          <section id="daily-planning" className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-10 space-y-7">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <RabbitAvatarBadge size={54} />
-                <div>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--dm-text)]">
-                    Your Daily Space
-                  </h2>
-                  <p className="text-sm text-[var(--dm-text-muted)] mt-0.5">
-                    Routines, calendars, sticky notes, and gentle reminders in one calm place.
-                  </p>
-                </div>
-              </div>
-              <Button variant="outline" size="sm" className="rounded-full shrink-0" onClick={() => enterDemoMode(false)}>
-                Open Workspace
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </div>
+          <section id="daily-planning" className="pt-4 pb-10 space-y-6">
+            <DailySpaceHeadingBanner onOpenWorkspace={() => enterDemoMode(false)} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {DAILY_FACILITIES.map((item) => (
-                <FacilityCard key={item.id} item={item} onOpen={() => enterDemoMode(false)} />
-              ))}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {DAILY_FACILITIES.map((item) => (
+                  <FacilityCard key={item.id} item={item} onOpen={() => enterDemoMode(false)} />
+                ))}
+              </div>
             </div>
           </section>
 
