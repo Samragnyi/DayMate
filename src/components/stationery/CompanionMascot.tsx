@@ -46,6 +46,125 @@ interface CompanionMascotProps {
   className?: string;
 }
 
+/**
+ * Clean peeking smiling bunny with both curled paws resting on a soft bottom ledge,
+ * matching the Daily Space banner bunny without any background grid or stray shapes.
+ */
+const PeekingDailyBunny: React.FC = () => (
+  <div
+    role="img"
+    aria-label="Smiling pastel white bunny peeking inside a lavender box with both paws resting on the lower border"
+    className="relative w-[68px] h-[58px] shrink-0 select-none"
+  >
+    {/* Rounded lavender portrait box clipping her body cleanly behind the lower border */}
+    <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-[#e3d5fb] dark:border-[#493a7a] bg-gradient-to-b from-[#f3ebff] via-[#fce7f3] to-[#e9d5ff] dark:from-[#2d2154] dark:via-[#3f2964] dark:to-[#221840] shadow-sm">
+      {/* Soft dreamy glow behind her ears */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[4px] w-[52px] h-[40px] rounded-full bg-white/45 dark:bg-[#c4b5fd]/22 blur-md"
+      />
+
+      <motion.div
+        animate={{ y: [0, -1.5, 0], rotate: [-1.2, 1.2, -1.2] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ transformOrigin: 'center bottom' }}
+        className="relative mx-auto mt-[3px] w-[62px] aspect-[702/991]"
+      >
+        <img
+          src="/src/assets/images/bunny_body_torso.png"
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-contain pointer-events-none"
+        />
+        <svg
+          viewBox="0 0 702 991"
+          fill="none"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          {/* Happy curved smiling eyes (with a sweet occasional blink open) */}
+          <g transform="translate(241 377.5) rotate(6.96)">
+            <motion.path
+              d="M -20 7 Q 0 -16 20 7"
+              stroke="#795144"
+              strokeWidth="11"
+              strokeLinecap="round"
+              fill="none"
+              animate={{ opacity: [1, 1, 0, 1, 1] }}
+              transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.g
+              animate={{ opacity: [0, 0, 1, 0, 0], scaleY: [0.2, 0.2, 1, 0.2, 0.2] }}
+              transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+              <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.7" />
+            </motion.g>
+          </g>
+          <g transform="translate(413 398.5) rotate(6.96)">
+            <motion.path
+              d="M -20 7 Q 0 -16 20 7"
+              stroke="#795144"
+              strokeWidth="11"
+              strokeLinecap="round"
+              fill="none"
+              animate={{ opacity: [1, 1, 0, 1, 1] }}
+              transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.g
+              animate={{ opacity: [0, 0, 1, 0, 0], scaleY: [0.2, 0.2, 1, 0.2, 0.2] }}
+              transition={{ duration: 4.4, times: [0, 0.72, 0.77, 0.84, 1], repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ellipse cx="0" cy="0" rx="17" ry="17.5" fill="#805347" />
+              <ellipse cx="-5" cy="-6" rx="4.5" ry="4" fill="#fff6f0" opacity="0.7" />
+            </motion.g>
+          </g>
+          {/* Nose & sweet :3 smile */}
+          <g transform="translate(318 408) rotate(6.96)">
+            <path d="M -11 -12 Q 0 -15 11 -12 Q 11.5 -5.5 0 -1 Q -11.5 -5.5 -11 -12 Z" fill="#7b5147" />
+            <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke="#795144" strokeWidth="6.5" strokeLinecap="round" />
+            <path
+              d="M -32 4 Q -16 24 0 3 Q 16 24 32 4"
+              stroke="#795144"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </g>
+        </svg>
+      </motion.div>
+    </div>
+
+    {/* Both curled bunny paws resting neatly over the lower border of the box */}
+    <div className="pointer-events-none absolute inset-x-[7px] -bottom-[4px] flex items-end justify-between z-10">
+      {[0, 1].map((idx) => (
+        <motion.svg
+          key={idx}
+          viewBox="0 0 42 30"
+          fill="none"
+          aria-hidden="true"
+          animate={{ scaleY: [1, 0.95, 1] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: 'center bottom' }}
+          className={`w-[18px] h-auto drop-shadow-[0_2px_4px_rgba(44,34,66,0.28)] ${idx === 0 ? '-rotate-[6deg]' : 'rotate-[6deg]'}`}
+        >
+          <path
+            d="M 4 17 C 4 7.5, 11.5 2.5, 21 2.5 C 30.5 2.5, 38 7.5, 38 17 C 38 23.5, 32.5 27, 21 27 C 9.5 27, 4 23.5, 4 17 Z"
+            fill="#fbeae2"
+            stroke="#795144"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path d="M 15.5 17 C 15.2 20, 15.5 23, 16.2 25.2" stroke="#795144" strokeWidth="2.3" strokeLinecap="round" opacity="0.72" />
+          <path d="M 26.5 17 C 26.8 20, 26.5 23, 25.8 25.2" stroke="#795144" strokeWidth="2.3" strokeLinecap="round" opacity="0.72" />
+        </motion.svg>
+      ))}
+    </div>
+  </div>
+);
+
 export const CompanionMascot: React.FC<CompanionMascotProps> = ({
   mood: controlledMood,
   onMoodChange,
@@ -66,7 +185,8 @@ export const CompanionMascot: React.FC<CompanionMascotProps> = ({
 
   if (compact) {
     return (
-      <div className={cn('inline-flex items-center', className)}>
+      <div className={cn('inline-flex items-center gap-3', className)}>
+        <PeekingDailyBunny />
         <div className="min-w-0">
           <p className="font-hand text-lg font-bold text-[var(--dm-text)] leading-none">Daily Note</p>
           <p className="text-xs text-[var(--dm-text-muted)] line-clamp-2 mt-1">{customNote || spec.note}</p>
